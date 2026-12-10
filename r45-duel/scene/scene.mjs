@@ -12,21 +12,21 @@ import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
 import {extractVrm0Expressions,createVrmCharacterActing} from './vrm-character-acting.mjs';
 import {r134HostIdleBeat} from './r134-host-idle-stage.mjs';
 import {createVrmTwoBonePose,VRM_HERO_POSES} from './vrm-hero-pose-ik.mjs';
-import {createStadium} from './stadium.mjs';
+import {createStadium} from './stadium.mjs?v=r207.1';
 import {contactStep} from './foot-contact.mjs';
 import {createDuelEffects} from './duel-effects.mjs';
 import {createComboDirector} from './combo-director.mjs';
 import {createComedySpectacle} from './comedy-spectacle.mjs';
 import {BY_ID} from '../engine.mjs';
 import {createLiveStadiumScoreboard} from './live-scoreboard.mjs';
-import {createSpellImpact} from './spell-impact.mjs';
-import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs';
-import {describeSpellContact} from './spell-response-contract.mjs';
-import {createSpellContactFX} from './spell-contact-fx.mjs';
+import {createSpellImpact} from './spell-impact.mjs?v=r207.1';
+import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r207.1';
+import {describeSpellContact} from './spell-response-contract.mjs?v=r207.1';
+import {createSpellContactFX} from './spell-contact-fx.mjs?v=r207.1';
 import {chooseCrowdAccident} from './spectator-chaos-contract.mjs';
 import {createSpectatorChaosFX} from './spectator-chaos-fx.mjs';
 import {createBleacherPropComedy,resolveSpectatorProp} from './bleacher-prop-comedy.mjs';
-import {createElementalVfx} from './elemental-vfx.mjs';
+import {createElementalVfx} from './elemental-vfx.mjs?v=r207.1';
 import {createCardHolograms} from './card-holograms.mjs';
 import {createHandPlayCards} from './hand-play-cards.mjs';
 import {createSummonPresence} from './summon-presence.mjs';
@@ -35,9 +35,9 @@ import {preloadSummonModels} from './summon-models.mjs';
 import {createLivingCastDirector} from './living-cast-director.mjs';
 import {createArenaLifeWorld} from './arena-life-world.mjs';
 import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs';
-import {createRenderBudget} from './r207-render-budget.mjs';
-import {createFlashBus} from './r207-flash-bus.mjs';
-import {batchHostHairIndices} from './r207-hair-index-batching.mjs';
+import {createRenderBudget} from './r207-render-budget.mjs?v=r207.1';
+import {createFlashBus} from './r207-flash-bus.mjs?v=r207.1';
+import {batchHostHairIndices} from './r207-hair-index-batching.mjs?v=r207.1';
 let r207FlashBus=null;
 const $=id=>document.getElementById(id);
 const PARAMS=new URLSearchParams(location.search);
@@ -48,8 +48,8 @@ function r207Option(name){
  try{return window.parent!==window?new URLSearchParams(window.parent.location.search).get(name):null;}
  catch{return null;}
 }
-const r207HostHair=r207Option('r207Hair')==='on';
-const r207SummonHair=r207Option('r207SummonHair')==='on';
+const r207HostHair=r207Option('r207Hair')!=='off';
+const r207SummonHair=r207Option('r207SummonHair')!=='off';
 const R134_HOST_IDLE_ENABLED=(()=>{
  const local=PARAMS.get('r134Hosts');
  if(local==='off'||local==='on')return local==='on';
@@ -118,7 +118,7 @@ const r124Legacy=PARAMS.get('r124Quality')==='legacy'||(()=>{
 // No portrait camera layers are allocated.
 let heroLayerSide=null,heroInsetDraws=0,shadowPassRequests=0,shadowAccumulator=0;
 const r124Mobile=()=>window.innerWidth<700&&(window.devicePixelRatio||1)>=1.5;
-const r207Budget=createRenderBudget({enabled:!r124Legacy&&PARAMS.get('r207Adaptive')!=='off'&&
+const r207Budget=createRenderBudget({enabled:!r124Legacy&&r207Option('r207Adaptive')!=='off'&&
  (PARAMS.get('r207Adaptive')==='on'||(!R131_IS_QA()&&!navigator.webdriver))});
 const r124PixelRatio=()=>Math.min(window.devicePixelRatio||1,
  r124Legacy?1.5:r124Mobile()?1.2:1.5)*r207Budget.scale;
@@ -585,7 +585,7 @@ function makeDuelistHosts(){
   if(!pose)throw Error('R85 two-bone IK control missing for duelist '+actor.id);
   const face=createVrmCharacterActing(THREE,pivot,{id:actor.id,
    expressions:actor.faceExpressions,sourceRest:actor.base});
-  // Opt-in until the exact-index candidate has passed the visual comparison.
+  // Released by default after exact-index and combat regression; opt out via URL.
   // Original identity gates and source rig remain unchanged.
   const hairBatch=r207HostHair?batchHostHairIndices(THREE,pivot):null;
   return{id:actor.id,pivot,bones:m,base,pose,face,hairBatch,
