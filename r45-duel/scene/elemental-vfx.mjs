@@ -29,12 +29,12 @@ export function presetForCard(item) {
   const kind=item.kind==='unit'?'portal':EFFECT_BY_CARD[item.id]||'glyph';
   return {kind,element,side:item.side,cardId:item.id};
 }
-export function createElementalVfx(THREE,scene,{reducedMotion=false}={}) {
+export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=null}={}) {
   const root=new THREE.Group();root.name='R79_Original_Elemental_Cast_Events';
   scene.add(root);
   const active=[];
-  const sharedLight=new THREE.PointLight('#ffffff',0,3.6,2);
-  sharedLight.position.set(0,1.33,0);root.add(sharedLight);
+  const sharedLight=flashBus?flashBus.channel('#ffffff',3.6):new THREE.PointLight('#ffffff',0,3.6,2);
+  sharedLight.position.set(0,1.33,0);if(!flashBus)root.add(sharedLight);
   let played=0,expired=0;
   const blend=THREE.AdditiveBlending;
   const makeMat=(color,opacity=1)=>new THREE.MeshBasicMaterial({
@@ -276,6 +276,6 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false}={}) {
   return {root,playCard,update,dispose,
     get stats(){return {layer:'R79_ORIGINAL_ELEMENTAL_VFX',played,expired,
       active:active.length,activeTypes:active.map(x=>x.kind),
-      sharedDynamicLights:1,usesGameRuleMutation:false};}
+      sharedDynamicLights:flashBus?0:1,usesGameRuleMutation:false};}
   };
 }
