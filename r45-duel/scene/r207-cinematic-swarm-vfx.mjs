@@ -1,0 +1,136 @@
+/**
+ * R207 — pooled procedural campus swarm / debris / chain / eclipse VFX.
+ *
+ * Inspired by the batching and effect timelines in the MIT-licensed
+ * iamtechartist/moth-lantern-game-vfx reference. Independent GLSL/WebGL
+ * implementation to preserve the current Three.js WebGL renderer.
+ * One draw call per active effect. Positions live in vertex shader: only
+ * time, opacity and mode uniforms change each frame.
+ * Never modifies combat rules, models, skeletons or camera.
+ */
+const MODE=Object.freeze({dream:1,papers:2,lamp:3,lightning:4,cosmic:5});
+const clamp=x=>Math.max(0,Math.min(1,x));
+const ease=x=>{const t=clamp(x);return t*t*(3-2*t);};
+export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,reducedMotion=false}={}){
+ const count=reducedMotion?Math.min(particles,72):particles;
+ const geometry=new THREE.BufferGeometry();
+ const xyz=new Float32Array(count*3),seed=new Float32Array(count);
+ for(let i=0;i<count;i++){
+  const a=i*2.3999632297, r=Math.sqrt((i+.5)/count);
+  xyz[3*i]=Math.cos(a)*r;xyz[3*i+1]=((i*73)%149)/149;
+  xyz[3*i+2]=Math.sin(a)*r;
+  seed[i]=((i*167+23)%997)/997;
+ }
+ geometry.setAttribute('position',new THREE.BufferAttribute(xyz,3));
+ geometry.setAttribute('aSeed',new THREE.BufferAttribute(seed,1));
+ const vertex=`
+ attribute float aSeed;
+ uniform float uAge;
+ uniform float uMode;
+ uniform float uSize;
+ varying float vLife;
+ varying float vSeed;
+ varying float vMode;
+ void main(){
+  float t=clamp(uAge,0.0,1.0);
+  float a=aSeed*6.2831853;
+  float r=length(position.xz);
+  vec3 p=vec3(0.0);
+  if(uMode<1.5){ // dream: animated moths gather into a moving cloak
+   float spiral=a+uAge*18.0*(aSeed>.5?1.0:-1.0);
+   p=vec3(cos(spiral)*(0.4+0.9*r),0.25+position.y*2.0+0.15*sin(spiral*2.0),
+          sin(spiral)*(0.35+0.6*r));
+  }else if(uMode<2.5){ // papers: blown sheets form a breaking ribbon
+   float ribbon=a*1.8+uAge*9.0;
+   p=vec3(cos(ribbon)*(0.4+1.45*r),0.35+position.y*1.7+0.7*sin(ribbon*0.6),
+          sin(ribbon)*0.9+uAge*0.5);
+  }else if(uMode<3.5){ // lamp: implosion, ignition, ember detonation
+   float outward=smoothstep(0.16,0.64,t);
+   float radius=mix(1.3*(1.0-t),2.8*outward,r);
+   p=vec3(cos(a)*radius,1.0+sin(a*3.0)*radius*0.48, sin(a)*radius*0.55);
+  }else if(uMode<4.5){ // chain: traveling zigzag electric filaments
+   float link=floor(aSeed*5.0);
+   float along=fract(aSeed*5.0+uAge*5.5);
+   p=vec3(-1.65+link*0.8+along*0.8,0.8+0.3*sin(link*4.0+along*8.0),
+          sin(along*31.0+link*7.0)*0.17);
+  }else{ // cosmic: the eclipse closes, then stars escape
+   float close=1.0-smoothstep(0.0,0.55,t);
+   float spread=smoothstep(0.57,1.0,t);
+   float radius=0.45+2.0*(close+spread);
+   p=vec3(cos(a)*radius,1.15+sin(a)*radius*0.75,position.y*0.7-0.35);
+  }
+  float envelope=smoothstep(0.0,0.12,t)*(1.0-smoothstep(0.72,1.0,t));
+  vLife=envelope*(0.66+0.34*sin(aSeed*27.0+uAge*90.0));
+  vSeed=aSeed;vMode=uMode;
+  vec4 mv=modelViewMatrix*vec4(p,1.0);
+  gl_Position=projectionMatrix*mv;
+  gl_PointSize=clamp(uSize*(0.5+0.7*aSeed)*9.0/max(1.0,-mv.z),1.0,22.0);
+ }`;
+ const fragment=`
+ precision mediump float;
+ uniform vec3 uColor;
+ uniform float uOpacity;
+ varying float vLife;
+ varying float vSeed;
+ varying float vMode;
+ void main(){
+  vec2 p=gl_PointCoord-0.5;
+  float d=length(p);
+  float core=exp(-26.0*d*d);
+  float shape=core;
+  if(vMode<1.5){
+   float wing=exp(-75.0*pow(abs(p.x)-0.19,2.0)-85.0*pow(p.y,2.0));
+   shape=max(core*0.35,wing);
+  }else if(vMode<2.5){
+   shape=(1.0-smoothstep(0.17,0.25,abs(p.x)))*(1.0-smoothstep(0.22,0.28,abs(p.y)));
+  }else if(vMode<4.5){
+   shape=max(core,exp(-120.0*abs(p.x)*abs(p.x))*exp(-22.0*p.y*p.y)*0.65);
+  }
+  float alpha=shape*vLife*uOpacity;
+  if(alpha<0.01)discard;
+  gl_FragColor=vec4(uColor*(0.65+0.7*core),alpha);
+ }`;
+ const slots=Array.from({length:capacity},()=>{
+  const uniforms={uAge:{value:0},uMode:{value:1},uSize:{value:reducedMotion?7:11},
+   uOpacity:{value:0},uColor:{value:new THREE.Color('#ffc891')}};
+  const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
+   uniforms,transparent:true,depthWrite:false,depthTest:true,
+   blending:THREE.AdditiveBlending});
+  const mesh=new THREE.Points(geometry,material);
+  mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=15;
+  root.add(mesh);
+  return {mesh,uniforms,inUse:false,mode:null};
+ });
+ let emitted=0,released=0,skipped=0;
+ function start(motif,worldPosition,color){
+  const mode=MODE[motif];
+  if(!mode)return null;
+  const slot=slots.find(s=>!s.inUse);
+  if(!slot){skipped++;return null;}
+  slot.inUse=true;slot.mode=motif;slot.mesh.visible=true;
+  slot.mesh.position.set(worldPosition.x,worldPosition.y,worldPosition.z);
+  slot.uniforms.uMode.value=mode;
+  slot.uniforms.uColor.value.set(color);
+  slot.uniforms.uOpacity.value=0;
+  slot.uniforms.uAge.value=0;
+  emitted++;return slot;
+ }
+ function update(slot,elapsed,duration){
+  if(!slot||!slot.inUse)return;
+  const t=clamp(elapsed/duration);
+  slot.uniforms.uAge.value=t;
+  slot.uniforms.uOpacity.value=ease(t/.14)*(1-ease((t-.75)/.25))*(reducedMotion?.55:.8);
+ }
+ function release(slot){
+  if(!slot||!slot.inUse)return;
+  slot.inUse=false;slot.mesh.visible=false;slot.mode=null;
+  slot.uniforms.uOpacity.value=0;released++;
+ }
+ function dispose(){
+  slots.forEach(s=>{release(s);s.mesh.removeFromParent();s.mesh.material.dispose();});
+  geometry.dispose();
+ }
+ return {start,update,release,dispose,
+  get stats(){return{capacity,particlesPerEffect:count,drawCallsPerActiveEffect:1,
+   active:slots.filter(s=>s.inUse).length,emitted,released,skipped};}};
+}
