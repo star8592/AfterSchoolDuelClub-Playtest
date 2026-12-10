@@ -28,6 +28,8 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
  uniform float uAge;
  uniform float uMode;
  uniform float uSize;
+ uniform float uSpan;
+ uniform float uDirection;
  varying float vLife;
  varying float vSeed;
  varying float vMode;
@@ -37,9 +39,12 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
   float r=length(position.xz);
   vec3 p=vec3(0.0);
   if(uMode<1.5){ // dream: animated moths gather into a moving cloak
-   float spiral=a+uAge*18.0*(aSeed>.5?1.0:-1.0);
-   p=vec3(cos(spiral)*(0.4+0.9*r),0.25+position.y*2.0+0.15*sin(spiral*2.0),
-          sin(spiral)*(0.35+0.6*r));
+   float spiral=a+uAge*10.0*(aSeed>.5?1.0:-1.0);
+   float gather=smoothstep(0.0,0.32,t);
+   float spread=smoothstep(0.68,1.0,t);
+   float band=mix(1.65,0.55+0.18*r,gather)+spread*1.4;
+   p=vec3(cos(spiral)*band,0.25+position.y*2.0+0.15*sin(spiral*2.0),
+          sin(spiral)*band*0.72);
   }else if(uMode<2.5){ // papers: blown sheets form a breaking ribbon
    float ribbon=a*1.8+uAge*9.0;
    p=vec3(cos(ribbon)*(0.4+1.45*r),0.35+position.y*1.7+0.7*sin(ribbon*0.6),
@@ -49,15 +54,19 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
    float radius=mix(1.3*(1.0-t),2.8*outward,r);
    p=vec3(cos(a)*radius,1.0+sin(a*3.0)*radius*0.48, sin(a)*radius*0.55);
   }else if(uMode<4.5){ // chain: traveling zigzag electric filaments
+   float along=fract(aSeed*13.0+uAge*1.7);
    float link=floor(aSeed*5.0);
-   float along=fract(aSeed*5.0+uAge*5.5);
-   p=vec3(-1.65+link*0.8+along*0.8,0.8+0.3*sin(link*4.0+along*8.0),
-          sin(along*31.0+link*7.0)*0.17);
+   float lane=link-2.0;
+   float edge=sin(along*3.14159265);
+   p=vec3(uDirection*(along-1.0)*uSpan,1.12+edge*(0.2+lane*0.16)+
+          sin(along*37.0+link*5.0)*0.19,
+          edge*(lane*0.18+sin(along*31.0+link*7.0)*0.17));
   }else{ // cosmic: the eclipse closes, then stars escape
    float close=1.0-smoothstep(0.0,0.55,t);
    float spread=smoothstep(0.57,1.0,t);
-   float radius=0.45+2.0*(close+spread);
-   p=vec3(cos(a)*radius,1.15+sin(a)*radius*0.75,position.y*0.7-0.35);
+   float radius=0.56+1.7*close+spread*(0.8+1.35*r);
+   float angle=a+uAge*2.1;
+   p=vec3(cos(angle)*radius,1.15+sin(angle)*radius*0.75,position.y*0.7-0.35);
   }
   float envelope=smoothstep(0.0,0.12,t)*(1.0-smoothstep(0.72,1.0,t));
   vLife=envelope*(0.66+0.34*sin(aSeed*27.0+uAge*90.0));
@@ -73,16 +82,24 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
  varying float vLife;
  varying float vSeed;
  varying float vMode;
+ uniform float uAge;
  void main(){
   vec2 p=gl_PointCoord-0.5;
   float d=length(p);
   float core=exp(-26.0*d*d);
   float shape=core;
   if(vMode<1.5){
-   float wing=exp(-75.0*pow(abs(p.x)-0.19,2.0)-85.0*pow(p.y,2.0));
-   shape=max(core*0.35,wing);
+   float flap=0.10+0.12*abs(sin(uAge*39.0+vSeed*23.0));
+   float dx=abs(p.x)-flap;
+   float dy=p.y-0.12*abs(p.x);
+   float wing=exp(-75.0*dx*dx-85.0*dy*dy);
+   shape=max(core*0.32,wing);
   }else if(vMode<2.5){
-   shape=(1.0-smoothstep(0.17,0.25,abs(p.x)))*(1.0-smoothstep(0.22,0.28,abs(p.y)));
+   float angle=vSeed*6.28318+uAge*7.0;
+   vec2 q=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*p;
+   float width=0.11+0.10*abs(sin(uAge*18.0+vSeed*19.0));
+   shape=(1.0-smoothstep(width,width+0.05,abs(q.x)))*(1.0-smoothstep(0.22,0.28,abs(q.y)));
+   shape*=0.70+0.30*step(0.3,fract(q.y*11.0));
   }else if(vMode<4.5){
    shape=max(core,exp(-120.0*abs(p.x)*abs(p.x))*exp(-22.0*p.y*p.y)*0.65);
   }
@@ -92,7 +109,8 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
  }`;
  const slots=Array.from({length:capacity},()=>{
   const uniforms={uAge:{value:0},uMode:{value:1},uSize:{value:reducedMotion?7:11},
-   uOpacity:{value:0},uColor:{value:new THREE.Color('#ffc891')}};
+   uOpacity:{value:0},uColor:{value:new THREE.Color('#ffc891')},
+   uSpan:{value:3.44},uDirection:{value:1}};
   const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
    uniforms,transparent:true,depthWrite:false,depthTest:true,
    blending:THREE.AdditiveBlending});
@@ -102,7 +120,7 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
   return {mesh,uniforms,inUse:false,mode:null};
  });
  let emitted=0,released=0,skipped=0;
- function start(motif,worldPosition,color){
+ function start(motif,worldPosition,color,{sourceX=worldPosition.x-3.44}={}){
   const mode=MODE[motif];
   if(!mode)return null;
   const slot=slots.find(s=>!s.inUse);
@@ -110,6 +128,9 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
   slot.inUse=true;slot.mode=motif;slot.mesh.visible=true;
   slot.mesh.position.set(worldPosition.x,worldPosition.y,worldPosition.z);
   slot.uniforms.uMode.value=mode;
+  const distance=worldPosition.x-sourceX;
+  slot.uniforms.uSpan.value=Math.max(0.15,Math.abs(distance));
+  slot.uniforms.uDirection.value=distance<0?-1:1;
   slot.uniforms.uColor.value.set(color);
   slot.uniforms.uOpacity.value=0;
   slot.uniforms.uAge.value=0;
