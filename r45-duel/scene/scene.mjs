@@ -36,6 +36,8 @@ import {createLivingCastDirector} from './living-cast-director.mjs';
 import {createArenaLifeWorld} from './arena-life-world.mjs';
 import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs';
 import {createRenderBudget} from './r207-render-budget.mjs';
+import {createFlashBus} from './r207-flash-bus.mjs';
+let r207FlashBus=null;
 const $=id=>document.getElementById(id);
 const PARAMS=new URLSearchParams(location.search);
 const R134_HOST_IDLE_ENABLED=(()=>{
@@ -320,10 +322,11 @@ function makeScene(){
   comedySpectacle?.clear();
  });
  liveScoreboard=createLiveStadiumScoreboard(THREE,scene);
- spellImpact=createSpellImpact(THREE,scene);
- magicArsenal=createMagicArsenal(THREE,scene,{reducedMotion:reduced});
- elementalVfx=createElementalVfx(THREE,scene,{reducedMotion:reduced});
- spellContactFX=createSpellContactFX(THREE,scene,{reducedMotion:reduced});
+ r207FlashBus=createFlashBus(THREE,scene);
+ spellImpact=createSpellImpact(THREE,scene,{flashBus:r207FlashBus});
+ magicArsenal=createMagicArsenal(THREE,scene,{reducedMotion:reduced,flashBus:r207FlashBus});
+ elementalVfx=createElementalVfx(THREE,scene,{reducedMotion:reduced,flashBus:r207FlashBus});
+ spellContactFX=createSpellContactFX(THREE,scene,{reducedMotion:reduced,flashBus:r207FlashBus});
  spectatorChaosFX=createSpectatorChaosFX(THREE,scene,{reducedMotion:reduced});
  bleacherProps=createBleacherPropComedy(THREE,scene,{reducedMotion:reduced});
  podiumCards=createCardHolograms(THREE,scene);
@@ -833,6 +836,7 @@ function loop(){
  magicArsenal?.update(absoluteSeconds);
  elementalVfx?.update(absoluteSeconds);
  spellContactFX?.update(absoluteSeconds);
+ r207FlashBus?.update();
  spectatorChaosFX?.update(absoluteSeconds);
  bleacherProps?.update(absoluteSeconds);
  // All props update inside the 3D arena; 3 phases, then remove cleanly.
@@ -1004,7 +1008,7 @@ function loop(){
    triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,
    geometries:renderer.info.memory.geometries,
    shaderPrograms:renderer.info.programs?.length??null,
-   renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),
+   renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),spellLighting:r207FlashBus?.stats,
    vfx:{magic:magicArsenal?.stats,contact:spellContactFX?.stats,
     elemental:elementalVfx?.stats}};
   perfLastPublishedAt=frameNow;
