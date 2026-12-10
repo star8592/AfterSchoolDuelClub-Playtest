@@ -47,7 +47,9 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
           sin(spiral)*band*0.72);
   }else if(uMode<2.5){ // papers: blown sheets form a breaking ribbon
    float ribbon=a*1.8+uAge*9.0;
-   p=vec3(cos(ribbon)*(0.4+1.45*r),0.35+position.y*1.7+0.7*sin(ribbon*0.6),
+   float arrive=smoothstep(0.05,0.70,t);
+   float trail=uDirection*uSpan*(arrive-1.0);
+   p=vec3(trail+cos(ribbon)*(0.35+1.05*r),0.35+position.y*1.7+0.7*sin(ribbon*0.6),
           sin(ribbon)*0.9+uAge*0.5);
   }else if(uMode<3.5){ // lamp: implosion, ignition, ember detonation
    float outward=smoothstep(0.16,0.64,t);
@@ -107,8 +109,9 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
   if(alpha<0.01)discard;
   gl_FragColor=vec4(uColor*(0.65+0.7*core),alpha);
  }`;
+ const signatureColors={dream:'#b5b7ff',papers:'#f3e1b2',lamp:'#ffab52',lightning:'#c6a5ff',cosmic:'#8fc9ff'};
  const slots=Array.from({length:capacity},()=>{
-  const uniforms={uAge:{value:0},uMode:{value:1},uSize:{value:reducedMotion?7:11},
+  const uniforms={uAge:{value:0},uMode:{value:1},uSize:{value:reducedMotion?8:15},
    uOpacity:{value:0},uColor:{value:new THREE.Color('#ffc891')},
    uSpan:{value:3.44},uDirection:{value:1}};
   const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
@@ -131,7 +134,7 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
   const distance=worldPosition.x-sourceX;
   slot.uniforms.uSpan.value=Math.max(0.15,Math.abs(distance));
   slot.uniforms.uDirection.value=distance<0?-1:1;
-  slot.uniforms.uColor.value.set(color);
+  slot.uniforms.uColor.value.set(signatureColors[motif]||color);
   slot.uniforms.uOpacity.value=0;
   slot.uniforms.uAge.value=0;
   emitted++;return slot;
