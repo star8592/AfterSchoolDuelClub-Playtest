@@ -34,6 +34,9 @@ const smooth=v=>{const x=Math.min(1,Math.max(0,v));return x*x*(3-2*x)};
 export function createSpellImpact(THREE,scene){
  const root=new THREE.Group();root.name='R81_Resolved_Spell_Impact_Choreography';scene.add(root);
  const active=[];let played=0,hits=0,noHit=0,expired=0;
+ const sharedFlash=new THREE.PointLight('#fff0d8',0,5,2);
+ sharedFlash.position.y=1.35;root.add(sharedFlash);
+ const shardDummy=new THREE.Object3D();
  const additive=THREE.AdditiveBlending;
  const circleGeo=new THREE.TorusGeometry(1,.038,8,72);
  const orbGeo=new THREE.IcosahedronGeometry(1,2);
@@ -78,10 +81,21 @@ export function createSpellImpact(THREE,scene){
    core.add(paper);paper.position.y=.22;projectiles.push(paper);
    // Distinct heavy impact silhouette: chipped rock / chalk splinters burst
    // away from the actual target, NOT another expanding colored sphere.
-   for(let j=0;j<14;j++){
-     const chip=mesh(g,new THREE.TetrahedronGeometry(.10+(j%4)*.024),j%3?'#e5ddc7':'#7e8a9a');
-     chip.userData.r82Debris=j;projectiles.push(chip);
+   // Fourteen individually animated chalk chips in one instanced draw call.
+   const count=14;
+   const chips=new THREE.InstancedMesh(new THREE.TetrahedronGeometry(.12,0),
+    mat('#ffffff',.9),count);
+   chips.frustumCulled=false;
+   chips.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+   chips.userData.r207EraserDebris=true;
+   for(let j=0;j<count;j++){
+    chips.setColorAt(j,new THREE.Color(j%3?'#e5ddc7':'#7e8a9a'));
+    shardDummy.position.set(0,0,0);
+    shardDummy.rotation.set(0,0,0);shardDummy.scale.setScalar(0.001);
+    shardDummy.updateMatrix();chips.setMatrixAt(j,shardDummy.matrix);
    }
+   chips.instanceMatrix.needsUpdate=true;
+   g.add(chips);projectiles.push(chips);
   }else{
    for(let i=0;i<9;i++)projectiles.push(mesh(g,orbGeo,i%2?color:light));
   }
@@ -95,9 +109,8 @@ export function createSpellImpact(THREE,scene){
     g.add(line);bolts.push({line,array});
    }
   }
-  const flash=new THREE.PointLight(color,0,5.0,2);flash.position.set(0,1.35,0);g.add(flash);
   const duration=recipe.kind==='eraser'?1.52:recipe.kind==='sonic'?1.68:1.45;
-  active.push({g,rings,core,projectiles,bolts,flash,recipe,side,created:now,duration,
+  active.push({g,rings,core,projectiles,bolts,recipe,side,created:now,duration,
    validHits,damage:m.damage||0,serial:m.serial,color});
   played++;if(validHits)hits++;else noHit++;
   while(active.length>7){disposeOne(active.shift());expired++;}
@@ -111,6 +124,7 @@ export function createSpellImpact(THREE,scene){
   });
  }
  function update(now=0){
+  let brightest=null,peak=0;
   for(let i=active.length-1;i>=0;i--){
    const a=active[i],age=Math.max(0,now-a.created);
    if(age>a.duration){disposeOne(a);active.splice(i,1);expired++;continue;}
@@ -133,15 +147,19 @@ export function createSpellImpact(THREE,scene){
     a.core.material.opacity=travel>.97?.90*fading:1;
     a.core.scale.setScalar((.68+.80*charge)*fading);
     for(const shard of a.projectiles){
-      const j=shard.userData.r82Debris;
-      if(j===undefined)continue;
-      const scatter=smooth((t-.56)/.17);
-      const angle=j*Math.PI*2/14;
-      const radius=(.4+j%4*.23)*scatter;
-      shard.position.set(Math.cos(angle)*radius,.27+.75*scatter+(.17*j%3),Math.sin(angle)*radius);
-      shard.rotation.set(t*(j+2),t*3,j*.58);
-      shard.scale.setScalar(scatter*fading);
-      shard.material.opacity=scatter*fading;
+      if(!shard.userData.r207EraserDebris)continue;
+      const scatter=smooth((t-.56)/.17),scale=scatter*fading;
+      for(let j=0;j<shard.count;j++){
+       const angle=j*Math.PI*2/14;
+       const radius=(.4+j%4*.23)*scatter;
+       shardDummy.position.set(Math.cos(angle)*radius,
+        .27+.75*scatter+(.17*j%3),Math.sin(angle)*radius);
+       shardDummy.rotation.set(t*(j+2),t*3,j*.58);
+       shardDummy.scale.setScalar((.83+(j%4)*.2)*Math.max(.001,scale));
+       shardDummy.updateMatrix();shard.setMatrixAt(j,shardDummy.matrix);
+      }
+      shard.instanceMatrix.needsUpdate=true;
+      shard.material.opacity=scale;
     }
    }else if(kind==='sonic'){
     a.core.visible=false;
@@ -170,12 +188,19 @@ export function createSpellImpact(THREE,scene){
      p.material.opacity=.75*fading;
     });
    }
-   a.flash.intensity=(a.validHits?8.5:3.1)*fading*charge*(.6+.4*Math.sin(18*t)**2);
+   const strength=(a.validHits?8.5:3.1)*fading*charge*(.6+.4*Math.sin(18*t)**2);
+   if(strength>peak){peak=strength;brightest=a;}
+  }
+  sharedFlash.intensity=peak;
+  if(brightest){
+   sharedFlash.color.set(brightest.color);
+   sharedFlash.position.set(brightest.g.position.x,1.35,brightest.g.position.z);
   }
  }
  function dispose(){while(active.length)disposeOne(active.pop());
   root.removeFromParent();[circleGeo,orbGeo,rockGeo,sheetGeo].forEach(g=>g.dispose());
  }
  return{play,update,dispose,get stats(){return{played,hits,noHit,expired,
-  active:active.length,activeKinds:active.map(a=>a.recipe.kind),ruleMutations:0};}};
+  active:active.length,activeKinds:active.map(a=>a.recipe.kind),
+  sharedDynamicLights:1,batchedEraserDebris:14,ruleMutations:0};}};
 }
