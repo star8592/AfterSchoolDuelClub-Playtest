@@ -41,6 +41,15 @@ import {batchHostHairIndices} from './r207-hair-index-batching.mjs';
 let r207FlashBus=null;
 const $=id=>document.getElementById(id);
 const PARAMS=new URLSearchParams(location.search);
+// Both the embedded game and standalone QA must honor the same opt-in.
+function r207Option(name){
+ const local=PARAMS.get(name);
+ if(local!==null)return local;
+ try{return window.parent!==window?new URLSearchParams(window.parent.location.search).get(name):null;}
+ catch{return null;}
+}
+const r207HostHair=r207Option('r207Hair')==='on';
+const r207SummonHair=r207Option('r207SummonHair')==='on';
 const R134_HOST_IDLE_ENABLED=(()=>{
  const local=PARAMS.get('r134Hosts');
  if(local==='off'||local==='on')return local==='on';
@@ -578,7 +587,7 @@ function makeDuelistHosts(){
    expressions:actor.faceExpressions,sourceRest:actor.base});
   // Opt-in until the exact-index candidate has passed the visual comparison.
   // Original identity gates and source rig remain unchanged.
-  const hairBatch=PARAMS.get('r207Hair')==='on'?batchHostHairIndices(THREE,pivot):null;
+  const hairBatch=r207HostHair?batchHostHairIndices(THREE,pivot):null;
   return{id:actor.id,pivot,bones:m,base,pose,face,hairBatch,
    choreography:{phase:'idle',draw:0,display:0,cast:0,recoil:0},
    side:i===0?'player':'ai',baseX:pivot.position.x,
@@ -1014,6 +1023,7 @@ function loop(){
    shaderPrograms:renderer.info.programs?.length??null,
    renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),spellLighting:r207FlashBus?.stats,
    hostHairBatch:duelistHosts.map(h=>({id:h.id,...h.hairBatch})),
+   summonHairBatch:actors.map(a=>({id:a.id,...a.hairBatch})),
    vfx:{magic:magicArsenal?.stats,contact:spellContactFX?.stats,
     elemental:elementalVfx?.stats}};
   perfLastPublishedAt=frameNow;
@@ -1296,6 +1306,7 @@ function exposeQA(){
     z:Number(a.pivot.position.z.toFixed(3)),bones:a.sourceBones,skins:a.skinnedMeshes,
     modelSource:a.sourceRig,hostAvatar:a.hostAvatar,
     trueWorldYaw:Number(a.pivot.rotation.y.toFixed(6)),
+    renderedSkins:a.skinnedMeshes-(a.hairBatch?.removedDraws||0),hairBatch:a.hairBatch,
     independentFromSummons:!actors.some(unit=>unit.source===a.sourceRig),
     posture:inspectDuelistPosture(a),expression:a.face.inspect()}))},
   get duelistAction(){return structuredClone(hostAction)},
@@ -1311,6 +1322,7 @@ function exposeQA(){
 
   get roles(){return actors.map(a=>({id:a.id,name:a.name,asset:a.source,
    bones:a.boneCount,skinnedMeshes:a.skins,triangles:a.triangles,
+   renderedSkins:a.skins-(a.hairBatch?.removedDraws||0),hairBatch:a.hairBatch||null,
    recoloredMeshes:a.style.recolored,accessories:a.style.accessories}))},
   get sourceMatchesR22(){return source3DAssetsVerified},
   get renderer(){return renderInfo},
@@ -1426,6 +1438,9 @@ try{
  source3DAssetsVerified=actors[0].source==='Shino-original-CC0.vrm'&&
   actors[1].source==='Fumiriya-original-CC0.vrm'&&actors[0].boneCount>=140&&actors[1].boneCount>=100;
  if(!source3DAssetsVerified)throw Error('R22 original VRM identity gate failed');
+ // Source actor identity, face bindings and source bounds were verified
+ // before batching; future VRM clones inherit the exact combined indices.
+ if(r207SummonHair)for(const actor of actors)actor.hairBatch=batchHostHairIndices(THREE,actor.model);
  makeDuelistHosts();
  handCards?.attach(duelistHosts);
  if(loadedRealResources!==TOTAL_REAL_ASSETS||summonModels.size!==12)
