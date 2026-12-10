@@ -3,7 +3,7 @@
  * Different geometries / movement envelopes for the fifteen elements,
  * deliberately not one recolored sphere. No third-party effect assets.
  */
-import {ELEMENTS} from './spell-response-contract.mjs';
+import {ELEMENTS} from './spell-response-contract.mjs?v=r207.1';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>{const t=clamp(x);return t*t*(3-2*t)};
 export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=null}={}){
