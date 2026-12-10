@@ -75,12 +75,21 @@ export function addStadiumPolish(THREE, scene, root, stats){
   disc('Arena_Center_Soft_Ground_Light',2.55,aura,0,.066,0);
   const radial=new THREE.MeshBasicMaterial({color:'#ffe4ab',transparent:true,
     opacity:.48,depthWrite:false,blending:THREE.AdditiveBlending});
+  // R207: preserve all 24 precision inlays while replacing 24 calls
+  // with a single instanced draw. These are static decorative geometry.
+  const tickGeometry=new THREE.BoxGeometry(.13,.012,.023);
+  const ticks=new THREE.InstancedMesh(tickGeometry,radial,24);
+  ticks.name='R207_Competition_Ring_Metal_Ticks_Instanced';
+  const tickTransform=new THREE.Object3D();
   for(let j=0;j<24;j++){
     const a=j*Math.PI/12;
-    const x=Math.cos(a)*2.91,z=Math.sin(a)*2.91;
-    const tick=bx('Competition_Ring_Metal_Inlay_Tick_'+j,[.13,.012,.023],[x,.069,z],radial);
-    tick.rotation.y=-a;
+    tickTransform.position.set(Math.cos(a)*2.91,.069,Math.sin(a)*2.91);
+    tickTransform.rotation.set(0,-a,0);tickTransform.scale.set(1,1,1);
+    tickTransform.updateMatrix();ticks.setMatrixAt(j,tickTransform.matrix);
   }
+  ticks.instanceMatrix.needsUpdate=true;
+  ticks.computeBoundingSphere();
+  art.add(ticks);created.physicalTrim+=24;
   // Raised symmetric duelist station rails emphasize each team's side.
   for(const side of [-1,1]){
     const isPlayer=side<0,teamMat=isPlayer?coral:teal;
