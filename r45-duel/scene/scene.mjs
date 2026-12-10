@@ -1119,7 +1119,12 @@ function onMessage(ev){
   // Only rule-emitted card identifiers and serials are permitted; this layer
   // displays the authoritative result but cannot mutate HP or winner.
   if(!Number.isInteger(msg.serial)||msg.serial<=0||spellSerials.has(msg.serial))return;
-  const accepted=spellImpact?.play(msg,absoluteSeconds);
+  // R207: avoid two overlapping visual systems for the five signature cards.
+  // Validation is unchanged, and target-contact animation remains separate.
+  const cinematicOwner=['Q03','Q05','Q06','S04','X05'].includes(msg.card)&&
+   !!magicArsenal&&BY_ID[msg.card]?.kind==='spell'&&
+   (msg.effect===undefined||msg.effect===BY_ID[msg.card].effect);
+  const accepted=spellImpact?.play(msg,absoluteSeconds,{cinematicOwner});
   if(!accepted)return;
   magicArsenal?.play(msg,absoluteSeconds);
   spellSerials.add(msg.serial);
