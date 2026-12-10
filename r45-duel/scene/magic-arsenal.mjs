@@ -10,7 +10,7 @@
  */
 import {BY_ID,CARDS} from '../engine.mjs';
 import {SPELL_CHOREOGRAPHY} from './spell-impact.mjs';
-import {createCinematicSwarmFX} from './r207-cinematic-swarm-vfx.mjs';
+import {createCinematicSwarmFX,isCinematicMotif} from './r207-cinematic-swarm-vfx.mjs';
 
 export const CARD_MAGIC_MOTIFS=Object.freeze({
  E05:'aurora',E06:'meteor',G05:'crystal',G06:'runes',T05:'tidal',T06:'lightning',
@@ -25,6 +25,7 @@ export const CARD_MAGIC_MOTIFS=Object.freeze({
  X01:'clock',X02:'portal',X03:'meteor',X04:'dream',X05:'cosmic',
  X06:'echo',X07:'eraser',X08:'portal'
 });
+export const isCinematicCard=id=>isCinematicMotif(CARD_MAGIC_MOTIFS[id]);
 export const MAGIC_MOTIF_COUNT=new Set(Object.values(CARD_MAGIC_MOTIFS)).size;
 const playableSpells=CARDS.filter(c=>c.kind==='spell');
 if(playableSpells.length!==46||
@@ -176,10 +177,8 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
     hoop(group,.68,white,{vertical:true,role:'spin',phase:3});
     bits(group,12,white,()=>box(.11,.13,.04),'orbit',1.15);break;
    case 'tidal':
-    for(let i=0;i<4;i++){
-     const o=hoop(group,.46+i*.22,i%2?white:primary,{role:'wave',phase:i});
-     o.position.y=.18+i*.22;
-    }bits(group,8,white,()=>sphere(.1),'rise');break;
+    // The shader-driven breaker owns the water silhouette.
+    break;
    case 'lightning':
     for(let j=0;j<5;j++){
      const points=[];
@@ -208,15 +207,13 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
     bits(group,16,'#9dd75d',()=>sphere(.13),'orbit',.9);
     bits(group,6,'#9b6df8',()=>sphere(.23),'rise',.4);break;
    case 'chili':
-    bits(group,9,'#ff5339',()=>shard(.12,.55),'fall',1.6);
-    bits(group,9,'#f6c45c',()=>sphere(.08));break;
+    break;
    case 'steam':
-    bits(group,14,'#d7e8f4',()=>sphere(.18),'rise',.3);break;
+    break;
    case 'volcano':
     {const crater=add(group,new THREE.ConeGeometry(.83,1.13,12,1,true),
      '#85503b',{role:'pulse'});crater.position.y=.64;
-     bits(group,15,'#ff782b',()=>shard(.13,.42),'rise',1.35);
-     hoop(group,.91,'#ffcd75',{role:'wave'});break;}
+     break;}
    case 'frog':
     {const cake=add(group,new THREE.CylinderGeometry(.65,.78,.32,20),
      '#92cc70',{role:'bounce'});cake.position.y=.50;
@@ -328,7 +325,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   }
   // A tiny surface reflection grounds the spell without forcing all motifs
   // to share the huge generic R81 triple-ring appearance.
-  const cinematic=['dream','papers','lamp','lightning','cosmic'].includes(motif);
+  const cinematic=isCinematicMotif(motif);
   if(!cinematic){
    const floor=hoop(group,.34,secondary,{role:'pulse',glow:false});
    floor.position.y=.04;floor.material.opacity=.23;
@@ -365,7 +362,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   // centre-stage unit. Support cards without a unit target remain on the
   // caster side; the contact layer resolves actual unit UIDs separately.
   const direct=Number(message.directDamage)>0&&target!==message.side;
-  const signature=['Q03','Q05','Q06','S04','X05'].includes(card.id);
+  const signature=isCinematicMotif(motif);
   const selfOnly=card.id==='Q03'||(card.id==='Q06'&&!message.targetUids?.length);
   const anchorDistance=signature&&(direct||selfOnly)?5.55:1.72;
   const anchorY=anchorDistance===5.55?.45:0;
