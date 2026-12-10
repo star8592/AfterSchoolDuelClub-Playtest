@@ -33,6 +33,8 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false}={}) {
   const root=new THREE.Group();root.name='R79_Original_Elemental_Cast_Events';
   scene.add(root);
   const active=[];
+  const sharedLight=new THREE.PointLight('#ffffff',0,3.6,2);
+  sharedLight.position.set(0,1.33,0);root.add(sharedLight);
   let played=0,expired=0;
   const blend=THREE.AdditiveBlending;
   const makeMat=(color,opacity=1)=>new THREE.MeshBasicMaterial({
@@ -185,10 +187,8 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false}={}) {
       const b=bolt(group,palette[i%3],17+11*i+cardId.charCodeAt(0));
       bolts.push(b);
     }
-    const light=new THREE.PointLight(palette[0],0,3.6,2);
-    light.position.y=1.33;group.add(light);
     active.push({kind,element,group,created:now,duration:reducedMotion?.72:DURATIONS[kind],
-      disk,floor,floor2,arch,core,burst,vortex,insignia,shards,bolts,light});
+      disk,floor,floor2,arch,core,burst,vortex,insignia,shards,bolts});
     played++;
     while(active.length>7){destroy(active.shift());expired++;}
     return true;
@@ -205,11 +205,13 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false}={}) {
     });
   }
   function update(now){
+    let brightest=null,peak=0;
     for(let i=active.length-1;i>=0;i--){
       const a=active[i],age=Math.max(0,now-a.created);
       if(age>=a.duration){destroy(a);active.splice(i,1);expired++;continue;}
       const t=clamp(age/a.duration),inEase=smooth(age/.24),
         fade=1-smooth((t-.70)/.30),strength=inEase*fade;
+      if(strength>peak){peak=strength;brightest=a;}
       const portal=a.kind==='portal';
       const castScale=.12+inEase*.88;
       a.floor.scale.setScalar(.64+.7*inEase+.28*t);
@@ -259,7 +261,11 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false}={}) {
           b.line.material.opacity=(.45+.45*Math.sin(now*20+j)) *strength;
         }
       });
-      a.light.intensity=4.5*strength;
+    }
+    sharedLight.intensity=4.5*peak;
+    if(brightest){
+      sharedLight.color.setHex(COLORS[brightest.element][0]);
+      sharedLight.position.set(brightest.group.position.x,1.33,brightest.group.position.z);
     }
   }
   function dispose(){
@@ -269,6 +275,7 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false}={}) {
   }
   return {root,playCard,update,dispose,
     get stats(){return {layer:'R79_ORIGINAL_ELEMENTAL_VFX',played,expired,
-      active:active.length,activeTypes:active.map(x=>x.kind),usesGameRuleMutation:false};}
+      active:active.length,activeTypes:active.map(x=>x.kind),
+      sharedDynamicLights:1,usesGameRuleMutation:false};}
   };
 }
