@@ -242,14 +242,26 @@ export function createStadium(THREE, scene, {detail='medium',lifeWorld=null}={})
     box([.15,.21,24],[x,9.3,-.1],beam,'Roof_Truss_Longitudinal_'+x);
     box([.12,.31,24],[x,9.55,-.1],dark,'Roof_Truss_Shadow_'+x);
   }
+  // R207: 25 identical ceiling fixtures share one geometry, material and
+  // draw call. Keep the exact same positions, material response and lamp count.
+  const ceilingLampMat=mat('#fff4d4',.04,.35);
+  ceilingLampMat.emissive.set('#ffdba2');ceilingLampMat.emissiveIntensity=.65;
+  const ceilingLamps=new THREE.InstancedMesh(
+    new THREE.BoxGeometry(.9,.10,.45),ceilingLampMat,25);
+  ceilingLamps.name='R207_Ceiling_Lamps_Instanced';
+  ceilingLamps.receiveShadow=true;
+  let ceilingLampIndex=0;
   for(const z of [-10,-5,0,5,10]){
     box([24,.22,.18],[0,9.2,z],beam,'Roof_Crossbar_'+z);
     for(const x of [-8,-4,0,4,8]){
-      const light=box([.9,.10,.45],[x,8.92,z],mat('#fff4d4',.04,.35),'3D_Ceiling_Lamp_'+x+'_'+z);
-      light.material.emissive=new THREE.Color('#ffdba2');light.material.emissiveIntensity=.65;
+      tr.position.set(x,8.92,z);tr.rotation.set(0,0,0);tr.scale.set(1,1,1);
+      tr.updateMatrix();ceilingLamps.setMatrixAt(ceilingLampIndex++,tr.matrix);
       stats.lights++;
     }
   }
+  ceilingLamps.instanceMatrix.needsUpdate=true;
+  ceilingLamps.computeBoundingSphere();
+  group.add(ceilingLamps);stats.instancedObjects++;stats.meshCount++;
   // Real arena scoreboard mesh, not an HTML label floating in 3D.
   box([5.2,1.45,.22],[0,6.04,-11.34],dark,'Gym_Scoreboard_Body');
   box([4.7,1.05,.08],[0,6.04,-11.16],mat('#274d58',.08,.45),'Gym_Scoreboard_Display');
