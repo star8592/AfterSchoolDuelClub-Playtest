@@ -361,7 +361,15 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
    (message.side==='player'?'ai':'player'):message.side;
   const group=new THREE.Group();
   group.name='R111_'+motif+'_'+card.id;
-  group.position.set((target==='player'?-1:1)*1.72,0,-.18);
+  // Direct HP damage ends at the actual rival podium, not an imaginary
+  // centre-stage unit. Support cards without a unit target remain on the
+  // caster side; the contact layer resolves actual unit UIDs separately.
+  const direct=Number(message.directDamage)>0&&target!==message.side;
+  const signature=['Q03','Q05','Q06','S04','X05'].includes(card.id);
+  const selfOnly=card.id==='Q03'||(card.id==='Q06'&&!message.targetUids?.length);
+  const anchorDistance=signature&&(direct||selfOnly)?5.55:1.72;
+  const anchorY=anchorDistance===5.55?.45:0;
+  group.position.set((target==='player'?-1:1)*anchorDistance,anchorY,-.18);
   root.add(group);
   const color=build(group,motif,card);
   // Capture spawn transforms: all animations derive from absolute elapsed
@@ -382,8 +390,8 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
   peakMeshes=Math.max(peakMeshes,active.reduce((sum,x)=>sum+x.parts,0));
   while(active.length>LIMIT)destroy(active.shift());
   entry.swarm=cinematicSwarm.start(motif,
-   {x:group.position.x,y:0,z:group.position.z},color,
-   {sourceX:(message.side==='player'?-1:1)*1.72});
+   {x:group.position.x,y:group.position.y,z:group.position.z},color,
+   {sourceX:(message.side==='player'?-1:1)*(direct?5.55:1.72)});
   return true;
  }
  function update(now=0){
@@ -460,7 +468,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
   sharedFlash.intensity=(reducedMotion?1.1:2.7)*maxStrength;
   if(brightest){
    sharedFlash.color.set(brightest.color);
-   sharedFlash.position.set(brightest.group.position.x,1.1,brightest.group.position.z);
+   sharedFlash.position.set(brightest.group.position.x,brightest.group.position.y+1.1,brightest.group.position.z);
   }
  }
  function dispose(){
