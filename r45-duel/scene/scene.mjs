@@ -63,6 +63,14 @@ const HOST_MODEL_SPECS=[
 const TOTAL_REAL_ASSETS=16;
 const loadingStartedAt=performance.now();
 window.__ASDC_LOAD_METRICS={modelsVerified:0,modelReadyMs:null,firstFrameReadyMs:null,downloadedBytes:0,knownTotalBytes:0};
+// R207: bounded production frame-time telemetry, read by browser QA.
+// No per-frame DOM writes, no extra rendering pass, and no gameplay changes.
+const PERF_WINDOW=180;
+const perfFrameMs=new Float32Array(PERF_WINDOW);
+let perfFrameCount=0,perfLastFrameAt=0,perfLastPublishedAt=0;
+window.__ASDC_PERF_METRICS={sampleFrames:0,frameP50Ms:null,frameP95Ms:null,
+ fpsP50:null,drawCalls:null,triangles:null,textures:null,geometries:null,
+ shaderPrograms:null,vfx:null};
 const PHASES={idle:'人物就位',approach:'双方接近',windup:'蓄力',strike:'我方攻击',
  counter:'对方反击',retreat:'双方回位',settled:'本次交锋完成'};
 const DURATION=6.45;
@@ -800,6 +808,12 @@ function play(payload){
 function loop(){
  requestAnimationFrame(loop);
  if(!renderer||!ready)return;
+ const frameNow=performance.now();
+ if(perfLastFrameAt){
+  perfFrameMs[perfFrameCount%PERF_WINDOW]=Math.min(1000,frameNow-perfLastFrameAt);
+  perfFrameCount++;
+ }
+ perfLastFrameAt=frameNow;
  const delta=Math.min(.065,clock.getDelta());
  if(playing)time=Math.min(DURATION,time+delta);
  let t=time;
@@ -968,6 +982,21 @@ function loop(){
  heroLens.visible=false;heroLens.side=null;heroLens.phase='idle';
  heroInsetDraws=0;
  frames++;drawCount=currentDraws;
+ if(frameNow-perfLastPublishedAt>=1000&&perfFrameCount){
+  const samples=Array.from(perfFrameMs.subarray(0,Math.min(PERF_WINDOW,perfFrameCount)))
+   .sort((a,b)=>a-b);
+  const quantile=p=>samples[Math.min(samples.length-1,Math.floor(p*(samples.length-1)))];
+  const p50=quantile(.50),p95=quantile(.95);
+  window.__ASDC_PERF_METRICS={sampleFrames:samples.length,
+   frameP50Ms:Number(p50.toFixed(2)),frameP95Ms:Number(p95.toFixed(2)),
+   fpsP50:Number((1000/p50).toFixed(1)),drawCalls:currentDraws,
+   triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,
+   geometries:renderer.info.memory.geometries,
+   shaderPrograms:renderer.info.programs?.length??null,
+   vfx:{magic:magicArsenal?.stats,contact:spellContactFX?.stats,
+    elemental:elementalVfx?.stats}};
+  perfLastPublishedAt=frameNow;
+ }
 }
 function reply(type,other={}){
  if(window.parent!==window)window.parent.postMessage({
