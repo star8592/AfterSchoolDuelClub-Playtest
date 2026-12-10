@@ -33,7 +33,7 @@ export const SPELL_CHOREOGRAPHY=Object.freeze({
 const smooth=v=>{const x=Math.min(1,Math.max(0,v));return x*x*(3-2*x)};
 export function createSpellImpact(THREE,scene){
  const root=new THREE.Group();root.name='R81_Resolved_Spell_Impact_Choreography';scene.add(root);
- const active=[];let played=0,hits=0,noHit=0,expired=0;
+ const active=[];let played=0,hits=0,noHit=0,expired=0,delegated=0;
  const sharedFlash=new THREE.PointLight('#fff0d8',0,5,2);
  sharedFlash.position.y=1.35;root.add(sharedFlash);
  const shardDummy=new THREE.Object3D();
@@ -47,7 +47,7 @@ export function createSpellImpact(THREE,scene){
  function ring(parent,c,opacity=.8){const mesh=new THREE.Mesh(circleGeo,mat(c,opacity));
   mesh.rotation.x=Math.PI/2;parent.add(mesh);return mesh;}
  function mesh(parent,geometry,c){const m=new THREE.Mesh(geometry,mat(c,.9));parent.add(m);return m;}
- function play(m,now=0){
+ function play(m,now=0,{cinematicOwner=false}={}){
   if(!m||m.type!=='ASDC_R81_SPELL_RESULT'||!['player','ai'].includes(m.side)||
      !Number.isFinite(m.serial)||!SPELL_CHOREOGRAPHY[m.card])return false;
   const recipe=SPELL_CHOREOGRAPHY[m.card],offensive=recipe.target==='enemy';
@@ -55,6 +55,15 @@ export function createSpellImpact(THREE,scene){
   const side=offensive?foe:m.side;
   const x=(side==='player'?-1:1)*(offensive&&m.directDamage>0?5.55:1.75);
   const validHits=Number.isFinite(m.damage)&&m.damage>0;
+  // R207: these accepted events are presented by the signature effect owner.
+  // Keep receipts/lifetime counters for downstream logic; do not create the
+  // old generic halo, core, projectile or extra light on top of that owner.
+  if(cinematicOwner){
+   active.push({delegated:true,recipe,side,created:now,duration:1.52,validHits,damage:m.damage||0,serial:m.serial});
+   played++;delegated++;if(validHits)hits++;else noHit++;
+   while(active.length>7){disposeOne(active.shift());expired++;}
+   return true;
+  }
   const g=new THREE.Group();g.position.set(x,0,0);root.add(g);
   const colors={eraser:['#ff9e53','#f6e2a9'],sonic:['#69c6ff','#c5f8ff'],
    repair:['#6effc2','#e5fff6'],pages:['#ca96ff','#f5dafa'],
@@ -117,6 +126,7 @@ export function createSpellImpact(THREE,scene){
   return true;
  }
  function disposeOne(a){
+  if(a.delegated)return;
   root.remove(a.g);a.g.traverse(o=>{
    if(o.material){const arr=Array.isArray(o.material)?o.material:[o.material];arr.forEach(m=>m.dispose());}
    // Shared circle, orb and eraser geometries disposed after all effects.
@@ -128,6 +138,7 @@ export function createSpellImpact(THREE,scene){
   for(let i=active.length-1;i>=0;i--){
    const a=active[i],age=Math.max(0,now-a.created);
    if(age>a.duration){disposeOne(a);active.splice(i,1);expired++;continue;}
+   if(a.delegated)continue;
    const t=age/a.duration,charge=smooth(t/.20),boom=smooth((t-.24)/.18);
    const fading=1-smooth((t-.70)/.30),scale=.16+2.20*boom;
    a.rings.forEach((r,j)=>{
@@ -202,5 +213,5 @@ export function createSpellImpact(THREE,scene){
  }
  return{play,update,dispose,get stats(){return{played,hits,noHit,expired,
   active:active.length,activeKinds:active.map(a=>a.recipe.kind),
-  sharedDynamicLights:1,batchedEraserDebris:14,ruleMutations:0};}};
+  sharedDynamicLights:1,batchedEraserDebris:14,delegated,ruleMutations:0};}};
 }
