@@ -70,7 +70,7 @@ def main():
         results.append({'name':name,'reason':reason,'original':old,'candidate':image.size,
                         'oldBytes':end-start,'newBytes':len(payload)})
     for i,v in enumerate(views):
-        if i not in changed:
+        if i not in changed and v.get('buffer',0)==0:
             a=v.get('byteOffset',0);b=a+v['byteLength']
             assert binary[a:b]==before[a:b]
     packed=build(doc,binary)
