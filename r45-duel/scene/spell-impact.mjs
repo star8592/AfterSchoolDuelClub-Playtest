@@ -31,11 +31,11 @@ export const SPELL_CHOREOGRAPHY=Object.freeze({
    target:c.effect==='blast'?'enemy':'allies'}),label:c.name}]))
 });
 const smooth=v=>{const x=Math.min(1,Math.max(0,v));return x*x*(3-2*x)};
-export function createSpellImpact(THREE,scene){
+export function createSpellImpact(THREE,scene,{flashBus=null}={}){
  const root=new THREE.Group();root.name='R81_Resolved_Spell_Impact_Choreography';scene.add(root);
  const active=[];let played=0,hits=0,noHit=0,expired=0,delegated=0;
- const sharedFlash=new THREE.PointLight('#fff0d8',0,5,2);
- sharedFlash.position.y=1.35;root.add(sharedFlash);
+ const sharedFlash=flashBus?flashBus.channel('#fff0d8',5):new THREE.PointLight('#fff0d8',0,5,2);
+ sharedFlash.position.y=1.35;if(!flashBus)root.add(sharedFlash);
  const shardDummy=new THREE.Object3D();
  const additive=THREE.AdditiveBlending;
  const circleGeo=new THREE.TorusGeometry(1,.038,8,72);
@@ -213,5 +213,5 @@ export function createSpellImpact(THREE,scene){
  }
  return{play,update,dispose,get stats(){return{played,hits,noHit,expired,
   active:active.length,activeKinds:active.map(a=>a.recipe.kind),
-  sharedDynamicLights:1,batchedEraserDebris:14,delegated,ruleMutations:0};}};
+  sharedDynamicLights:flashBus?0:1,batchedEraserDebris:14,delegated,ruleMutations:0};}};
 }
