@@ -76,7 +76,7 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
   gl_PointSize=clamp(uSize*(0.5+0.7*aSeed)*9.0/max(1.0,-mv.z),1.0,22.0);
  }`;
  const fragment=`
- precision mediump float;
+ precision highp float;
  uniform vec3 uColor;
  uniform float uOpacity;
  varying float vLife;
