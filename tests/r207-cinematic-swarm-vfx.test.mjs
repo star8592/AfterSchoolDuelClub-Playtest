@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCinematicSwarmFX} from '../r45-duel/scene/r207-cinematic-swarm-vfx.mjs';
+import {createCinematicSwarmFX,isCinematicMotif} from '../r45-duel/scene/r207-cinematic-swarm-vfx.mjs';
 
 class Group {
  constructor(){this.children=[];}
@@ -70,5 +70,27 @@ test('unsupported signatures and accessibility budget',()=>{
  fx.release(slot);
  fx.release(slot);
  assert.equal(fx.stats.released,1);
+ fx.dispose();
+});
+
+test('all ten cinematic motifs retain one reusable slot and stable IDs',()=>{
+ const root=new Group();
+ const fx=createCinematicSwarmFX(THREE,root,{capacity:1,particles:48});
+ const motifs=['dream','papers','lamp','lightning','cosmic','chili','tidal','steam','tornado','volcano'];
+ for(const [index,motif] of motifs.entries()){
+  assert.equal(isCinematicMotif(motif),true);
+  const slot=fx.start(motif,{x:1,y:0,z:0},'#ffffff',{sourceX:-2});
+  assert.ok(slot);
+  assert.equal(slot.uniforms.uMode.value,index+1);
+  fx.update(slot,.5,1);
+  assert.ok(slot.uniforms.uOpacity.value>0);
+  assert.equal(fx.stats.drawCallsPerActiveEffect,1);
+  fx.release(slot);
+ }
+ assert.equal(isCinematicMotif('unknown'),false);
+ assert.equal(fx.stats.emitted,10);
+ assert.equal(fx.stats.released,10);
+ assert.equal(fx.stats.active,0);
+ assert.equal(root.children.length,1);
  fx.dispose();
 });
