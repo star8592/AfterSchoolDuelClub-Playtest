@@ -35,6 +35,7 @@ import {preloadSummonModels} from './summon-models.mjs';
 import {createLivingCastDirector} from './living-cast-director.mjs';
 import {createArenaLifeWorld} from './arena-life-world.mjs';
 import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs';
+import {createRenderBudget} from './r207-render-budget.mjs';
 const $=id=>document.getElementById(id);
 const PARAMS=new URLSearchParams(location.search);
 const R134_HOST_IDLE_ENABLED=(()=>{
@@ -105,8 +106,10 @@ const r124Legacy=PARAMS.get('r124Quality')==='legacy'||(()=>{
 // No portrait camera layers are allocated.
 let heroLayerSide=null,heroInsetDraws=0,shadowPassRequests=0,shadowAccumulator=0;
 const r124Mobile=()=>window.innerWidth<700&&(window.devicePixelRatio||1)>=1.5;
+const r207Budget=createRenderBudget({enabled:!r124Legacy&&PARAMS.get('r207Adaptive')!=='off'&&
+ (PARAMS.get('r207Adaptive')==='on'||(!R131_IS_QA()&&!navigator.webdriver))});
 const r124PixelRatio=()=>Math.min(window.devicePixelRatio||1,
- r124Legacy?1.5:r124Mobile()?1.2:1.5);
+ r124Legacy?1.5:r124Mobile()?1.2:1.5)*r207Budget.scale;
 let heroLens={side:null,phase:'idle',frames:0,visible:false,
   inset:null,faceNdc:null,lastDrawCalls:0};
 let heroResult={winner:null,started:-100};
@@ -970,7 +973,8 @@ function loop(){
  }
  if(!r124Legacy){
   shadowAccumulator+=delta;
-  const period=playing?1/30:1/20;
+  const spellBusy=!!(magicArsenal?.stats.active||spellImpact?.stats.active||spellContactFX?.stats.active);
+  const period=1/r207Budget.shadowHz(playing||spellBusy);
   if(shadowAccumulator>=period){
    renderer.shadowMap.needsUpdate=true;
    shadowAccumulator%=period;shadowPassRequests++;
@@ -987,12 +991,20 @@ function loop(){
    .sort((a,b)=>a-b);
   const quantile=p=>samples[Math.min(samples.length-1,Math.floor(p*(samples.length-1)))];
   const p50=quantile(.50),p95=quantile(.95);
+  const busy=playing||!!(magicArsenal?.stats.active||spellImpact?.stats.active||spellContactFX?.stats.active||stadiumEvidence?.stats?.finale);
+  if(r207Budget.sample({p50,p95,count:samples.length,now:frameNow,busy})){
+   renderer.setPixelRatio(r124PixelRatio());
+   // Clear the previous tier's measurement window. Never oscillate on old
+   // measurements, and never change output size during an active attack.
+   perfFrameCount=0;
+  }
   window.__ASDC_PERF_METRICS={sampleFrames:samples.length,
    frameP50Ms:Number(p50.toFixed(2)),frameP95Ms:Number(p95.toFixed(2)),
    fpsP50:Number((1000/p50).toFixed(1)),drawCalls:currentDraws,
    triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,
    geometries:renderer.info.memory.geometries,
    shaderPrograms:renderer.info.programs?.length??null,
+   renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),
    vfx:{magic:magicArsenal?.stats,contact:spellContactFX?.stats,
     elemental:elementalVfx?.stats}};
   perfLastPublishedAt=frameNow;
