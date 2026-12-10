@@ -241,8 +241,8 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
      }
     }break;
    case 'dream':
-    bits(group,14,'#f5ccf8',()=>new THREE.TetrahedronGeometry(.18),'orbit',1.5);
-    hoop(group,.83,'#a3c8ff',{vertical:true});break;
+    // The pooled flock itself is the silhouette; no generic ring here.
+    break;
    case 'broadcast':
     for(let i=0;i<6;i++){
      const p=hoop(group,.20+i*.20,i%2?white:primary,{vertical:true,role:'wave',phase:i});
@@ -254,7 +254,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
     {const stand=add(group,new THREE.CylinderGeometry(.065,.10,1.16,8),'#e5ce9c',{role:'pulse'});
      stand.position.y=.72;
      const bulb=add(group,sphere(.33),'#fffabb',{glow:true,role:'lamp'});
-     bulb.position.y=1.55;hoop(group,.63,'#ffe1a6',{role:'pulse'});break;}
+     bulb.position.y=1.55;break;}
    case 'moons':
     for(let i=0;i<2;i++){
      const m=add(group,sphere(.43-i*.07),'#e5d9f9',{role:'orbit',phase:i*3});
@@ -314,11 +314,11 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
       {vertical:true,role:'spin',phase:i});line.position.y=1.2;line.rotation.y=i*Math.PI/3;}
      bits(group,8,white,()=>sphere(.065),'burst',1.3);break;}
    case 'cosmic':
-    {const core=add(group,new THREE.IcosahedronGeometry(.55,1),'#b9a4ff',
-      {role:'spin'});core.position.y=1.35;
-     for(let i=0;i<3;i++){const o=hoop(group,.81+i*.12,i%2?white:primary,
-      {vertical:true,role:'spin',phase:i});o.position.y=1.35;o.rotation.x=i*.42;}
-     glitter(13);break;}
+    {const core=add(group,new THREE.SphereGeometry(.47,20,12),'#171129',
+      {role:'eclipse',opacity:.97});core.position.y=1.15;
+     // Opaque-looking shadow disk with the shader-driven corona instead of
+     // three transparent rotating toruses.
+     break;}
    case 'echo':
     for(let i=0;i<7;i++){
      const o=hoop(group,.27+i*.15,i%2?primary:white,{vertical:true,role:'wave',phase:i});
@@ -328,9 +328,12 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
   }
   // A tiny surface reflection grounds the spell without forcing all motifs
   // to share the huge generic R81 triple-ring appearance.
-  const floor=hoop(group,.34,secondary,{role:'pulse',glow:false});
-  floor.position.y=.04;floor.material.opacity=.23;
-  auraParticles(group,primary,c.id.charCodeAt(0)*101+Number(c.id.slice(1)));
+  const cinematic=['dream','papers','lamp','lightning','cosmic'].includes(motif);
+  if(!cinematic){
+   const floor=hoop(group,.34,secondary,{role:'pulse',glow:false});
+   floor.position.y=.04;floor.material.opacity=.23;
+   auraParticles(group,primary,c.id.charCodeAt(0)*101+Number(c.id.slice(1)));
+  }
   // Lighting is shared across all live spells; this avoids adding/removing
   // light sources and recompiling scene shaders on every card cast.
   return primary;
@@ -379,7 +382,8 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
   peakMeshes=Math.max(peakMeshes,active.reduce((sum,x)=>sum+x.parts,0));
   while(active.length>LIMIT)destroy(active.shift());
   entry.swarm=cinematicSwarm.start(motif,
-   {x:group.position.x,y:0,z:group.position.z},color);
+   {x:group.position.x,y:0,z:group.position.z},color,
+   {sourceX:(message.side==='player'?-1:1)*1.72});
   return true;
  }
  function update(now=0){
@@ -444,6 +448,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
      case 'elastic':o.scale.y=.7+.6*Math.sin(t*12+phase*.4)**2;break;
      case 'clock':o.rotation.z-=t*13+phase*1.7;break;
      case 'lamp':o.scale.multiplyScalar(.7+((t*3)%1<.25?.55:0));break;
+     case 'eclipse':o.scale.multiplyScalar(.30+.85*ease(t/.44)*(1-ease((t-.66)/.34)));break;
      case 'burst':o.scale.multiplyScalar(.25+1.5*ease(t/.40));break;
      default:break;
     }
