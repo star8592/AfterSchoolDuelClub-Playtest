@@ -20,7 +20,7 @@ import {createComedySpectacle} from './comedy-spectacle.mjs';
 import {BY_ID} from '../engine.mjs';
 import {createLiveStadiumScoreboard} from './live-scoreboard.mjs';
 import {createSpellImpact} from './spell-impact.mjs';
-import {createMagicArsenal} from './magic-arsenal.mjs';
+import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs';
 import {describeSpellContact} from './spell-response-contract.mjs';
 import {createSpellContactFX} from './spell-contact-fx.mjs';
 import {chooseCrowdAccident} from './spectator-chaos-contract.mjs';
@@ -1137,7 +1137,7 @@ function onMessage(ev){
   if(!Number.isInteger(msg.serial)||msg.serial<=0||spellSerials.has(msg.serial))return;
   // R207: avoid two overlapping visual systems for the five signature cards.
   // Validation is unchanged, and target-contact animation remains separate.
-  const cinematicOwner=['Q03','Q05','Q06','S04','X05'].includes(msg.card)&&
+  const cinematicOwner=isCinematicCard(msg.card)&&
    !!magicArsenal&&BY_ID[msg.card]?.kind==='spell'&&
    (msg.effect===undefined||msg.effect===BY_ID[msg.card].effect);
   const accepted=spellImpact?.play(msg,absoluteSeconds,{cinematicOwner});
