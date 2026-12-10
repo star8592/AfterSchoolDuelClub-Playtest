@@ -1,5 +1,5 @@
-import {addStadiumPolish} from './stadium-polish.mjs';
-import {createStadiumAudience} from './stadium-audience.mjs';
+import {addStadiumPolish} from './stadium-polish.mjs?v=r207.1';
+import {createStadiumAudience} from './stadium-audience.mjs?v=r207.1';
 /**
  * R45 procedural 3D school-gymnasium battle environment.
  * All architecture (court, bleachers, roof, light rigs, podiums and screens)
