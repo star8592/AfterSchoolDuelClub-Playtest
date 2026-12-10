@@ -39,14 +39,14 @@ const palettes={
  tide:['#77c9f5','#d5ebff','#6f8df5']
 };
 
-export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
+export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=null}={}){
  const root=new THREE.Group();
  root.name='R111_Campus_30_Magic_Motif_Arsenal';scene.add(root);
  const active=[];
  const LIMIT=4;
  const cinematicSwarm=createCinematicSwarmFX(THREE,root,{capacity:LIMIT,reducedMotion});
- const sharedFlash=new THREE.PointLight('#ffe6c4',0,3.0,2);
- sharedFlash.position.set(0,1.1,0);root.add(sharedFlash);
+ const sharedFlash=flashBus?flashBus.channel('#ffe6c4',3):new THREE.PointLight('#ffe6c4',0,3.0,2);
+ sharedFlash.position.set(0,1.1,0);if(!flashBus)root.add(sharedFlash);
  const bitDummy=new THREE.Object3D();
  let played=0,expired=0,rejected=0,totalMeshes=0,peakMeshes=0;
  const lastBySide={player:null,ai:null};
@@ -481,7 +481,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
   motifCount:MAGIC_MOTIF_COUNT,played,expired,rejected,
   active:active.length,activeMotifs:active.map(x=>x.motif),
   lastBySide:{...lastBySide},maxActive:LIMIT,peakMeshes,totalMeshes,
-  sharedDynamicLights:1,cinematicSwarm:cinematicSwarm.stats,
+  sharedDynamicLights:flashBus?0:1,cinematicSwarm:cinematicSwarm.stats,
   ruleMutations:0
  }}};
 }
