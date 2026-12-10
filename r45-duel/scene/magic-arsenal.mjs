@@ -10,6 +10,7 @@
  */
 import {BY_ID,CARDS} from '../engine.mjs';
 import {SPELL_CHOREOGRAPHY} from './spell-impact.mjs';
+import {createCinematicSwarmFX} from './r207-cinematic-swarm-vfx.mjs';
 
 export const CARD_MAGIC_MOTIFS=Object.freeze({
  E05:'aurora',E06:'meteor',G05:'crystal',G06:'runes',T05:'tidal',T06:'lightning',
@@ -29,6 +30,7 @@ const playableSpells=CARDS.filter(c=>c.kind==='spell');
 if(playableSpells.length!==46||
  playableSpells.some(c=>!Object.hasOwn(CARD_MAGIC_MOTIFS,c.id)))
  throw new Error('R111 arsenal must cover every one of 46 legitimate spell cards');
+const LARGE_MOTIFS=new Set(['meteor','portal','tornado','volcano','cosmic','clock']);
 const clamp=v=>Math.max(0,Math.min(1,v));
 const ease=v=>{const x=clamp(v);return x*x*(3-2*x)};
 const palettes={
@@ -42,6 +44,10 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
  root.name='R111_Campus_30_Magic_Motif_Arsenal';scene.add(root);
  const active=[];
  const LIMIT=4;
+ const cinematicSwarm=createCinematicSwarmFX(THREE,root,{capacity:LIMIT,reducedMotion});
+ const sharedFlash=new THREE.PointLight('#ffe6c4',0,3.0,2);
+ sharedFlash.position.set(0,1.1,0);root.add(sharedFlash);
+ const bitDummy=new THREE.Object3D();
  let played=0,expired=0,rejected=0,totalMeshes=0,peakMeshes=0;
  const lastBySide={player:null,ai:null};
  const additive=THREE.AdditiveBlending;
@@ -61,15 +67,28 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
   if(!vertical)o.rotation.x=-Math.PI/2;
   return o;
  }
+ // One InstancedMesh rather than 6–22 independently drawn objects per spell.
+ // The instance matrix is updated by the same existing time-based choreography.
  function bits(parent,n,color,geo,role='burst',y=.8){
-  const out=[];
+  const origins=new Float32Array(n*3);
+  const mesh=new THREE.InstancedMesh(geo(),mat(color,.9,true),n);
+  mesh.frustumCulled=false;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   for(let i=0;i<n;i++){
-   const o=add(parent,geo(),color,{opacity:.9,glow:i%2===0,role,phase:i});
-   o.position.set(Math.cos(i*2.4)*(.3+(i%4)*.13),y+(i%3)*.19,
-    Math.sin(i*2.4)*(.3+(i%4)*.13));
-   out.push(o);
+   const x=Math.cos(i*2.4)*(.3+(i%4)*.13);
+   const z=Math.sin(i*2.4)*(.3+(i%4)*.13);
+   const yy=y+(i%3)*.19;
+   origins.set([x,yy,z],i*3);
+   bitDummy.position.set(x,yy,z);
+   bitDummy.rotation.set(0,0,0);
+   bitDummy.scale.setScalar(1);
+   bitDummy.updateMatrix();
+   mesh.setMatrixAt(i,bitDummy.matrix);
   }
-  return out;
+  mesh.instanceMatrix.needsUpdate=true;
+  mesh.userData={role:'batched-bits',baseRole:role,origins,initialOpacity:.9};
+  parent.add(mesh);
+  return [mesh];
  }
  function line(parent,points,color,phase=0){
   const geo=new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(...p)));
@@ -312,11 +331,13 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
   const floor=hoop(group,.34,secondary,{role:'pulse',glow:false});
   floor.position.y=.04;floor.material.opacity=.23;
   auraParticles(group,primary,c.id.charCodeAt(0)*101+Number(c.id.slice(1)));
-  const flash=new THREE.PointLight(primary,0,3.0,2);flash.position.y=1.1;group.add(flash);
-  return flash;
+  // Lighting is shared across all live spells; this avoids adding/removing
+  // light sources and recompiling scene shaders on every card cast.
+  return primary;
  }
 
  function destroy(a){
+  cinematicSwarm.release(a.swarm);
   root.remove(a.group);
   a.group.traverse(o=>{
    o.material?.dispose?.();
@@ -339,7 +360,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
   group.name='R111_'+motif+'_'+card.id;
   group.position.set((target==='player'?-1:1)*1.72,0,-.18);
   root.add(group);
-  const light=build(group,motif,card);
+  const color=build(group,motif,card);
   // Capture spawn transforms: all animations derive from absolute elapsed
   // time, never from frame count or accumulated position drift.
   for(const node of group.children){
@@ -350,23 +371,27 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
    }
   }
   const duration=reducedMotion?.68:motif==='portal'||motif==='volcano'?2.15:1.52;
-  const entry={group,light,motif,id:card.id,side:message.side,
+  const entry={group,color,swarm:null,motif,id:card.id,side:message.side,
    created:now,duration,parts:group.children.length,
    phase:(message.serial%19)*.13};
   active.push(entry);played++;lastBySide[message.side]=card.id;
   totalMeshes+=group.children.filter(x=>x.isMesh||x.isLine).length;
   peakMeshes=Math.max(peakMeshes,active.reduce((sum,x)=>sum+x.parts,0));
   while(active.length>LIMIT)destroy(active.shift());
+  entry.swarm=cinematicSwarm.start(motif,
+   {x:group.position.x,y:0,z:group.position.z},color);
   return true;
  }
  function update(now=0){
+  let brightest=null,maxStrength=0;
   for(let i=active.length-1;i>=0;i--){
    const a=active[i],age=Math.max(0,now-a.created);
    if(age>=a.duration){destroy(a);active.splice(i,1);continue}
    const t=clamp(age/a.duration),intro=ease(t/.23),fade=1-ease((t-.68)/.32);
    const strength=intro*fade;
-   const scaleFactor=new Set(['meteor','portal','tornado','volcano','cosmic','clock'])
-    .has(a.motif)?1.24:1.80;
+   cinematicSwarm.update(a.swarm,age,a.duration);
+   if(strength>maxStrength){maxStrength=strength;brightest=a;}
+   const scaleFactor=LARGE_MOTIFS.has(a.motif)?1.24:1.80;
    a.group.scale.setScalar(scaleFactor*(.65+.35*intro));
    a.group.rotation.y=Math.sin(t*6+a.phase)*.13;
    const children=a.group.children;
@@ -377,6 +402,31 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
     if(role==='spark-cloud'){
      o.material.uniforms.uTime.value=age;
      o.material.uniforms.uAlpha.value=strength;
+     continue;
+    }
+    if(role==='batched-bits'){
+     const {origins,baseRole,initialOpacity}=o.userData;
+     for(let k=0;k<o.count;k++){
+      const j=k*3,phase=k;
+      let x=origins[j],y=origins[j+1],z=origins[j+2];
+      let rx=0,ry=0,rz=0,scale=1;
+      switch(baseRole){
+       case 'rise':y+=.7*ease(t/.66)+.12*Math.sin(t*10+phase);ry=t*4+phase;break;
+       case 'fall':y-=1.2*ease(t/.8);rx=t*5+phase*.25;break;
+       case 'orbit':ry=t*6+phase*.4;x+=.18*Math.sin(t*12+phase);break;
+       case 'bounce':y+=.15*Math.abs(Math.sin(t*11+phase));rz=Math.sin(t*10+phase)*.12;break;
+       case 'spin':rz=t*5+phase*.16;break;
+       case 'burst':scale=.25+1.5*ease(t/.4);break;
+       default:break;
+      }
+      bitDummy.position.set(x,y,z);
+      bitDummy.rotation.set(rx,ry,rz);
+      bitDummy.scale.setScalar(scale);
+      bitDummy.updateMatrix();
+      o.setMatrixAt(k,bitDummy.matrix);
+     }
+     o.instanceMatrix.needsUpdate=true;
+     o.material.opacity=initialOpacity*strength;
      continue;
     }
     const b=o.userData.basePosition,r=o.userData.baseRotation,
@@ -401,16 +451,24 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false}={}){
      o.material.opacity=(o.userData.initialOpacity||.8)*strength;
     }
    }
-   a.light.intensity=(reducedMotion?1.1:2.7)*strength;
+  }
+  sharedFlash.intensity=(reducedMotion?1.1:2.7)*maxStrength;
+  if(brightest){
+   sharedFlash.color.set(brightest.color);
+   sharedFlash.position.set(brightest.group.position.x,1.1,brightest.group.position.z);
   }
  }
- function dispose(){while(active.length)destroy(active.pop());root.removeFromParent()}
+ function dispose(){
+  while(active.length)destroy(active.pop());
+  cinematicSwarm.dispose();root.removeFromParent();
+ }
  return {root,play,update,dispose,get stats(){return{
   name:'R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC',
   playableSpellCoverage:playableSpells.length,
   motifCount:MAGIC_MOTIF_COUNT,played,expired,rejected,
   active:active.length,activeMotifs:active.map(x=>x.motif),
   lastBySide:{...lastBySide},maxActive:LIMIT,peakMeshes,totalMeshes,
+  sharedDynamicLights:1,cinematicSwarm:cinematicSwarm.stats,
   ruleMutations:0
  }}};
 }
