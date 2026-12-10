@@ -12,21 +12,21 @@ import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
 import {extractVrm0Expressions,createVrmCharacterActing} from './vrm-character-acting.mjs';
 import {r134HostIdleBeat} from './r134-host-idle-stage.mjs';
 import {createVrmTwoBonePose,VRM_HERO_POSES} from './vrm-hero-pose-ik.mjs';
-import {createStadium} from './stadium.mjs';
+import {createStadium} from './stadium.mjs?v=r207.1';
 import {contactStep} from './foot-contact.mjs';
 import {createDuelEffects} from './duel-effects.mjs';
 import {createComboDirector} from './combo-director.mjs';
 import {createComedySpectacle} from './comedy-spectacle.mjs';
 import {BY_ID} from '../engine.mjs';
 import {createLiveStadiumScoreboard} from './live-scoreboard.mjs';
-import {createSpellImpact} from './spell-impact.mjs';
-import {createMagicArsenal} from './magic-arsenal.mjs';
-import {describeSpellContact} from './spell-response-contract.mjs';
-import {createSpellContactFX} from './spell-contact-fx.mjs';
+import {createSpellImpact} from './spell-impact.mjs?v=r207.1';
+import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r207.1';
+import {describeSpellContact} from './spell-response-contract.mjs?v=r207.1';
+import {createSpellContactFX} from './spell-contact-fx.mjs?v=r207.1';
 import {chooseCrowdAccident} from './spectator-chaos-contract.mjs';
 import {createSpectatorChaosFX} from './spectator-chaos-fx.mjs';
 import {createBleacherPropComedy,resolveSpectatorProp} from './bleacher-prop-comedy.mjs';
-import {createElementalVfx} from './elemental-vfx.mjs';
+import {createElementalVfx} from './elemental-vfx.mjs?v=r207.1';
 import {createCardHolograms} from './card-holograms.mjs';
 import {createHandPlayCards} from './hand-play-cards.mjs';
 import {createSummonPresence} from './summon-presence.mjs';
@@ -35,8 +35,21 @@ import {preloadSummonModels} from './summon-models.mjs';
 import {createLivingCastDirector} from './living-cast-director.mjs';
 import {createArenaLifeWorld} from './arena-life-world.mjs';
 import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs';
+import {createRenderBudget} from './r207-render-budget.mjs?v=r207.1';
+import {createFlashBus} from './r207-flash-bus.mjs?v=r207.1';
+import {batchHostHairIndices} from './r207-hair-index-batching.mjs?v=r207.1';
+let r207FlashBus=null;
 const $=id=>document.getElementById(id);
 const PARAMS=new URLSearchParams(location.search);
+// Both the embedded game and standalone QA must honor the same opt-in.
+function r207Option(name){
+ const local=PARAMS.get(name);
+ if(local!==null)return local;
+ try{return window.parent!==window?new URLSearchParams(window.parent.location.search).get(name):null;}
+ catch{return null;}
+}
+const r207HostHair=r207Option('r207Hair')!=='off';
+const r207SummonHair=r207Option('r207SummonHair')!=='off';
 const R134_HOST_IDLE_ENABLED=(()=>{
  const local=PARAMS.get('r134Hosts');
  if(local==='off'||local==='on')return local==='on';
@@ -63,6 +76,14 @@ const HOST_MODEL_SPECS=[
 const TOTAL_REAL_ASSETS=16;
 const loadingStartedAt=performance.now();
 window.__ASDC_LOAD_METRICS={modelsVerified:0,modelReadyMs:null,firstFrameReadyMs:null,downloadedBytes:0,knownTotalBytes:0};
+// R207: bounded production frame-time telemetry, read by browser QA.
+// No per-frame DOM writes, no extra rendering pass, and no gameplay changes.
+const PERF_WINDOW=180;
+const perfFrameMs=new Float32Array(PERF_WINDOW);
+let perfFrameCount=0,perfLastFrameAt=0,perfLastPublishedAt=0;
+window.__ASDC_PERF_METRICS={sampleFrames:0,frameP50Ms:null,frameP95Ms:null,
+ fpsP50:null,drawCalls:null,triangles:null,textures:null,geometries:null,
+ shaderPrograms:null,vfx:null};
 const PHASES={idle:'人物就位',approach:'双方接近',windup:'蓄力',strike:'我方攻击',
  counter:'对方反击',retreat:'双方回位',settled:'本次交锋完成'};
 const DURATION=6.45;
@@ -97,8 +118,10 @@ const r124Legacy=PARAMS.get('r124Quality')==='legacy'||(()=>{
 // No portrait camera layers are allocated.
 let heroLayerSide=null,heroInsetDraws=0,shadowPassRequests=0,shadowAccumulator=0;
 const r124Mobile=()=>window.innerWidth<700&&(window.devicePixelRatio||1)>=1.5;
+const r207Budget=createRenderBudget({enabled:!r124Legacy&&r207Option('r207Adaptive')!=='off'&&
+ (PARAMS.get('r207Adaptive')==='on'||(!R131_IS_QA()&&!navigator.webdriver))});
 const r124PixelRatio=()=>Math.min(window.devicePixelRatio||1,
- r124Legacy?1.5:r124Mobile()?1.2:1.5);
+ r124Legacy?1.5:r124Mobile()?1.2:1.5)*r207Budget.scale;
 let heroLens={side:null,phase:'idle',frames:0,visible:false,
   inset:null,faceNdc:null,lastDrawCalls:0};
 let heroResult={winner:null,started:-100};
@@ -309,10 +332,11 @@ function makeScene(){
   comedySpectacle?.clear();
  });
  liveScoreboard=createLiveStadiumScoreboard(THREE,scene);
- spellImpact=createSpellImpact(THREE,scene);
- magicArsenal=createMagicArsenal(THREE,scene,{reducedMotion:reduced});
- elementalVfx=createElementalVfx(THREE,scene,{reducedMotion:reduced});
- spellContactFX=createSpellContactFX(THREE,scene,{reducedMotion:reduced});
+ r207FlashBus=createFlashBus(THREE,scene);
+ spellImpact=createSpellImpact(THREE,scene,{flashBus:r207FlashBus});
+ magicArsenal=createMagicArsenal(THREE,scene,{reducedMotion:reduced,flashBus:r207FlashBus});
+ elementalVfx=createElementalVfx(THREE,scene,{reducedMotion:reduced,flashBus:r207FlashBus});
+ spellContactFX=createSpellContactFX(THREE,scene,{reducedMotion:reduced,flashBus:r207FlashBus});
  spectatorChaosFX=createSpectatorChaosFX(THREE,scene,{reducedMotion:reduced});
  bleacherProps=createBleacherPropComedy(THREE,scene,{reducedMotion:reduced});
  podiumCards=createCardHolograms(THREE,scene);
@@ -561,7 +585,10 @@ function makeDuelistHosts(){
   if(!pose)throw Error('R85 two-bone IK control missing for duelist '+actor.id);
   const face=createVrmCharacterActing(THREE,pivot,{id:actor.id,
    expressions:actor.faceExpressions,sourceRest:actor.base});
-  return{id:actor.id,pivot,bones:m,base,pose,face,
+  // Released by default after exact-index and combat regression; opt out via URL.
+  // Original identity gates and source rig remain unchanged.
+  const hairBatch=r207HostHair?batchHostHairIndices(THREE,pivot):null;
+  return{id:actor.id,pivot,bones:m,base,pose,face,hairBatch,
    choreography:{phase:'idle',draw:0,display:0,cast:0,recoil:0},
    side:i===0?'player':'ai',baseX:pivot.position.x,
    sourceRig:actor.source,hostAvatar:i===0?'HOST_FEMALE':'HOST_MALE',sourceBones:bones,skinnedMeshes:skins};
@@ -800,6 +827,12 @@ function play(payload){
 function loop(){
  requestAnimationFrame(loop);
  if(!renderer||!ready)return;
+ const frameNow=performance.now();
+ if(perfLastFrameAt){
+  perfFrameMs[perfFrameCount%PERF_WINDOW]=Math.min(1000,frameNow-perfLastFrameAt);
+  perfFrameCount++;
+ }
+ perfLastFrameAt=frameNow;
  const delta=Math.min(.065,clock.getDelta());
  if(playing)time=Math.min(DURATION,time+delta);
  let t=time;
@@ -816,6 +849,7 @@ function loop(){
  magicArsenal?.update(absoluteSeconds);
  elementalVfx?.update(absoluteSeconds);
  spellContactFX?.update(absoluteSeconds);
+ r207FlashBus?.update();
  spectatorChaosFX?.update(absoluteSeconds);
  bleacherProps?.update(absoluteSeconds);
  // All props update inside the 3D arena; 3 phases, then remove cleanly.
@@ -956,7 +990,8 @@ function loop(){
  }
  if(!r124Legacy){
   shadowAccumulator+=delta;
-  const period=playing?1/30:1/20;
+  const spellBusy=!!(magicArsenal?.stats.active||spellImpact?.stats.active||spellContactFX?.stats.active);
+  const period=1/r207Budget.shadowHz(playing||spellBusy);
   if(shadowAccumulator>=period){
    renderer.shadowMap.needsUpdate=true;
    shadowAccumulator%=period;shadowPassRequests++;
@@ -968,6 +1003,31 @@ function loop(){
  heroLens.visible=false;heroLens.side=null;heroLens.phase='idle';
  heroInsetDraws=0;
  frames++;drawCount=currentDraws;
+ if(frameNow-perfLastPublishedAt>=1000&&perfFrameCount){
+  const samples=Array.from(perfFrameMs.subarray(0,Math.min(PERF_WINDOW,perfFrameCount)))
+   .sort((a,b)=>a-b);
+  const quantile=p=>samples[Math.min(samples.length-1,Math.floor(p*(samples.length-1)))];
+  const p50=quantile(.50),p95=quantile(.95);
+  const busy=playing||!!(magicArsenal?.stats.active||spellImpact?.stats.active||spellContactFX?.stats.active||stadiumEvidence?.stats?.finale);
+  if(r207Budget.sample({p50,p95,count:samples.length,now:frameNow,busy})){
+   renderer.setPixelRatio(r124PixelRatio());
+   // Clear the previous tier's measurement window. Never oscillate on old
+   // measurements, and never change output size during an active attack.
+   perfFrameCount=0;
+  }
+  window.__ASDC_PERF_METRICS={sampleFrames:samples.length,
+   frameP50Ms:Number(p50.toFixed(2)),frameP95Ms:Number(p95.toFixed(2)),
+   fpsP50:Number((1000/p50).toFixed(1)),drawCalls:currentDraws,
+   triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,
+   geometries:renderer.info.memory.geometries,
+   shaderPrograms:renderer.info.programs?.length??null,
+   renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),spellLighting:r207FlashBus?.stats,
+   hostHairBatch:duelistHosts.map(h=>({id:h.id,...h.hairBatch})),
+   summonHairBatch:actors.map(a=>({id:a.id,...a.hairBatch})),
+   vfx:{magic:magicArsenal?.stats,contact:spellContactFX?.stats,
+    elemental:elementalVfx?.stats}};
+  perfLastPublishedAt=frameNow;
+ }
 }
 function reply(type,other={}){
  if(window.parent!==window)window.parent.postMessage({
@@ -1090,7 +1150,12 @@ function onMessage(ev){
   // Only rule-emitted card identifiers and serials are permitted; this layer
   // displays the authoritative result but cannot mutate HP or winner.
   if(!Number.isInteger(msg.serial)||msg.serial<=0||spellSerials.has(msg.serial))return;
-  const accepted=spellImpact?.play(msg,absoluteSeconds);
+  // R207: avoid two overlapping visual systems for the five signature cards.
+  // Validation is unchanged, and target-contact animation remains separate.
+  const cinematicOwner=isCinematicCard(msg.card)&&
+   !!magicArsenal&&BY_ID[msg.card]?.kind==='spell'&&
+   (msg.effect===undefined||msg.effect===BY_ID[msg.card].effect);
+  const accepted=spellImpact?.play(msg,absoluteSeconds,{cinematicOwner});
   if(!accepted)return;
   magicArsenal?.play(msg,absoluteSeconds);
   spellSerials.add(msg.serial);
@@ -1241,6 +1306,7 @@ function exposeQA(){
     z:Number(a.pivot.position.z.toFixed(3)),bones:a.sourceBones,skins:a.skinnedMeshes,
     modelSource:a.sourceRig,hostAvatar:a.hostAvatar,
     trueWorldYaw:Number(a.pivot.rotation.y.toFixed(6)),
+    renderedSkins:a.skinnedMeshes-(a.hairBatch?.removedDraws||0),hairBatch:a.hairBatch,
     independentFromSummons:!actors.some(unit=>unit.source===a.sourceRig),
     posture:inspectDuelistPosture(a),expression:a.face.inspect()}))},
   get duelistAction(){return structuredClone(hostAction)},
@@ -1256,6 +1322,7 @@ function exposeQA(){
 
   get roles(){return actors.map(a=>({id:a.id,name:a.name,asset:a.source,
    bones:a.boneCount,skinnedMeshes:a.skins,triangles:a.triangles,
+   renderedSkins:a.skins-(a.hairBatch?.removedDraws||0),hairBatch:a.hairBatch||null,
    recoloredMeshes:a.style.recolored,accessories:a.style.accessories}))},
   get sourceMatchesR22(){return source3DAssetsVerified},
   get renderer(){return renderInfo},
@@ -1371,6 +1438,9 @@ try{
  source3DAssetsVerified=actors[0].source==='Shino-original-CC0.vrm'&&
   actors[1].source==='Fumiriya-original-CC0.vrm'&&actors[0].boneCount>=140&&actors[1].boneCount>=100;
  if(!source3DAssetsVerified)throw Error('R22 original VRM identity gate failed');
+ // Source actor identity, face bindings and source bounds were verified
+ // before batching; future VRM clones inherit the exact combined indices.
+ if(r207SummonHair)for(const actor of actors)actor.hairBatch=batchHostHairIndices(THREE,actor.model);
  makeDuelistHosts();
  handCards?.attach(duelistHosts);
  if(loadedRealResources!==TOTAL_REAL_ASSETS||summonModels.size!==12)

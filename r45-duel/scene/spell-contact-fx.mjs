@@ -3,13 +3,16 @@
  * Different geometries / movement envelopes for the fifteen elements,
  * deliberately not one recolored sphere. No third-party effect assets.
  */
-import {ELEMENTS} from './spell-response-contract.mjs';
+import {ELEMENTS} from './spell-response-contract.mjs?v=r207.1';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>{const t=clamp(x);return t*t*(3-2*t)};
-export function createSpellContactFX(THREE,scene,{reducedMotion=false}={}){
+export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=null}={}){
  const root=new THREE.Group();root.name='R121_Elemental_Real_Target_Contacts';
  scene.add(root);
  const active=[];const MAX=8;
+ // Stable scene light: dynamic light count must not vary on every hit.
+ const sharedLight=flashBus?flashBus.channel('#ffffff',reducedMotion?1.6:2.3):new THREE.PointLight('#ffffff',0,reducedMotion?1.6:2.3,2);
+ sharedLight.position.y=1.14;if(!flashBus)root.add(sharedLight);
  let spawned=0,expired=0,rejected=0,peak=0;
  function add(parent,geometry,color,opacity=.82,glow=false){
   const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity,
@@ -170,10 +173,8 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false}={}){
     line.userData={role:'bolt',baseOpacity:.9,phase:i};parts.push(line);
    }
   }
-  const light=new THREE.PointLight(color,0,reducedMotion?1.6:2.3,2);
-  light.position.y=1.14;group.add(light);
   const duration=reducedMotion?.46:signature.element==='ice'||signature.element==='time'?1.02:.82;
-  active.push({group,parts,light,element:signature.element,started:now,duration,
+  active.push({group,parts,element:signature.element,started:now,duration,
    id:signature.id,target:kind});
   spawned++;peak=Math.max(peak,active.length);
   while(active.length>MAX)disposeOne(active.shift());
@@ -185,11 +186,13 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false}={}){
   expired++;
  }
  function update(now){
+  let brightest=null,peak=0;
   for(let i=active.length-1;i>=0;i--){
    const a=active[i],elapsed=now-a.started;
    if(elapsed<0)continue;
    if(elapsed>=a.duration){disposeOne(a);active.splice(i,1);continue}
    const t=elapsed/a.duration,appear=smooth(t/.13),fade=1-smooth((t-.60)/.40),strength=appear*fade;
+   if(strength>peak){peak=strength;brightest=a;}
    const frozen=a.element==='ice'||a.element==='time';
    for(const p of a.parts){
     const {role,phase=0,angle=0,baseOpacity=.8}=p.userData;
@@ -256,13 +259,18 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false}={}){
      p.material.opacity=baseOpacity*strength;
     }
    }
-   a.light.intensity=(reducedMotion?.7:2.5)*strength;
+  }
+  sharedLight.intensity=(reducedMotion?.7:2.5)*peak;
+  if(brightest){
+   sharedLight.color.set(ELEMENTS[brightest.element].color);
+   sharedLight.position.set(brightest.group.position.x,brightest.group.position.y+1.14,
+    brightest.group.position.z);
   }
  }
- function reset(){while(active.length)disposeOne(active.pop());}
+ function reset(){while(active.length)disposeOne(active.pop());sharedLight.intensity=0;}
  function dispose(){reset();root.removeFromParent()}
  return {play,update,reset,dispose,get stats(){return{
   elements:Object.keys(ELEMENTS).length,spawned,expired,rejected,active:active.length,
-  peak,activeElements:active.map(x=>x.element),ruleMutations:0
+  peak,activeElements:active.map(x=>x.element),sharedDynamicLights:flashBus?0:1,ruleMutations:0
  }}};
 }
