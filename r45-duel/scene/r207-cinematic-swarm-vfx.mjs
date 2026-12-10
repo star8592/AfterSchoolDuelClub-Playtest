@@ -8,7 +8,8 @@
  * time, opacity and mode uniforms change each frame.
  * Never modifies combat rules, models, skeletons or camera.
  */
-const MODE=Object.freeze({dream:1,papers:2,lamp:3,lightning:4,cosmic:5});
+const MODE=Object.freeze({dream:1,papers:2,lamp:3,lightning:4,cosmic:5,chili:6,tidal:7,steam:8,tornado:9,volcano:10});
+export const isCinematicMotif=motif=>Object.hasOwn(MODE,motif);
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>{const t=clamp(x);return t*t*(3-2*t);};
 export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,reducedMotion=false}={}){
@@ -63,12 +64,33 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
    p=vec3(uDirection*(along-1.0)*uSpan,1.12+edge*(0.2+lane*0.16)+
           sin(along*37.0+link*5.0)*0.19,
           edge*(lane*0.18+sin(along*31.0+link*7.0)*0.17));
-  }else{ // cosmic: the eclipse closes, then stars escape
+  }else if(uMode<5.5){ // cosmic: the eclipse closes, then stars escape
    float close=1.0-smoothstep(0.0,0.55,t);
    float spread=smoothstep(0.57,1.0,t);
    float radius=0.56+1.7*close+spread*(0.8+1.35*r);
    float angle=a+uAge*2.1;
    p=vec3(cos(angle)*radius,1.15+sin(angle)*radius*0.75,position.y*0.7-0.35);
+  }else if(uMode<6.5){ // chili: turbulent fire tongues rise from the ground
+   float life=fract(position.y+t*1.75);
+   float width=(1.0-life)*(.5+.55*r);
+   p=vec3(cos(a+life*2.0)*width+.20*sin(life*12.0+a),.1+life*2.8,sin(a)*width);
+  }else if(uMode<7.5){ // water: advancing curved breaker and falling spray
+   float surge=smoothstep(.04,.65,t);
+   float travel=uDirection*uSpan*(surge-1.0);
+   float crest=sin(position.y*3.14159);
+   p=vec3(travel+1.1*(position.y-.5),.12+1.7*crest+sin(a*2.0)*.18,sin(a)*1.2*r);
+   p.y*=1.0-smoothstep(.58,.98,t)*.82;
+  }else if(uMode<8.5){ // cold steam: fog crystals fan out and descend
+   float drift=smoothstep(.05,.78,t);
+   p=vec3(cos(a)*r*(.22+1.7*drift),.7+position.y*1.6-.8*t*t,sin(a)*r*(.22+1.3*drift));
+  }else if(uMode<9.5){ // wind: conical vortex with individual debris trajectories
+   float h=position.y;float spin=a+t*19.0+h*12.0;
+   float width=.16+h*1.2;
+   p=vec3(cos(spin)*width,0.12+h*2.9,sin(spin)*width);
+  }else{ // volcano: ballistic fragments, not an expanding halo
+   float flight=max(0.0,t-.10)*1.1;
+   float speed=1.0+2.0*r;
+   p=vec3(cos(a)*speed*flight,.45+(2.7+position.y*2.0)*flight-3.4*flight*flight,sin(a)*speed*flight);
   }
   float envelope=smoothstep(0.0,0.12,t)*(1.0-smoothstep(0.72,1.0,t));
   vLife=envelope*(0.66+0.34*sin(aSeed*27.0+uAge*90.0));
@@ -111,9 +133,21 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
    shape=max(core,exp(-45.0*p.x*p.x-12.0*p.y*p.y)*0.65);
   }else if(vMode<4.5){
    shape=max(core,exp(-18.0*p.x*p.x-85.0*p.y*p.y)*0.80);
-  }else{
+  }else if(vMode<5.5){
    float cross=exp(-220.0*p.x*p.x-14.0*p.y*p.y)+exp(-14.0*p.x*p.x-220.0*p.y*p.y);
    shape=max(core*0.85,cross*0.7);
+  }else if(vMode<6.5){
+   float w=.16*(1.0-clamp(p.y+.5,0.0,1.0))+.035;
+   shape=exp(-p.x*p.x/(w*w))*smoothstep(-.5,-.24,p.y)*(1.0-smoothstep(.18,.48,p.y));
+  }else if(vMode<7.5){
+   shape=exp(-35.0*p.x*p.x-8.0*p.y*p.y)*(1.0-smoothstep(.38,.5,d));
+  }else if(vMode<8.5){
+   float angle=atan(p.y,p.x);float crystal=abs(cos(angle*3.0));
+   shape=(1.0-smoothstep(.26,.48,d))*max(core*.5,smoothstep(.80,.99,crystal));
+  }else if(vMode<9.5){
+   shape=exp(-9.0*p.x*p.x-110.0*p.y*p.y)*(1.0-smoothstep(.35,.49,abs(p.x)));
+  }else{
+   shape=(1.0-smoothstep(.28,.47,abs(p.x)+abs(p.y)*.8));
   }
   float alpha=shape*vLife*uOpacity;
   if(alpha<0.01)discard;
@@ -125,9 +159,12 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
    float ink=step(0.78,fract(q.y*15.0))*step(abs(q.x),0.09);
    rgb=mix(rgb,vec3(0.15,0.11,0.08),ink*0.8);
   }
+  if(vMode>5.5&&vMode<6.5)rgb=mix(vec3(.85,.12,.015),vec3(1.0,.85,.24),core);
+  if(vMode>6.5&&vMode<7.5)rgb=mix(vec3(.08,.38,.73),vec3(.62,.94,1.0),core);
+  if(vMode>9.5)rgb=mix(vec3(.34,.08,.025),vec3(1.0,.39,.04),core);
   gl_FragColor=vec4(rgb,alpha);
  }`;
- const signatureColors={dream:'#b5b7ff',papers:'#f3e1b2',lamp:'#ffab52',lightning:'#c6a5ff',cosmic:'#8fc9ff'};
+ const signatureColors={dream:'#b5b7ff',papers:'#f3e1b2',lamp:'#ffab52',lightning:'#c6a5ff',cosmic:'#8fc9ff',chili:'#ff6b26',tidal:'#5bb8ee',steam:'#c6efff',tornado:'#c8e2ce',volcano:'#ff7733'};
  const slots=Array.from({length:capacity},()=>{
   const uniforms={uAge:{value:0},uMode:{value:1},uSize:{value:reducedMotion?8:15},
    uOpacity:{value:0},uColor:{value:new THREE.Color('#ffc891')},
@@ -153,7 +190,7 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
   slot.uniforms.uSpan.value=Math.max(0.15,Math.abs(distance));
   slot.uniforms.uDirection.value=distance<0?-1:1;
   slot.uniforms.uColor.value.set(signatureColors[motif]||color);
-  slot.mesh.material.blending=(motif==='dream'||motif==='papers')?THREE.NormalBlending:THREE.AdditiveBlending;
+  slot.mesh.material.blending=(['dream','papers','tidal','steam','tornado','volcano'].includes(motif))?THREE.NormalBlending:THREE.AdditiveBlending;
   slot.uniforms.uOpacity.value=0;
   slot.uniforms.uAge.value=0;
   emitted++;return slot;
