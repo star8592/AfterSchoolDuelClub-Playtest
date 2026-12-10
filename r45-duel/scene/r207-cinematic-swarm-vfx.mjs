@@ -75,7 +75,10 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
   vSeed=aSeed;vMode=uMode;
   vec4 mv=modelViewMatrix*vec4(p,1.0);
   gl_Position=projectionMatrix*mv;
-  gl_PointSize=clamp(uSize*(0.5+0.7*aSeed)*9.0/max(1.0,-mv.z),1.0,22.0);
+  // Make the silhouette legible in the existing wide arena. A small point
+  // budget is still cheaper than thousands of overlapping luminous sprites.
+  float sizeMode=uMode<1.5?1.35:uMode<2.5?1.20:uMode>4.5?0.85:0.95;
+  gl_PointSize=clamp(uSize*sizeMode*(0.65+0.45*aSeed)*22.0/max(1.0,-mv.z),3.0,32.0);
  }`;
  const fragment=`
  precision highp float;
@@ -94,20 +97,35 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
    float flap=0.10+0.12*abs(sin(uAge*39.0+vSeed*23.0));
    float dx=abs(p.x)-flap;
    float dy=p.y-0.12*abs(p.x);
-   float wing=exp(-75.0*dx*dx-85.0*dy*dy);
-   shape=max(core*0.32,wing);
+   float wing=exp(-65.0*dx*dx-45.0*dy*dy);
+   float body=exp(-260.0*p.x*p.x-24.0*p.y*p.y);
+   shape=max(body,wing*0.92);
   }else if(vMode<2.5){
    float angle=vSeed*6.28318+uAge*7.0;
    vec2 q=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*p;
    float width=0.11+0.10*abs(sin(uAge*18.0+vSeed*19.0));
    shape=(1.0-smoothstep(width,width+0.05,abs(q.x)))*(1.0-smoothstep(0.22,0.28,abs(q.y)));
-   shape*=0.70+0.30*step(0.3,fract(q.y*11.0));
+   float ink=step(0.35,fract(q.y*15.0))*step(abs(q.x),width*.72);
+   shape*=0.75+0.25*ink;
+  }else if(vMode<3.5){
+   shape=max(core,exp(-45.0*p.x*p.x-12.0*p.y*p.y)*0.65);
   }else if(vMode<4.5){
-   shape=max(core,exp(-120.0*abs(p.x)*abs(p.x))*exp(-22.0*p.y*p.y)*0.65);
+   shape=max(core,exp(-18.0*p.x*p.x-85.0*p.y*p.y)*0.80);
+  }else{
+   float cross=exp(-220.0*p.x*p.x-14.0*p.y*p.y)+exp(-14.0*p.x*p.x-220.0*p.y*p.y);
+   shape=max(core*0.85,cross*0.7);
   }
   float alpha=shape*vLife*uOpacity;
   if(alpha<0.01)discard;
-  gl_FragColor=vec4(uColor*(0.65+0.7*core),alpha);
+  vec3 rgb=uColor*(0.68+0.52*core);
+  if(vMode>1.5&&vMode<2.5){
+   // Dark printed lines on parchment, not another luminous white square.
+   float a=vSeed*6.28318+uAge*7.0;
+   vec2 q=mat2(cos(a),-sin(a),sin(a),cos(a))*p;
+   float ink=step(0.78,fract(q.y*15.0))*step(abs(q.x),0.09);
+   rgb=mix(rgb,vec3(0.15,0.11,0.08),ink*0.8);
+  }
+  gl_FragColor=vec4(rgb,alpha);
  }`;
  const signatureColors={dream:'#b5b7ff',papers:'#f3e1b2',lamp:'#ffab52',lightning:'#c6a5ff',cosmic:'#8fc9ff'};
  const slots=Array.from({length:capacity},()=>{
@@ -135,6 +153,7 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
   slot.uniforms.uSpan.value=Math.max(0.15,Math.abs(distance));
   slot.uniforms.uDirection.value=distance<0?-1:1;
   slot.uniforms.uColor.value.set(signatureColors[motif]||color);
+  slot.mesh.material.blending=(motif==='dream'||motif==='papers')?THREE.NormalBlending:THREE.AdditiveBlending;
   slot.uniforms.uOpacity.value=0;
   slot.uniforms.uAge.value=0;
   emitted++;return slot;
@@ -143,7 +162,7 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
   if(!slot||!slot.inUse)return;
   const t=clamp(elapsed/duration);
   slot.uniforms.uAge.value=t;
-  slot.uniforms.uOpacity.value=ease(t/.14)*(1-ease((t-.75)/.25))*(reducedMotion?.55:.8);
+  slot.uniforms.uOpacity.value=ease(t/.14)*(1-ease((t-.75)/.25))*(reducedMotion?.60:.94);
  }
  function release(slot){
   if(!slot||!slot.inUse)return;
