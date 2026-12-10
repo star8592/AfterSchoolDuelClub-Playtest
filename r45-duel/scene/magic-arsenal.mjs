@@ -9,8 +9,8 @@
  * always resolves the attack first. This module is display-only.
  */
 import {BY_ID,CARDS} from '../engine.mjs';
-import {SPELL_CHOREOGRAPHY} from './spell-impact.mjs';
-import {createCinematicSwarmFX,isCinematicMotif} from './r207-cinematic-swarm-vfx.mjs';
+import {SPELL_CHOREOGRAPHY} from './spell-impact.mjs?v=r207.1';
+import {createCinematicSwarmFX,isCinematicMotif} from './r207-cinematic-swarm-vfx.mjs?v=r207.1';
 
 export const CARD_MAGIC_MOTIFS=Object.freeze({
  E05:'aurora',E06:'meteor',G05:'crystal',G06:'runes',T05:'tidal',T06:'lightning',
