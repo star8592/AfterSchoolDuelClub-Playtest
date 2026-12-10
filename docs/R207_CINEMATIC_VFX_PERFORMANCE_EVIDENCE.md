@@ -18,8 +18,8 @@ Environment: Z890 browser in an **isolated headless Chrome context running Swift
 
 | Check | Baseline (public main) | R207 candidate | Result |
 |---|---:|---:|---|
-| Idle draw calls | 945 | 923 | -22 (-2.3%) |
-| Idle geometry memory count | 916 | 894 | -22 |
+| Idle draw calls (earlier vs later candidate) | 945* | 923 | -22 (-2.3%) |
+| Idle geometry count (earlier vs later candidate) | 916* | 894 | -22 |
 | Draw calls after a Q05 spell event | 1012 | 939 | -73 (-7.2%) |
 | Q05 magic active mesh/line counts in arsenal peak | 17 | 3 | -14 |
 | All 16 actors verified | Yes | Yes | Pass |
@@ -29,7 +29,7 @@ Environment: Z890 browser in an **isolated headless Chrome context running Swift
 | Node JS syntax across modified scene modules | n/a | Pass | Pass |
 | R207 dedicated pool unit tests | n/a | 2/2 | Pass |
 
-Baseline event and candidate event measurements are single snapshots, not statistically matched performance profiles; numbers vary slightly by animation phase. The static scene still uses ~923 draws and expensive high-poly/skinned source models. Software renderer reports only ~2–3 FPS, **not representative** of device GPUs and not evidence of achieving target frame rates.
+*945/916 were from the earlier VFX-only candidate, not public main. These are incremental stadium changes. Baseline event and candidate event measurements are single snapshots, not statistically matched performance profiles; numbers vary slightly by animation phase. The static scene still uses ~923 draws and expensive high-poly/skinned source models. Software renderer reports only ~2–3 FPS, **not representative** of device GPUs and not evidence of achieving target frame rates.
 
 ## Outstanding release gates
 1. Browser screenshots or video of each new spell signature, inspect actual silhouettes (not merely test event counters). Confirm all effects are anchored to their correct actor/target, no over-bright flashes or occluded reactions.
@@ -39,3 +39,11 @@ Baseline event and candidate event measurements are single snapshots, not statis
 
 ## Repro approach
 Run public `/r45-duel/scene/?qa=1&preview=1` in an isolated browser context and intercept candidate versions of `scene.mjs`, `stadium.mjs`, `stadium-polish.mjs`, `magic-arsenal.mjs`, `spell-impact.mjs`, `elemental-vfx.mjs`, `spell-contact-fx.mjs` and `r207-cinematic-swarm-vfx.mjs`. After `window.__r45SceneQA.ready`, record draws, `window.__ASDC_PERF_METRICS`; trigger actual Q05 visual event using `window.postMessage({type:'ASDC_R81_SPELL_RESULT',card:'Q05',side:'player',serial:101,damage:2,directDamage:2},location.origin)`, then read `window.__r45SceneQA.magicArsenal` and draw calls while active.
+
+## Subsequent R207 iterations, same-scene comparison and asset candidate
+- Equal 1280x720 idle scene (no preview demo), 18 RAF samples: public baseline median 734 draws; candidate 692. Q05 medians 837 vs 731. Software frame medians did not improve reliably; no hardware acceleration claim.
+- Four persistent VFX lights now broker through a single real point light. Adaptive render budget uses 100/90/80% scale with action lock and hysteresis; QA disables adaptation by default. Existing 6/6 unit tests passed, plus tenth-motif pool coverage (7/7).
+- Added five more signature modes (chili/fire, tidal/breaker, steam/crystals, tornado/debris, volcano/ballistic fragments). Owner selection derives from motif mapping, not hard-coded card list. All ten modes share the same fixed-budget pool. No claim of final artwork quality.
+- Actual 16-model resource entries: 73,494,694 encoded bytes on wire. Largest single asset T01 owl 11,755,466 bytes; 10,931,698 bytes of decoded embedded images. Host male contains 131 mesh primitives and 25 images; G02 has 22 primitives and 5 images.
+- `scripts/r207_texture_candidate.py` generated a separate owl candidate: 7,263,910 gzip bytes (38.21% reduction), SHA-256 64395cd2a3d167b3b770155bdccf70d0478ab128bb3be9239b32ec5d2dd70f55. Only bird_vane_shared_normal_v3 and 902_owl_normal reduced 2048 to 1024; other physical bufferViews and meshopt compressed spans preserved. Original SHA-256 7d44b6736a81fe30cfc01f663a8aa2d1179248130e9d549ad82f89f78deeea8d. This is a lossy-resolution candidate, not lossless pixel-equivalent. It is local only, not committed or published. Route override loading verified all 16 models; load UI reported 71,078,206 bytes vs prior 75,569,762 (same UI metric). Owl in-motion visual comparison remains required.
+- First new elemental browser run loaded 16/16 and K04, then test fixture supplied an incorrect T05 effect (stew rather than canonical heal); corrected fixture rerun required. No gameplay rule changes to accept invalid test events.
