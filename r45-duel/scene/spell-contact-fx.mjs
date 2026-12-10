@@ -6,13 +6,13 @@
 import {ELEMENTS} from './spell-response-contract.mjs';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>{const t=clamp(x);return t*t*(3-2*t)};
-export function createSpellContactFX(THREE,scene,{reducedMotion=false}={}){
+export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=null}={}){
  const root=new THREE.Group();root.name='R121_Elemental_Real_Target_Contacts';
  scene.add(root);
  const active=[];const MAX=8;
  // Stable scene light: dynamic light count must not vary on every hit.
- const sharedLight=new THREE.PointLight('#ffffff',0,reducedMotion?1.6:2.3,2);
- sharedLight.position.y=1.14;root.add(sharedLight);
+ const sharedLight=flashBus?flashBus.channel('#ffffff',reducedMotion?1.6:2.3):new THREE.PointLight('#ffffff',0,reducedMotion?1.6:2.3,2);
+ sharedLight.position.y=1.14;if(!flashBus)root.add(sharedLight);
  let spawned=0,expired=0,rejected=0,peak=0;
  function add(parent,geometry,color,opacity=.82,glow=false){
   const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity,
@@ -271,6 +271,6 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false}={}){
  function dispose(){reset();root.removeFromParent()}
  return {play,update,reset,dispose,get stats(){return{
   elements:Object.keys(ELEMENTS).length,spawned,expired,rejected,active:active.length,
-  peak,activeElements:active.map(x=>x.element),sharedDynamicLights:1,ruleMutations:0
+  peak,activeElements:active.map(x=>x.element),sharedDynamicLights:flashBus?0:1,ruleMutations:0
  }}};
 }
