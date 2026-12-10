@@ -22,6 +22,12 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export function createStadiumAudience(THREE,root,lifeWorld=null){
  const group=new THREE.Group();group.name='R114_RealStudentGallery';root.add(group);
  const actors=[];let active=null,events=0,frames=0,movementFrames=0,accidentEvents=0;
+ // Only background idle motion is sampled at 30 Hz. All card reactions,
+ // impacts, comedy accidents and finale actions retain per-frame updates.
+ let idleAccumulator=0,idleSkips=0,animationSteps=0;
+ const reactionAxis=new THREE.Vector3(0,0,1);
+ const reactionQuat=new THREE.Quaternion();
+ const headEuler=new THREE.Euler();
  // Real stadium notice, mounted on the teacher-side stand railing, never
  // pretending to be attached to a hand bone that this model doesn't have.
  const c=document.createElement('canvas');c.width=768;c.height=384;
@@ -111,11 +117,15 @@ export function createStadiumAudience(THREE,root,lifeWorld=null){
    x:p.x,y:p.y,z:p.z,side:focused.spec.team};
  }
  function reset(){
-  active=null;poster.visible=false;
+  active=null;poster.visible=false;idleAccumulator=0;
   for(const actor of actors)actor.instance.setCombatPose?.(null);
   actors.find(a=>a.spec.role==='supervisor')?.instance.play?.('idle');
  }
  function update(seconds,{reduced=false,dt=.016}={}){
+  idleAccumulator+=clamp(dt,0,.06);
+  if(!active&&idleAccumulator<1/30){idleSkips++;return;}
+  const animationDt=clamp(idleAccumulator,0,.09);
+  idleAccumulator=0;animationSteps++;
   const elapsed=active?seconds-active.started:0;
   if(poster.visible){
    const delta=Math.max(0,elapsed-.32);
@@ -126,8 +136,8 @@ export function createStadiumAudience(THREE,root,lifeWorld=null){
    disciplineSignFrames++;
   }
   for(const [index,actor] of actors.entries()){
-   if(actor.instance.update)actor.instance.update(clamp(dt,0,.06));
-   else actor.instance.mixer?.update(clamp(dt,0,.06));
+   if(actor.instance.update)actor.instance.update(animationDt);
+   else actor.instance.mixer?.update(animationDt);
    const p=crowdReactionMotion({type:active?.type||'idle',
     winner:active?.winner,team:actor.spec.team,
     elapsed,offset:actor.spec.offset,reduced,index,
@@ -146,13 +156,13 @@ export function createStadiumAudience(THREE,root,lifeWorld=null){
     // mount-time T pose every frame makes characters stand like mannequins.
     if(!actor.instance.mixer)bone.quaternion.copy(rest);
     if(p.arms>.001)bone.quaternion.multiply(
-     new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),
+     reactionQuat.setFromAxisAngle(reactionAxis,
       (side==='L'?-1:1)*p.arms));
    }
    if(actor.head?.quaternion){
     if(!actor.instance.mixer&&actor.headRest)actor.head.quaternion.copy(actor.headRest);
     if(p.headYaw||p.headPitch)actor.head.quaternion.multiply(
-     new THREE.Quaternion().setFromEuler(new THREE.Euler(p.headPitch||0,p.headYaw||0,0)));
+     reactionQuat.setFromEuler(headEuler.set(p.headPitch||0,p.headYaw||0,0)));
    }
    // Some production Studio GLBs have animated morph clips but *no*
    // exposed FK arm/head bones. Use the existing true GLB instance's
@@ -184,7 +194,7 @@ export function createStadiumAudience(THREE,root,lifeWorld=null){
   skinnedRealActors:actors.filter(a=>a.skinnedMeshes>0).length,
   boneDrivenActors:actors.filter(a=>a.actualBones>0).length,
   authoredPoseFallbackActors:actors.filter(a=>a.actualBones===0).length,
-  frames,movementFrames,events,accidentEvents,active:active?{...active}:null,
+  frames,movementFrames,events,accidentEvents,idleSkips,animationSteps,active:active?{...active}:null,
   poses:actors.map(a=>({id:a.spec.id,team:a.spec.team,
    role:a.spec.role||'spectator',
    mode:a.last?.mode||'idle',weight:+(a.last?.weight||0).toFixed(3),
