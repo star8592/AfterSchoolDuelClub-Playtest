@@ -37,6 +37,7 @@ import {createArenaLifeWorld} from './arena-life-world.mjs';
 import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs';
 import {createRenderBudget} from './r207-render-budget.mjs';
 import {createFlashBus} from './r207-flash-bus.mjs';
+import {batchHostHairIndices} from './r207-hair-index-batching.mjs';
 let r207FlashBus=null;
 const $=id=>document.getElementById(id);
 const PARAMS=new URLSearchParams(location.search);
@@ -575,7 +576,10 @@ function makeDuelistHosts(){
   if(!pose)throw Error('R85 two-bone IK control missing for duelist '+actor.id);
   const face=createVrmCharacterActing(THREE,pivot,{id:actor.id,
    expressions:actor.faceExpressions,sourceRest:actor.base});
-  return{id:actor.id,pivot,bones:m,base,pose,face,
+  // Opt-in until the exact-index candidate has passed the visual comparison.
+  // Original identity gates and source rig remain unchanged.
+  const hairBatch=PARAMS.get('r207Hair')==='on'?batchHostHairIndices(THREE,pivot):null;
+  return{id:actor.id,pivot,bones:m,base,pose,face,hairBatch,
    choreography:{phase:'idle',draw:0,display:0,cast:0,recoil:0},
    side:i===0?'player':'ai',baseX:pivot.position.x,
    sourceRig:actor.source,hostAvatar:i===0?'HOST_FEMALE':'HOST_MALE',sourceBones:bones,skinnedMeshes:skins};
@@ -1009,6 +1013,7 @@ function loop(){
    geometries:renderer.info.memory.geometries,
    shaderPrograms:renderer.info.programs?.length??null,
    renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),spellLighting:r207FlashBus?.stats,
+   hostHairBatch:duelistHosts.map(h=>({id:h.id,...h.hairBatch})),
    vfx:{magic:magicArsenal?.stats,contact:spellContactFX?.stats,
     elemental:elementalVfx?.stats}};
   perfLastPublishedAt=frameNow;
