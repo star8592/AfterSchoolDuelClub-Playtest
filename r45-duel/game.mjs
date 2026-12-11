@@ -5,7 +5,7 @@
  */
 import {BY_ID,CARDS,DECK_PRESETS,MAX_HP,createGame,playCard,endTurn,aiTurn,legalMoves} from './engine.mjs';
 import {cardArtURL,cardArtStatus} from './card-art.mjs';
-import {createDuelAudio} from './audio-engine.mjs?v=r222.1';
+import {createDuelAudio} from './audio-engine.mjs?v=r231.1';
 import {CARD_ELEMENTS,ELEMENTS} from './scene/spell-response-contract.mjs?v=r207.1';
 import {chooseCrowdAccident} from './scene/spectator-chaos-contract.mjs';
 import {resolveSpectatorProp} from './scene/bleacher-prop-comedy.mjs';
@@ -330,7 +330,7 @@ function sendSpellImpact(cardEvent) {
  const sent=sendScene({type:'ASDC_R81_SPELL_RESULT',card:cardEvent.card,
    side:cardEvent.side,serial:cardEvent.serial,damage:directDamage+unitDamage,
    directDamage,targetUids,effect});
- if(sent&&!magicCastReceipts.has(cardEvent.serial)){magicCastReceipts.add(cardEvent.serial);audio.playMagicPhase(CARD_ELEMENTS[cardEvent.card],'cast',cardEvent.side,cardEvent.serial);}
+ if(sent&&!magicCastReceipts.has(cardEvent.serial)){magicCastReceipts.add(cardEvent.serial);audio.playMagicPhase(CARD_ELEMENTS[cardEvent.card],'cast',cardEvent.side,cardEvent.serial,params.get('r226Mage')==='1'?cardEvent.card:null);}
  return sent;
 }
 function renderHUD(){
@@ -959,7 +959,7 @@ window.addEventListener('message',event=>{
   r121SpokenContacts.add(d.serial);
   if(r121SpokenContacts.size>500)r121SpokenContacts.clear();
   const hasHit=d.directDamage>0||d.unitDamage>0;
-  audio.playMagicPhase(d.element,'arrival',hasHit?d.victim:d.caster,d.serial);
+  audio.playMagicPhase(d.element,'arrival',hasHit?d.victim:d.caster,d.serial,d.card);
   if(hasHit){
    if(!guidedMode){
     if(d.directDamage>0){
@@ -976,6 +976,7 @@ window.addEventListener('message',event=>{
  }
  if(event.data?.type==='ASDC_R45_SCENE_READY'){
   sceneReady=true;sceneError=false;
+  if(params.get('r226Mage')==='1')void audio.prepareSourceSpells().catch(e=>console.warn('Source spell audio fallback:',String(e)));
   void audio.prepare().catch(e=>console.warn('Deferred audio preload unavailable:',String(e)));
   syncScene();
   sendScene({type:'ASDC_R53_HP_MODE',mode:hpViewModes[hpViewIndex]});

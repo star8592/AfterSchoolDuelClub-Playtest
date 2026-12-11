@@ -5,7 +5,7 @@
  * distinct card signature; assets are original and character-specific.
  */
 import {BY_ID,CARDS} from '../engine.mjs';
-import {CARD_MAGIC_MOTIFS} from './magic-arsenal.mjs?v=r207.1';
+import {CARD_MAGIC_MOTIFS} from './magic-arsenal.mjs?v=r232.1';
 
 export const ELEMENTS=Object.freeze({
  metal:{name:'金',reaction:'clang',color:0xe9e1be,sound:'r121_metal'},

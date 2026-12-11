@@ -3,7 +3,7 @@
  * mounted spectator. Three-act slapstick: approach -> harmless impact ->
  * clean recovery. Spectator is never assigned HP/damage.
  */
-import {ELEMENTS} from './spell-response-contract.mjs';
+import {ELEMENTS} from './spell-response-contract.mjs?v=r232.1';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ease=x=>{const a=clamp(x);return a*a*(3-2*a)};
 export function createSpectatorChaosFX(THREE,scene,{reducedMotion=false}={}){
@@ -29,8 +29,6 @@ export function createSpectatorChaosFX(THREE,scene,{reducedMotion=false}={}){
   const end=new THREE.Vector3(anchor.x,anchor.y+1.35,anchor.z+.28);
   const ball=new THREE.Mesh(sphere,material(c,.92));
   group.add(ball);
-  const halo=new THREE.Mesh(new THREE.TorusGeometry(.38,.035,7,34),material(c,.7));
-  group.add(halo);
   const shards=[];
   for(let j=0;j<(reducedMotion?8:18);j++){
    const obj=new THREE.Mesh(spark,material(j%3===0?white:c,.9));
@@ -42,7 +40,7 @@ export function createSpectatorChaosFX(THREE,scene,{reducedMotion=false}={}){
       blending:THREE.AdditiveBlending,depthWrite:false}));
   group.add(path);
   const light=new THREE.PointLight(c,0,2.8,2);group.add(light);
-  active.push({group,ball,halo,shards,path,light,start,end,
+  active.push({group,ball,shards,path,light,start,end,
    scenario:incident.scenario,element:incident.element,
    now,impacted:false,duration:reducedMotion?.80:1.65});
   launched++;peak=Math.max(peak,active.length);
@@ -51,10 +49,10 @@ export function createSpectatorChaosFX(THREE,scene,{reducedMotion=false}={}){
  }
  function remove(a){
   a.group.removeFromParent();
-  for(const obj of [...a.shards,a.ball,a.halo,a.path]){
-   if(obj!==a.ball&&obj!==a.halo&&obj!==a.path)obj.material.dispose();
+  for(const obj of [...a.shards,a.ball,a.path]){
+   if(obj!==a.ball&&obj!==a.path)obj.material.dispose();
   }
-  a.ball.material.dispose();a.halo.material.dispose();a.halo.geometry.dispose();a.path.material.dispose();
+  a.ball.material.dispose();a.path.material.dispose();
   a.path.geometry.dispose();expired++;
  }
  function update(now=0){
@@ -68,10 +66,8 @@ export function createSpectatorChaosFX(THREE,scene,{reducedMotion=false}={}){
    p.y+=(a.scenario==='ricochet'?1.1:a.scenario==='overshoot'?.65:.34)*
     Math.sin(Math.PI*flight);
    a.ball.position.copy(p);
-   a.halo.position.copy(p);a.halo.lookAt(a.end);
-   a.ball.visible=a.halo.visible=t<projectileTime;
+   a.ball.visible=t<projectileTime;
    a.ball.scale.setScalar((a.scenario==='shockwave'?1.7:1)*(.8+.3*Math.sin(t*17)**2));
-   a.halo.scale.setScalar(.8+1.9*flight);
    a.path.material.opacity=reducedMotion?0:t<projectileTime?.10:0;
    const burst=ease((t-projectileTime)/.1)*
     (1-ease((t-projectileTime-.45)/.52));

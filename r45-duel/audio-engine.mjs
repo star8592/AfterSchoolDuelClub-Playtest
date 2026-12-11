@@ -137,6 +137,8 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  const magicSources=new Set(),travelVoices=new Map();
  let travelStarted=0,travelEnded=0,travelPeak=0;
  let audioInitialized=false,magicBus=null;
+ const sourceSpellStems=new Map(),sourceCastChoices=new Map(),sourceCastNodes=new Map();
+ let sourceStemLoad=null;
  let activeSfx=0,voiceQueue=[],currentVoiceKey=null,voiceSerial=0;
  const recentVoiceKeys=new Map();
  const volume=savedVolume();
@@ -400,7 +402,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   pendingBleacherPA=null;pendingCrowdYelp=null;pendingTeacherOrder=null;bleacherEpoch++;
   requested=false;
   try{localStorage.setItem(SOUND_INTENT_KEY,'off')}catch{}
-  enabled=false;stopAllTravel('mute');
+  enabled=false;clearSourceCasts();stopAllTravel('mute');
   for(const source of magicSources){try{source.stop()}catch{}}
   magicSources.clear();
   pendingCues.length=0;pendingVoices.length=0;
@@ -420,7 +422,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   if(!Object.hasOwn(volume,channel))return;
   volume[channel]=clamp(value);store();
   if(channel==='music')updateMusicVolume();
-  if(channel==='sfx'){if(!volume.sfx)stopAllTravel('volume-zero');else for(const entry of travelVoices.values())entry.gain.gain.setTargetAtTime(volume.sfx*.32,ctx.currentTime,.025);}
+  if(channel==='sfx'){if(!volume.sfx){clearSourceCasts();stopAllTravel('volume-zero');}else for(const entry of travelVoices.values())entry.gain.gain.setTargetAtTime(volume.sfx*.32,ctx.currentTime,.025);}
   if(channel==='voice'&&voiceAudio)voiceAudio.volume=volume.voice;
   if(channel==='voice'&&crowdAudio)crowdAudio.volume=volume.voice*.76;
   log('volume',channel+':'+volume[channel]);
@@ -461,9 +463,61 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  }
  // Musical layers share the audio-clock: repeated cards vary pitch gently,
  // with an authored limit of three sound instances, preserving mix headroom.
- function playMagicPhase(element,phase,side='center',serial=1){
+ const sourceSpellMap={T06:'lightning',S04:'lightning',K04:'fireball',K06:'pillar',K05:'ice',P07:'ice',E06:'meteor',P08:'meteor',X03:'meteor',X05:'missiles',Q07:'blades'};
+ async function prepareSourceSpells(){
+  if(sourceStemLoad)return sourceStemLoad;
+  if(!ctx)await prepare({deferNetwork:true});
+  const jobs=[...new Set(Object.values(sourceSpellMap))].flatMap(id=>['cast','arrival'].map(phase=>({id,phase})));
+  // Download only cards with a real guest mapping, after arena readiness.
+  let next=0;
+  async function worker(){while(next<jobs.length){
+   const {id,phase}=jobs[next++],key=id+'-'+phase;
+   try{
+    const url=new URL('./assets/research/spell-audio/'+key+'.ogg',import.meta.url);
+    const res=await fetch(url,{signal:AbortSignal.timeout(12000)});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    sourceSpellStems.set(key,await ctx.decodeAudioData(await res.arrayBuffer()));
+   }catch(e){log('source-spell-fallback',key+':'+String(e))}
+  }}
+  sourceStemLoad=Promise.all([worker(),worker()]);return sourceStemLoad;
+ }
+ function stopSourceCast(serial){
+  const node=sourceCastNodes.get(serial);if(!node)return;
+  sourceCastNodes.delete(serial);
+  try{node.gain.gain.setTargetAtTime(0,ctx.currentTime,.015);node.source.stop(ctx.currentTime+.06)}catch{}
+ }
+ function clearSourceCasts(){for(const serial of sourceCastNodes.keys())stopSourceCast(serial);sourceCastChoices.clear()}
+ function playSourceStem(id,phase,side,serial){
+  const buffer=sourceSpellStems.get(id+'-'+phase);
+  if(!buffer||!requested||!enabled||ctx?.state!=='running'||!volume.sfx)return false;
+  const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.();
+  source.buffer=buffer;gain.gain.value=volume.sfx*.70;
+  // Keep source pitch; actual contact terminates the pre-impact stem.
+  source.connect(gain);
+  if(pan){pan.pan.value=side==='player'?-.42:side==='ai'?.42:0;gain.connect(pan);pan.connect(magicBus)}else gain.connect(magicBus);
+  if(phase==='cast'){
+   if(sourceCastNodes.size>=4)stopSourceCast(sourceCastNodes.keys().next().value);
+   sourceCastNodes.set(serial,{source,gain});
+  }
+  magicSources.add(source);updateMusicVolume();
+  source.onended=()=>{if(sourceCastNodes.get(serial)?.source===source)sourceCastNodes.delete(serial);magicSources.delete(source);source.disconnect();gain.disconnect();pan?.disconnect();updateMusicVolume()};
+  source.start();log('source-spell-cue',id+':'+phase+':'+serial+':'+side);return true;
+ }
+ function playMagicPhase(element,phase,side='center',serial=1,card=null){
   const key=magicCueKey(element,phase);if(!key)return false;
-  if(phase==='arrival')stopTravel(serial);
+  if(phase==='arrival'){
+   stopTravel(serial);stopSourceCast(serial);
+   const id=sourceCastChoices.get(serial);sourceCastChoices.delete(serial);
+   if(id&&playSourceStem(id,'arrival',side,serial))return true;
+  }
+  if(phase==='cast'){
+   const id=sourceSpellMap[card];
+   if(id&&sourceSpellStems.has(id+'-arrival')&&playSourceStem(id,'cast',side,serial)){
+    sourceCastChoices.set(serial,id);
+    if(sourceCastChoices.size>32)sourceCastChoices.delete(sourceCastChoices.keys().next().value);
+    startTravel(element,side,serial);return true;
+   }
+  }
   const played=playCue(key,side,{rate:1+((serial%5)-2)*.012,gainScale:element==='electric'?1.1:1});
   if(phase==='cast'&&played)startTravel(element,side,serial);
   return played;
@@ -787,7 +841,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  }
  let finaleTimer=null;
  function resetMatch(){
-  stopAllTravel('reset');
+  clearSourceCasts();stopAllTravel('reset');
   for(const source of magicSources){try{source.stop()}catch{}}
   magicSources.clear();updateMusicVolume();
   pendingCues.length=0;
@@ -825,7 +879,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   audioContextState:ctx?.state||'none',
   magicSources:magicSources.size,magicMusicDuck:magicSources.size>0,
   magicTravel:{active:travelVoices.size,started:travelStarted,ended:travelEnded,peak:travelPeak},
-  magicCompressor:!!magicBus,
+  magicCompressor:!!magicBus,sourceStemCount:sourceSpellStems.size,sourceCastActive:sourceCastNodes.size,
   pendingCues:pendingCues.length,pendingVoices:pendingVoices.length,
   musicKind,musicDucked,musicTracks:[...MUSIC_TRACKS],
   paClipCount:Object.keys(paManifest.clips||{}).length,
@@ -844,7 +898,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   voicePlaying:!!voiceAudio,currentVoiceKey,
   voiceQueue:voiceQueue.map(x=>x.id+':'+x.kind),decodedCues:decoded.size,voiceClipCount:Object.keys(voiceManifest.clips||{}).length,
   volume:{...volume},counters:{...counters},events:[...debugEvents]}}
- return {prepare,unlock,turnOn,stop,setVolume,playCue,playComicBeat,playMagicPhase,
+ return {prepare,unlock,turnOn,stop,setVolume,playCue,playComicBeat,playMagicPhase,prepareSourceSpells,
 
   playCharacter,playPA,playSocialLine,playTutorialLine,playCrowdYelp,playPropPA,playTeacherOrder,switchMusic,setOpeningMusic,musicForBattle,resetMatch,gameFinished,status};
 

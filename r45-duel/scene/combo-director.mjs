@@ -42,12 +42,6 @@ export function createComboDirector(THREE,scene,{caption,skipButton}={}){
  const chalkImpact=new THREE.Group();
  chalkImpact.name='R100_REAL_CHALK_IMPACT';
  chalkGroup.add(chalkImpact);
- const chalkRings=[];
- for(let i=0;i<3;i++){
-  const ring=put(chalkImpact,new THREE.TorusGeometry(.3+i*.16,.027,8,72),
-   shine(i===1?cyan:gold,.6),'chalk_3d_impact_ring',[0,0,0]);
-  chalkRings.push(ring);
- }
  const chalkDust=new THREE.Group();chalkImpact.add(chalkDust);
  for(let i=0;i<18;i++){
   const theta=i*2.39996323;
@@ -56,7 +50,6 @@ export function createComboDirector(THREE,scene,{caption,skipButton}={}){
   dot.userData.theta=theta;dot.userData.radius=.2+(i%6)*.09;
  }
  const broadcast=new THREE.Group();broadcast.name='R100_REAL_BROADCAST_SPEAKERS';world.add(broadcast);
- const broadcastWaves=[];
  function addSpeaker(x){
   const box=new THREE.Group();box.position.set(x,1.15,.7);
   box.name='R100_3D_school_speaker';
@@ -68,12 +61,6 @@ export function createComboDirector(THREE,scene,{caption,skipButton}={}){
   box.scale.setScalar(1.38);broadcast.add(box);return box;
  }
  const speakers=[addSpeaker(-.53),addSpeaker(.53)];
- for(let i=0;i<4;i++){
-  const ring=put(broadcast,new THREE.TorusGeometry(.43,.018,8,90),
-   shine(i%2===0?cyan:gold,.55),'true_broadcast_wave_'+i,
-   [0,1.15,.93]);
-  broadcastWaves.push(ring);
- }
  // The school broadcasting console is a 3D object too; a real sign changes
  // from a serious announcement to an absurd canteen interruption.
  const airCanvas=document.createElement('canvas');
@@ -153,8 +140,6 @@ export function createComboDirector(THREE,scene,{caption,skipButton}={}){
  const shield=new THREE.Group();shield.name='R100_REAL_SHIELD_BUBBLE';world.add(shield);
  const dome=put(shield,new THREE.SphereGeometry(1.13,32,20,0,Math.PI*2,0,Math.PI),
   shine('#8ed9ff',.13),'three_dimensional_shield_sphere');
- const halo=put(shield,new THREE.TorusGeometry(.96,.025,8,80),
-  shine(gold,.57),'actual_poster_shield_ring',[0,-.92,0],[Math.PI/2,0,0]);
  const flash=new THREE.PointLight('#a6eaff',0,4,2);world.add(flash);
  let playing=null,started=0,played=0,completed=0,skipped=0,realImpactFrames=0;
  let last=null,lastPhase='idle',doneNotice=null,impactNotice=null,impactAnnounced=false;
@@ -262,10 +247,6 @@ export function createComboDirector(THREE,scene,{caption,skipButton}={}){
     rod.visible=move<.95&&!reducedMotion;
    });
    chalkImpact.visible=payoff>.02;
-   chalkRings.forEach((ring,i)=>{
-    ring.scale.setScalar(.55+(1-payoff)*(.7+i*.22));
-    ring.material.opacity=(.5-i*.085)*payoff;
-   });
    chalkDust.children.forEach(x=>{
     const angle=x.userData.theta,r=x.userData.radius*(.4+2*(1-payoff));
     x.position.set(Math.cos(angle)*r,Math.sin(angle)*r,.05*Math.sin(angle*3));
@@ -294,12 +275,6 @@ export function createComboDirector(THREE,scene,{caption,skipButton}={}){
     sp.rotation.z=reducedMotion?0:(i===0?-1:1)*.07*Math.sin(now*28)*(1-payoff);
     sp.scale.setScalar(.9+.1*smooth(t/.30));
    });
-   broadcastWaves.forEach((ring,i)=>{
-    const wave=smooth((t-.16-i*.075)/.55);
-    ring.scale.setScalar(.30+wave*2.45);
-    ring.material.opacity=.64*(1-wave)*smooth((t-.12)/.19);
-    ring.visible=t>=.12&&t<.84;
-   });
    dial.rotation.y=t*Math.PI*.36;
    if(t>.48&&t<.86)realImpactFrames++;
    flash.intensity=payoff*4;
@@ -324,8 +299,6 @@ export function createComboDirector(THREE,scene,{caption,skipButton}={}){
     const appearing=smooth((t-.34)/.25);
     dome.material.opacity=.17*appearing*(1-smooth((t-.84)/.14));
     dome.scale.setScalar(.65+appearing*.48);
-    halo.material.opacity=.63*payoff;
-    halo.scale.setScalar(.68+appearing*.46);
    }else shield.visible=false;
    if(t>.46&&t<.85)realImpactFrames++;
    flash.intensity=payoff*5;
