@@ -3,6 +3,7 @@
  * IndexTTS, copied movie voices, or runtime synthesis fallback.
  * Completely presentation-only: cannot mutate the rules engine/HP.
  */
+import {createMagicCueBank,magicCueKey} from './r220-magic-audio.mjs?v=r220.1';
 import {GUIDED_LINES} from './guided-tutorial.mjs';
 const SOUNDS=Object.freeze({
  select:'select.ogg',cast:'cast.ogg',enemy_cast:'enemy_cast.ogg',
@@ -282,6 +283,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   const Ctx=window.AudioContext||window.webkitAudioContext;
   if(!Ctx)return Promise.reject(Error('Browser does not support Web Audio'));
   ctx??=new Ctx();
+  for(const [key,buffer] of createMagicCueBank(ctx))decoded.set(key,buffer);
   musicAudio??=new Audio(base+musicKind+'.ogg');
   musicAudio.preload='auto';
   musicAudio.loop=true;
@@ -301,7 +303,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  function flushPending(){
   if(!requested||!enabled)return;
   for(const item of pendingCues.splice(0,8))
-    playCue(item.key,item.side,item.options);
+    if(!item.key.startsWith('r220_')||performance.now()-item.at<1200)playCue(item.key,item.side,item.options);
   if(voiceManifest.clips){
     for(const item of pendingVoices.splice(0,3))
       playCharacter(item.id,item.kind);
@@ -372,9 +374,10 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   log('volume',channel+':'+volume[channel]);
  }
  function playCue(key,side='center',{rate=1,delay=0,gainScale=1}={}){
-  if(!requested||!SOUNDS[key]||volume.sfx===0)return false;
+  if(!requested||(!SOUNDS[key]&&!decoded.has(key)&&!/^r220_[a-z]+_(cast|arrival)$/.test(key))||volume.sfx===0)return false;
   if(!enabled||!ctx||!decoded.has(key)){
-    if(pendingCues.length<8)pendingCues.push({key,side,options:{rate,delay,gainScale}});
+    if(key.startsWith('r220_')&&pendingCues.length>=8)pendingCues.shift();
+    if(pendingCues.length<8)pendingCues.push({key,side,at:performance.now(),options:{rate,delay,gainScale}});
     return true;
   }
   try{
@@ -402,6 +405,10 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  }
  // Musical layers share the audio-clock: repeated cards vary pitch gently,
  // with an authored limit of three sound instances, preserving mix headroom.
+ function playMagicPhase(element,phase,side='center',serial=1){
+  const key=magicCueKey(element,phase);if(!key)return false;
+  return playCue(key,side,{rate:1+((serial%5)-2)*.012,gainScale:element==='electric'?1.1:1});
+ }
  function playComicBeat(type,side='center',serial=1){
   const pattern=COMIC_BEATS[type];
   if(!pattern||!requested||volume.sfx<=0)return false;
@@ -721,6 +728,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  }
  let finaleTimer=null;
  function resetMatch(){
+  pendingCues.length=0;
   pendingBleacherPA=null;pendingCrowdYelp=null;pendingTeacherOrder=null;bleacherEpoch++;
   finaleVoiceGuard=false;lastPAAt=-Infinity;lastPropPAAt=-Infinity;lastTeacherOrderAt=-Infinity;
   if(finaleTimer!==null){clearTimeout(finaleTimer);finaleTimer=null;}
@@ -771,7 +779,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   voicePlaying:!!voiceAudio,currentVoiceKey,
   voiceQueue:voiceQueue.map(x=>x.id+':'+x.kind),decodedCues:decoded.size,voiceClipCount:Object.keys(voiceManifest.clips||{}).length,
   volume:{...volume},counters:{...counters},events:[...debugEvents]}}
- return {prepare,unlock,turnOn,stop,setVolume,playCue,playComicBeat,
+ return {prepare,unlock,turnOn,stop,setVolume,playCue,playComicBeat,playMagicPhase,
 
   playCharacter,playPA,playSocialLine,playTutorialLine,playCrowdYelp,playPropPA,playTeacherOrder,switchMusic,setOpeningMusic,musicForBattle,resetMatch,gameFinished,status};
 
