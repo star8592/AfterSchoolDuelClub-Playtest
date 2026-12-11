@@ -1,4 +1,4 @@
-import {createMageGuest} from './r226-mage-guest.mjs?v=r229.1';
+import {createMageGuest} from './r226-mage-guest.mjs?v=r231.3';
 import {loadEmbeddedModel,modelTransport} from './r223-model-transport.mjs?v=r223.1';
 /**
  * R45 verified card-identity fighter and one-stadium renderer.
@@ -1184,7 +1184,7 @@ function onMessage(ev){
   if(!Number.isInteger(msg.serial)||msg.serial<=0||spellSerials.has(msg.serial))return;
   // R207: avoid two overlapping visual systems for the five signature cards.
   // Validation is unchanged, and target-contact animation remains separate.
-  const cinematicOwner=isCinematicCard(msg.card)&&
+  const cinematicOwner=(isCinematicCard(msg.card)||(mageGuest&&msg.card==='Q07'))&&
    !!magicArsenal&&BY_ID[msg.card]?.kind==='spell'&&
    (msg.effect===undefined||msg.effect===BY_ID[msg.card].effect);
   const accepted=spellImpact?.play(msg,absoluteSeconds,{cinematicOwner});
@@ -1209,6 +1209,7 @@ function onMessage(ev){
     }
     if(!descriptor.damaging&&msg.card==='K05'){const p=caster?.pivot.getWorldPosition(new THREE.Vector3());if(p){p.y+=.7;result.push(p)}}
     if(!descriptor.damaging&&msg.card==='P07'){const rival=duelistHosts.find(h=>h.side===descriptor.victim);const p=rival?.pivot.getWorldPosition(new THREE.Vector3());if(p){p.y+=.7;result.push(p)}}
+    if(msg.card==='Q07'){const self=duelistHosts.find(h=>h.side===descriptor.caster);const chest=self?.bones.get('J_Bip_C_Chest');if(chest&&(!descriptor.damaging||descriptor.unitDamage>0)){const p=chest.getWorldPosition(new THREE.Vector3());result.push({x:p.x,y:p.y,z:p.z,uid:'SELF',role:'self'})}}
     return result.slice(0,5);
    };
    const targets=collectTargets();
@@ -1219,7 +1220,7 @@ function onMessage(ev){
     source:hand.getWorldPosition(new THREE.Vector3()),targets:collectTargets()
    })};
   }
-  magicArsenal?.play(msg,absoluteSeconds,anchors);
+  if(msg.card!=='Q07'||!mageBeat)magicArsenal?.play(msg,absoluteSeconds,anchors);
   spellSerials.add(msg.serial);
   const accident=PARAMS.get('r122Crowd')==='off'?null:
    chooseCrowdAccident(msg,{force:PARAMS.get('qa')==='1'&&

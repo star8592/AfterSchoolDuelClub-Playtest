@@ -463,7 +463,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  }
  // Musical layers share the audio-clock: repeated cards vary pitch gently,
  // with an authored limit of three sound instances, preserving mix headroom.
- const sourceSpellMap={T06:'lightning',S04:'lightning',K04:'fireball',K06:'pillar',K05:'ice',P07:'ice',E06:'meteor',P08:'meteor',X03:'meteor',X05:'missiles'};
+ const sourceSpellMap={T06:'lightning',S04:'lightning',K04:'fireball',K06:'pillar',K05:'ice',P07:'ice',E06:'meteor',P08:'meteor',X03:'meteor',X05:'missiles',Q07:'blades'};
  async function prepareSourceSpells(){
   if(sourceStemLoad)return sourceStemLoad;
   if(!ctx)await prepare({deferNetwork:true});

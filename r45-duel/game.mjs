@@ -5,7 +5,7 @@
  */
 import {BY_ID,CARDS,DECK_PRESETS,MAX_HP,createGame,playCard,endTurn,aiTurn,legalMoves} from './engine.mjs';
 import {cardArtURL,cardArtStatus} from './card-art.mjs';
-import {createDuelAudio} from './audio-engine.mjs?v=r227.1';
+import {createDuelAudio} from './audio-engine.mjs?v=r231.1';
 import {CARD_ELEMENTS,ELEMENTS} from './scene/spell-response-contract.mjs?v=r207.1';
 import {chooseCrowdAccident} from './scene/spectator-chaos-contract.mjs';
 import {resolveSpectatorProp} from './scene/bleacher-prop-comedy.mjs';
