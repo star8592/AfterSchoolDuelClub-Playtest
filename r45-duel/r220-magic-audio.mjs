@@ -8,7 +8,7 @@ const spec={
  light:[660,330,5],shadow:[80,45,2],time:[330,440,4],space:[130,65,4],
  mind:[510,255,3],sound:[440,220,5],absurd:[260,85,3]
 };
-export const magicCueKey=(element,phase)=>MAGIC_ELEMENTS.includes(element)&&['cast','arrival'].includes(phase)?'r220_'+element+'_'+phase:null;
+export const magicCueKey=(element,phase)=>MAGIC_ELEMENTS.includes(element)&&['cast','arrival','travel'].includes(phase)?'r220_'+element+'_'+phase:null;
 export function createMagicCueBank(ctx){
  const bank=new Map(),sr=24000;
  for(const [idx,element] of MAGIC_ELEMENTS.entries())for(const phase of ['cast','arrival']){
@@ -49,6 +49,35 @@ export function createMagicCueBank(ctx){
   const scale=(element==='electric'?.88:.72)/Math.max(.001,peak);
   for(let i=0;i<n;i++)data[i]*=scale;
   bank.set(magicCueKey(element,phase),buffer);
+ }
+ // Seam-safe sustaining textures: crossfade the end of a 1.04-second
+ // deterministic noise/tone segment onto its beginning. Use modest peaks,
+ // distinct modulation, no runtime sample processing.
+ for(const [idx,element] of MAGIC_ELEMENTS.entries()){
+  const n=24000,overlap=960,raw=new Float32Array(n+overlap);
+  let rng=(0x7139ab21+idx*3179)>>>0,lp=0,previous=0;
+  const [hi,lo]=spec[element];
+  for(let i=0;i<raw.length;i++){
+   const t=i/sr;
+   rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;
+   const noise=(rng>>>0)/2147483648-1;lp+=.06*(noise-lp);
+   const crack=noise-previous;previous=noise;
+   const tone=Math.sin(TAU*Math.round(lo)*t+.65*Math.sin(TAU*3*t));
+   const pulse=.55+.45*Math.sin(TAU*(idx+3)*t);
+   let v=.45*lp+.2*tone*pulse;
+   if(element==='electric')v=.23*tone+.36*crack*Math.pow(.5+.5*Math.sin(TAU*43*t),6)+.25*lp;
+   if(element==='fire')v=.65*lp+.17*noise*pulse;
+   if(element==='water')v=.54*lp+.16*Math.sin(TAU*210*t+2*Math.sin(TAU*5*t));
+   if(element==='wind')v=.7*lp+.13*noise;
+   if(element==='ice')v=.28*Math.sin(TAU*Math.round(hi)*t)*pulse+.14*crack;
+   raw[i]=Math.tanh(v);
+  }
+  const buf=ctx.createBuffer(1,n,sr),out=buf.getChannelData(0);
+  for(let i=0;i<n;i++){
+   const mix=i<overlap?i/overlap:1;
+   out[i]=.7*(raw[i]*mix+(i<overlap?raw[n+i]*(1-mix):0));
+  }
+  bank.set(magicCueKey(element,'travel'),buf);
  }
  return bank;
 }

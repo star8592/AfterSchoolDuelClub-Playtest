@@ -1,0 +1,55 @@
+{
+  "tests": [
+    {
+      "name": "burst-pool",
+      "state": {
+        "active": 4,
+        "started": 10,
+        "ended": 6,
+        "peak": 4
+      }
+    },
+    {
+      "name": "arrival-cleanup",
+      "state": {
+        "active": 0,
+        "started": 10,
+        "ended": 10,
+        "peak": 4
+      },
+      "sources": 0,
+      "duck": false
+    },
+    {
+      "name": "volume-zero",
+      "state": {
+        "active": 0,
+        "started": 11,
+        "ended": 11,
+        "peak": 4
+      },
+      "sources": 0
+    },
+    {
+      "name": "reset",
+      "state": {
+        "active": 0,
+        "started": 12,
+        "ended": 12,
+        "peak": 4
+      },
+      "sources": 0
+    },
+    {
+      "name": "mute",
+      "state": {
+        "active": 0,
+        "started": 13,
+        "ended": 13,
+        "peak": 4
+      },
+      "sources": 0
+    }
+  ],
+  "errors": []
+}
