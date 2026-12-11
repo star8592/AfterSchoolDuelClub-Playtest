@@ -1,4 +1,4 @@
-import {createMageGuest} from './r226-mage-guest.mjs?v=r228.1';
+import {createMageGuest} from './r226-mage-guest.mjs?v=r229.1';
 import {loadEmbeddedModel,modelTransport} from './r223-model-transport.mjs?v=r223.1';
 /**
  * R45 verified card-identity fighter and one-stadium renderer.
@@ -23,7 +23,7 @@ import {createComedySpectacle} from './comedy-spectacle.mjs';
 import {BY_ID} from '../engine.mjs';
 import {createLiveStadiumScoreboard} from './live-scoreboard.mjs';
 import {createSpellImpact} from './spell-impact.mjs?v=r207.1';
-import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r228.1';
+import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r229.1';
 import {describeSpellContact} from './spell-response-contract.mjs?v=r207.1';
 import {createSpellContactFX} from './spell-contact-fx.mjs?v=r207.1';
 import {chooseCrowdAccident} from './spectator-chaos-contract.mjs';
