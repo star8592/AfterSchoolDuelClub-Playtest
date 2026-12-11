@@ -1,0 +1,6 @@
+CLIPS ["Idle","Walk","Run","R214_OverhandThrow","R214_Melee_Hook","R214_Hit_Knockback","R214_Yes","R216_OverhandThrow","R216_Melee_Hook","R216_Hit_Knockback","R216_Yes"]
+SEQUENCE {"name":"OverhandThrow","samples":657,"minFloor":0.011628438692540632,"maxFloor":0.013003558738762036,"maxHipsError":8.76981617325967e-8,"draws":7,"triangles":4537}
+SEQUENCE {"name":"Melee_Hook","samples":449,"minFloor":0.011210960674474827,"maxFloor":0.013544240831855459,"maxHipsError":1.210779670968165e-7,"draws":7,"triangles":4537}
+SEQUENCE {"name":"Hit_Knockback","samples":535,"minFloor":0.01084996004287463,"maxFloor":0.03204701422941814,"maxHipsError":5.196778106730804e-7,"draws":7,"triangles":4537}
+SEQUENCE {"name":"Yes","samples":935,"minFloor":0.011986152806397955,"maxFloor":0.012015637582231724,"maxHipsError":3.011452276435733e-8,"draws":7,"triangles":4537}
+ERRORS [] sourceAssetRequests 0

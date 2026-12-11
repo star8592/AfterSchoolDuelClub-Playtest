@@ -1,0 +1,9 @@
+TRANSITION {"name":"R214_OverhandThrow","fade":0.2,"grounded":false,"samples":329,"minFloor":-0.011674302877698422,"maxFloor":0.012000022049734502,"maxHandSpeed":19.97109066356487,"maxHipSpeed":1.0417095600541382,"finite":true}
+TRANSITION {"name":"R214_OverhandThrow","fade":0.2,"grounded":true,"samples":329,"minFloor":0.011999999495903333,"maxFloor":0.01200000000000028,"maxHandSpeed":19.97761557157912,"maxHipSpeed":1.1054193311675142,"finite":true}
+TRANSITION {"name":"R214_Melee_Hook","fade":0.2,"grounded":false,"samples":225,"minFloor":-0.05131541001873244,"maxFloor":0.011999973265916997,"maxHandSpeed":37.66129353409635,"maxHipSpeed":3.0562468068662474,"finite":true}
+TRANSITION {"name":"R214_Melee_Hook","fade":0.2,"grounded":true,"samples":225,"minFloor":0.01199999811305395,"maxFloor":0.012000000000000299,"maxHandSpeed":37.63924195662728,"maxHipSpeed":3.1760926412484825,"finite":true}
+TRANSITION {"name":"R214_Hit_Knockback","fade":0.2,"grounded":false,"samples":268,"minFloor":-0.14523121000405675,"maxFloor":0.10750846364806968,"maxHandSpeed":11.004001110208167,"maxHipSpeed":7.052898580825571,"finite":true}
+TRANSITION {"name":"R214_Hit_Knockback","fade":0.2,"grounded":true,"samples":268,"minFloor":0.011999999999999887,"maxFloor":0.012000000000000337,"maxHandSpeed":12.461622910433382,"maxHipSpeed":11.090942921148532,"finite":true}
+TRANSITION {"name":"R214_Yes","fade":0.2,"grounded":false,"samples":468,"minFloor":-0.011674302877698422,"maxFloor":0.012150552736535324,"maxHandSpeed":0.275985169843019,"maxHipSpeed":0.16291280194803637,"finite":true}
+TRANSITION {"name":"R214_Yes","fade":0.2,"grounded":true,"samples":468,"minFloor":0.011999999714879448,"maxFloor":0.01200000000000038,"maxHandSpeed":0.20559847086280567,"maxHipSpeed":0.08901314735652033,"finite":true}
+ERRORS [] sourceAssetRequests 0
