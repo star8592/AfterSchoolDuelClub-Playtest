@@ -1,0 +1,10 @@
+META {"clips":["Running","Walking","Float","Charged_Ground_Slam","Charged_Spell_Cast","Combat_Stance","Dive_Down_and_Land","Idle","Jump_and_Slam_Back_Down","mage_soell_cast","mage_soell_cast_3"],"bones":66,"spells":{"fireball":{"charge":0.9,"release":1.76,"hit":2.1,"end":6.4},"pillar":{"seal":0.8,"heat":1.9,"erupt":3.18,"spent":4.9,"end":8.2},"lightning":{"charge":0.6,"strike":1.55,"again":[1.55,1.93,2.32],"last":2.75,"end":5.6},"spikes":{"raise":0.5,"slam":1.69,"reach":2.3,"crumble":4.9,"end":7},"ice":{"frost":0.9,"lances":1.5,"cage":1.9,"shatter":3.3,"end":7.2},"meteor":{"rise":0.5,"call":1.5,"sight":1.9,"hit":3.3,"land":4.6,"end":8.4},"missiles":{"gather":0.75,"launch":2.3,"gap":0.12,"flight":0.55,"count":6,"end":5.8},"blades":{"summon":0.85,"aim":1.95,"launch":2.3,"gap":0.085,"flight":0.3,"count":9,"burst":4.75,"end":7.4}}}
+POSE {"name":"fireball","samples":12,"lo":-0.030723034570565255,"hi":-0.0021373972738338055,"travel":1.128708862799947,"draws":1,"triangles":46000}
+POSE {"name":"pillar","samples":12,"lo":-0.028657638977317275,"hi":-0.0004178025098353127,"travel":1.0514480476359402,"draws":1,"triangles":46000}
+POSE {"name":"lightning","samples":12,"lo":-0.02961485577433894,"hi":-0.0009433418045106181,"travel":1.1291817614500526,"draws":1,"triangles":46000}
+POSE {"name":"spikes","samples":12,"lo":-0.043018033481881615,"hi":0.0009321558703315605,"travel":0.941072502844956,"draws":1,"triangles":46000}
+POSE {"name":"ice","samples":12,"lo":-0.021311882021807078,"hi":-0.00009693759322237263,"travel":1.082358349839725,"draws":1,"triangles":46000}
+POSE {"name":"meteor","samples":12,"lo":-0.004122048638197887,"hi":0.0369539086364034,"travel":0.6958672845196544,"draws":1,"triangles":46000}
+POSE {"name":"missiles","samples":12,"lo":-0.021346735236126055,"hi":0.00036902109317866105,"travel":1.0678592019474384,"draws":1,"triangles":46000}
+POSE {"name":"blades","samples":12,"lo":-0.028306804899568876,"hi":-0.0021381920141833113,"travel":1.0506729875133636,"draws":1,"triangles":46000}
+PASS 96 pose samples, errors []
