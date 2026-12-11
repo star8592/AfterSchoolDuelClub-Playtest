@@ -1,0 +1,80 @@
+r45-duel/audio-engine.mjs: OK
+r45-duel/game.mjs: OK
+r45-duel/index.html: OK
+r45-duel/r220-magic-audio.mjs: OK
+r45-duel/scene/index.html: OK
+r45-duel/scene/magic-arsenal.mjs: OK
+r45-duel/scene/r217-electric-arc.mjs: OK
+r45-duel/scene/r223-model-transport.mjs: OK
+r45-duel/scene/scene.mjs: OK
+r45-duel/scene/summon-models.mjs: OK
+r45-duel/audio-engine.mjs: OK
+r45-duel/game.mjs: OK
+r45-duel/index.html: OK
+r45-duel/r220-magic-audio.mjs: OK
+r45-duel/scene/index.html: OK
+r45-duel/scene/magic-arsenal.mjs: OK
+r45-duel/scene/r217-electric-arc.mjs: OK
+r45-duel/scene/r223-model-transport.mjs: OK
+r45-duel/scene/scene.mjs: OK
+r45-duel/scene/summon-models.mjs: OK
+R223_STAGE_PASS releases/asdc-r223-9653bad80025-20261211201256
+r45-duel/audio-engine.mjs: OK
+r45-duel/game.mjs: OK
+r45-duel/index.html: OK
+r45-duel/r220-magic-audio.mjs: OK
+r45-duel/scene/index.html: OK
+r45-duel/scene/magic-arsenal.mjs: OK
+r45-duel/scene/r217-electric-arc.mjs: OK
+r45-duel/scene/r223-model-transport.mjs: OK
+r45-duel/scene/scene.mjs: OK
+r45-duel/scene/summon-models.mjs: OK
+R223_ACTIVE releases/asdc-r223-9653bad80025-20261211201256
+PUBLIC_HASH_PASS r45-duel/audio-engine.mjs
+PUBLIC_HASH_PASS r45-duel/game.mjs
+HTML_NORMALIZED_PASS r45-duel/index.html
+PUBLIC_HASH_PASS r45-duel/r220-magic-audio.mjs
+HTML_NORMALIZED_PASS r45-duel/scene/index.html
+PUBLIC_HASH_PASS r45-duel/scene/magic-arsenal.mjs
+PUBLIC_HASH_PASS r45-duel/scene/r217-electric-arc.mjs
+PUBLIC_HASH_PASS r45-duel/scene/r223-model-transport.mjs
+PUBLIC_HASH_PASS r45-duel/scene/scene.mjs
+PUBLIC_HASH_PASS r45-duel/scene/summon-models.mjs
+STARTUP_DIAG {
+  load: {
+    transport: {
+      active: 5,
+      peak: 5,
+      queued: 3,
+      retries: 5,
+      completed: 1,
+      failed: 5
+    },
+    modelsVerified: 1,
+    modelReadyMs: null,
+    firstFrameReadyMs: null,
+    downloadedBytes: 4772621,
+    knownTotalBytes: 55463187
+  },
+  body: '准备竞技场\n' +
+    'AFTER SCHOOL · DUEL CLUB\n' +
+    'A·D\n' +
+    'CLUB\n' +
+    '放学后决斗社\n' +
+    '校园竞技场 · 开幕准备\n' +
+    '召唤角色集结中 · 1 / 12\n' +
+    '已验证的三维角色资源\n' +
+    '已验证 1 / 16 个三维人物资源\n' +
+    '已接收 4.6 MiB 模型数据\n' +
+    '连接较慢，正在继续准备真实人物。重新加载场景\n' +
+    '\n' +
+    '正在校验角色模型与动作骨架，完成后自动进入比赛。\n' +
+    '\n' +
+    '开场提示　召唤的人物会在下一次轮到你时主动出击。'
+}
+FATAL page.waitForFunction: Timeout 120000ms exceeded.
+    at /tmp/asdc-r223-lab/legal-lightning-qa.cjs:18:10 {
+  log: [],
+  name: 'TimeoutError'
+}
+R223_ROLLED_BACK releases/asdc-r221-7fa7c19bc9d5-20261211193957

@@ -1,3 +1,4 @@
+import {createIceWindFX} from './r224-ice-wind.mjs?v=r224.1';
 /**
  * R111 — original WebGL2 campus magic arsenal.
  *
@@ -49,6 +50,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
  const LIMIT=4;
  const cinematicSwarm=createCinematicSwarmFX(THREE,root,{capacity:LIMIT,reducedMotion});
  const electricArc=createElectricArcFX(THREE,root,{capacity:LIMIT,reducedMotion});
+ const iceWind=createIceWindFX(THREE,root,{capacity:LIMIT,reducedMotion});
  const surfaces=createElementalSurfaces(THREE,root,{capacity:LIMIT,reducedMotion});
  const sharedFlash=flashBus?flashBus.channel('#ffe6c4',3):new THREE.PointLight('#ffe6c4',0,3.0,2);
  sharedFlash.position.set(0,1.1,0);if(!flashBus)root.add(sharedFlash);
@@ -269,16 +271,8 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
      const tip=add(group,new THREE.ConeGeometry(.12,.31,6),'#b5ab98',{role:'spin'});
      tip.position.y=.40;glitter();break;}
    case 'tornado':
-    for(let i=0;i<3;i++){
-     const coords=[];
-     for(let k=0;k<50;k++){
-      const t=k/49,angle=t*Math.PI*5+i*2.1,r=.15+t*.75;
-      coords.push(new THREE.Vector3(Math.cos(angle)*r,.2+t*2.1,
-       Math.sin(angle)*r));
-     }
-     add(group,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coords),49,.032,5,false),
-      i%2?white:primary,{glow:true,role:'spin',phase:i});
-    }break;
+    // Pooled wind funnel owns the silhouette.
+    break;
    case 'robot':
     {const torso=add(group,box(.88,.82,.56),'#8f9eab',{role:'bounce'});torso.position.y=.86;
      for(let i=0;i<2;i++){
@@ -334,7 +328,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
  }
 
  function destroy(a){
-  cinematicSwarm.release(a.swarm);electricArc.release(a.arc);surfaces.release(a.surface);
+  cinematicSwarm.release(a.swarm);electricArc.release(a.arc);surfaces.release(a.surface);iceWind.release(a.iceWind);
   root.remove(a.group);
   a.group.traverse(o=>{
    o.material?.dispose?.();
@@ -385,7 +379,9 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   peakMeshes=Math.max(peakMeshes,active.reduce((sum,x)=>sum+x.parts,0));
   while(active.length>LIMIT)destroy(active.shift());
   if(motif==='lightning')entry.arc=electricArc.start({sourceX:anchors?.source?.x??(message.side==='player'?-1:1)*5.55,sourceY:anchors?.source?.y??anchorY+1.15,sourceZ:anchors?.source?.z??group.position.z,targetX:anchors?.target?.x??group.position.x,targetY:anchors?.target?.y??anchorY+1.15,targetZ:anchors?.target?.z??group.position.z,targetUid:anchors?.target?.uid??null,targets:anchors?.targets,resolve:anchors?.resolve,serial:message.serial});
-  entry.surface=surfaces.start(motif,group.position,message.side==='player'?1:-1);
+  const cold=['K05','P07'].includes(card.id);
+  entry.iceWind=iceWind.start(cold?'ice':motif==='tornado'?'wind':null,group.position,message.serial);
+  entry.surface=surfaces.start(cold?'ice':motif,group.position,message.side==='player'?1:-1);
   entry.swarm=cinematicSwarm.start(motif,
    {x:group.position.x,y:group.position.y,z:group.position.z},color,
    {sourceX:anchors?.source?.x??(message.side==='player'?-1:1)*(direct?5.55:1.72)});
@@ -398,7 +394,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
    if(age>=a.duration){destroy(a);active.splice(i,1);continue}
    const t=clamp(age/a.duration),intro=ease(t/.23),fade=1-ease((t-.68)/.32);
    const strength=intro*fade;
-   cinematicSwarm.update(a.swarm,age,a.duration);electricArc.update(a.arc,age,a.duration);surfaces.update(a.surface,age,a.duration);
+   cinematicSwarm.update(a.swarm,age,a.duration);electricArc.update(a.arc,age,a.duration);surfaces.update(a.surface,age,a.duration);iceWind.update(a.iceWind,age,a.duration);
    if(strength>maxStrength){maxStrength=strength;brightest=a;}
    const scaleFactor=LARGE_MOTIFS.has(a.motif)?1.24:1.80;
    a.group.scale.setScalar(scaleFactor*(.65+.35*intro));
@@ -470,7 +466,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
  }
  function dispose(){
   while(active.length)destroy(active.pop());
-  cinematicSwarm.dispose();electricArc.dispose();surfaces.dispose();root.removeFromParent();
+  cinematicSwarm.dispose();electricArc.dispose();surfaces.dispose();iceWind.dispose();root.removeFromParent();
  }
  return {root,play,update,dispose,get stats(){return{
   name:'R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC',
@@ -478,7 +474,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   motifCount:MAGIC_MOTIF_COUNT,played,expired,rejected,
   active:active.length,activeMotifs:active.map(x=>x.motif),
   lastBySide:{...lastBySide},maxActive:LIMIT,peakMeshes,totalMeshes,
-  sharedDynamicLights:flashBus?0:1,cinematicSwarm:cinematicSwarm.stats,electricArc:electricArc.stats,elementalSurfaces:surfaces.stats,
+  sharedDynamicLights:flashBus?0:1,cinematicSwarm:cinematicSwarm.stats,electricArc:electricArc.stats,elementalSurfaces:surfaces.stats,iceWind:iceWind.stats,
   ruleMutations:0
  }}};
 }
