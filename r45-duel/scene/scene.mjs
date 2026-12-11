@@ -1,3 +1,4 @@
+import {createMageGuest} from './r226-mage-guest.mjs?v=r226.1';
 import {loadEmbeddedModel,modelTransport} from './r223-model-transport.mjs?v=r223.1';
 /**
  * R45 verified card-identity fighter and one-stadium renderer.
@@ -22,7 +23,7 @@ import {createComedySpectacle} from './comedy-spectacle.mjs';
 import {BY_ID} from '../engine.mjs';
 import {createLiveStadiumScoreboard} from './live-scoreboard.mjs';
 import {createSpellImpact} from './spell-impact.mjs?v=r207.1';
-import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r220.1';
+import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r226.1';
 import {describeSpellContact} from './spell-response-contract.mjs?v=r207.1';
 import {createSpellContactFX} from './spell-contact-fx.mjs?v=r207.1';
 import {chooseCrowdAccident} from './spectator-chaos-contract.mjs';
@@ -269,6 +270,7 @@ let duelEffects=null;
 let comboDirector=null;
 let comedySpectacle=null;
 let liveScoreboard=null;
+let mageGuest=null;
 let spellImpact=null,magicArsenal=null,elementalVfx=null,spellContactFX=null,spectatorChaosFX=null,bleacherProps=null;
 const spellSerials=new Set();
 const hostHits={player:{time:-100,damage:0},ai:{time:-100,damage:0}};
@@ -960,6 +962,7 @@ function loop(){
  handCards?.update(absoluteSeconds,camera);
  summonPresence?.update(absoluteSeconds,camera,{cinematic:playing});
  // Resolve moving spell anchors after the current frame has posed the actors.
+ mageGuest?.update(absoluteSeconds);
  magicArsenal?.update(absoluteSeconds);
  r207FlashBus?.update();
  // Deliberate single slow push-in during actual contact. No shake or
@@ -1123,6 +1126,7 @@ function onMessage(ev){
   setOrbit(orbitTargetYaw+Number(msg.degrees));return;
  }
  if(msg?.type==='ASDC_R100_COMBO_RESET'){
+  mageGuest?.stop();
   comboDirector?.reset();
   comedySpectacle?.clear();
   summonPresence?.clearComicCombo();
@@ -1186,11 +1190,10 @@ function onMessage(ev){
   const accepted=spellImpact?.play(msg,absoluteSeconds,{cinematicOwner});
   if(!accepted)return;
   const descriptor=describeSpellContact(msg);
-  let anchors=null;
-  if(cinematicOwner&&descriptor&&(['electric','fire'].includes(descriptor.element)||descriptor.motif==='volcano')){
+  let anchors=null,mageBeat=null;
+  if(descriptor&&(mageGuest||cinematicOwner&&(['electric','fire'].includes(descriptor.element)||descriptor.motif==='volcano'))){
    const caster=duelistHosts.find(h=>h.side===descriptor.caster);
-   const hand=caster?.bones.get('J_Bip_R_Hand');
-   const source=hand?.getWorldPosition(new THREE.Vector3());
+   let hand=caster?.bones.get('J_Bip_R_Hand');
    const collectTargets=()=>{
     const result=[];
     if(descriptor.directDamage>0){
@@ -1205,7 +1208,10 @@ function onMessage(ev){
     return result.slice(0,5);
    };
    const targets=collectTargets();
-   if(source)anchors={source,target:targets[0],targets,resolve:()=>({
+   mageBeat=mageGuest?.play(msg,absoluteSeconds,targets,collectTargets);
+   if(mageBeat)hand=mageBeat.hand;
+   const source=hand?.getWorldPosition(new THREE.Vector3());
+   if(source)anchors={source,target:targets[0],targets,contactDelay:mageBeat?.hit,resolve:()=>({
     source:hand.getWorldPosition(new THREE.Vector3()),targets:collectTargets()
    })};
   }
@@ -1228,8 +1234,8 @@ function onMessage(ev){
    // Retain a KO'd source model until its hit and recoil have finished.
    if(descriptor.unitDamage>0&&descriptor.targetUids.length)
     summonPresence?.reserveSpellTargets?.(
-     descriptor.victim,descriptor.targetUids,absoluteSeconds+1.28);
-   pendingSpellContacts.push({descriptor,due:absoluteSeconds+.46});
+     descriptor.victim,descriptor.targetUids,absoluteSeconds+(mageBeat?.hit||.46)+.82);
+   pendingSpellContacts.push({descriptor,due:absoluteSeconds+(mageBeat?.hit||.46)});
    if(pendingSpellContacts.length>12)pendingSpellContacts.shift();
   }
   return;
@@ -1334,6 +1340,7 @@ function exposeQA(){
    heroInsetDraws,heroLayerSide,heroCameraLayer:null,
    totalDrawCalls:drawCount};},
   get spellImpact(){return spellImpact?.stats||null},
+  get mageGuest(){return mageGuest?.stats||null},
   get magicArsenal(){return magicArsenal?.stats||null},
   get elementalVfx(){return elementalVfx?.stats||null},
   get spellContactFX(){return spellContactFX?.stats||null},
@@ -1536,6 +1543,9 @@ try{
  if(slowHintOnReady)slowHintOnReady.hidden=true;
  $('loading').hidden=true;
  ready=true;
+ let mageOptIn=PARAMS.get('r226Mage')==='1';
+ try{mageOptIn ||=new URLSearchParams(window.parent.location.search).get('r226Mage')==='1'}catch{}
+ if(mageOptIn)mageGuest=createMageGuest(THREE,scene,{reducedMotion:reduced});
  reply('ASDC_R45_SCENE_READY',{originalVRMRigs:actors.length,independentHostVRMRigs:hostSourceActors.length,
   loadedSummonGlbs:summonModels.size,unit3dKinds:14,finalArtApproved:false});
  broadcastCamera();

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "fireball",
+    "phase": "cast",
+    "file": "fireball-cast.ogg",
+    "sourceHit": 2.1,
+    "duration": 2.1,
+    "peak": 0.6399999856948853,
+    "rms": 0.10067701988125308,
+    "bytes": 14600
+  },
+  {
+    "id": "fireball",
+    "phase": "arrival",
+    "file": "fireball-arrival.ogg",
+    "sourceHit": 2.1,
+    "duration": 2.8,
+    "peak": 0.8399999737739563,
+    "rms": 0.24431527581782278,
+    "bytes": 26004
+  },
+  {
+    "id": "pillar",
+    "phase": "cast",
+    "file": "pillar-cast.ogg",
+    "sourceHit": 3.18,
+    "duration": 3.18,
+    "peak": 0.6399999856948853,
+    "rms": 0.07847125257657812,
+    "bytes": 29470
+  },
+  {
+    "id": "pillar",
+    "phase": "arrival",
+    "file": "pillar-arrival.ogg",
+    "sourceHit": 3.18,
+    "duration": 2.8,
+    "peak": 0.8399999737739563,
+    "rms": 0.3150209758765143,
+    "bytes": 29889
+  },
+  {
+    "id": "lightning",
+    "phase": "cast",
+    "file": "lightning-cast.ogg",
+    "sourceHit": 1.55,
+    "duration": 1.55,
+    "peak": 0.6399999856948853,
+    "rms": 0.034743631172558936,
+    "bytes": 13528
+  },
+  {
+    "id": "lightning",
+    "phase": "arrival",
+    "file": "lightning-arrival.ogg",
+    "sourceHit": 1.55,
+    "duration": 2.8,
+    "peak": 0.8399999737739563,
+    "rms": 0.1750978143681869,
+    "bytes": 29239
+  },
+  {
+    "id": "spikes",
+    "phase": "cast",
+    "file": "spikes-cast.ogg",
+    "sourceHit": 2.3,
+    "duration": 2.3,
+    "peak": 0.6399999856948853,
+    "rms": 0.14669382361039351,
+    "bytes": 18838
+  },
+  {
+    "id": "spikes",
+    "phase": "arrival",
+    "file": "spikes-arrival.ogg",
+    "sourceHit": 2.3,
+    "duration": 2.8,
+    "peak": 0.8399999737739563,
+    "rms": 0.23096899692052378,
+    "bytes": 24157
+  },
+  {
+    "id": "ice",
+    "phase": "cast",
+    "file": "ice-cast.ogg",
+    "sourceHit": 1.9,
+    "duration": 1.9,
+    "peak": 0.6399999856948853,
+    "rms": 0.09160157242813154,
+    "bytes": 15083
+  },
+  {
+    "id": "ice",
+    "phase": "arrival",
+    "file": "ice-arrival.ogg",
+    "sourceHit": 1.9,
+    "duration": 2.8,
+    "peak": 0.8399999737739563,
+    "rms": 0.1496354915866583,
+    "bytes": 28431
+  },
+  {
+    "id": "meteor",
+    "phase": "cast",
+    "file": "meteor-cast.ogg",
+    "sourceHit": 3.3,
+    "duration": 3.3,
+    "peak": 0.6399999856948853,
+    "rms": 0.09052088729755292,
+    "bytes": 24293
+  },
+  {
+    "id": "meteor",
+    "phase": "arrival",
+    "file": "meteor-arrival.ogg",
+    "sourceHit": 3.3,
+    "duration": 2.8,
+    "peak": 0.8399999737739563,
+    "rms": 0.2828111508421507,
+    "bytes": 27698
+  },
+  {
+    "id": "missiles",
+    "phase": "cast",
+    "file": "missiles-cast.ogg",
+    "sourceHit": 2.8499999999999996,
+    "duration": 2.85,
+    "peak": 0.6399999856948853,
+    "rms": 0.0839352523630443,
+    "bytes": 19327
+  },
+  {
+    "id": "missiles",
+    "phase": "arrival",
+    "file": "missiles-arrival.ogg",
+    "sourceHit": 2.8499999999999996,
+    "duration": 2.8,
+    "peak": 0.8399999737739563,
+    "rms": 0.15188957960037405,
+    "bytes": 26124
+  },
+  {
+    "id": "blades",
+    "phase": "cast",
+    "file": "blades-cast.ogg",
+    "sourceHit": 2.5999999999999996,
+    "duration": 2.6,
+    "peak": 0.6399999856948853,
+    "rms": 0.08016054517701827,
+    "bytes": 20343
+  },
+  {
+    "id": "blades",
+    "phase": "arrival",
+    "file": "blades-arrival.ogg",
+    "sourceHit": 2.5999999999999996,
+    "duration": 2.8,
+    "peak": 0.8399999737739563,
+    "rms": 0.24183689394060284,
+    "bytes": 27068
+  }
+]

@@ -17,10 +17,10 @@ export function createElectricArcFX(THREE,root,{capacity=4,reducedMotion=false}=
  });
  let emitted=0,released=0,skipped=0,lastAnchor=null,tracked=0;
  const noise=(n)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)-.5;};
- function start({sourceX,targetX,y=1.15,z=0,sourceY=y,sourceZ=z,targetY=y,targetZ=z,serial=0,targetUid=null,targets=null,resolve=null}){
+ function start({sourceX,targetX,y=1.15,z=0,sourceY=y,sourceZ=z,targetY=y,targetZ=z,serial=0,targetUid=null,targets=null,resolve=null,arrivalSec=.46}){
   const s=slots.find(x=>!x.active);if(!s){skipped++;return null;}
   const initial=targets?.length?targets.slice(0,5):[{x:targetX,y:targetY,z:targetZ,uid:targetUid}];
-  Object.assign(s,{active:true,sourceX,sourceY,sourceZ,targets:initial,resolve,serial,tick:-1,progress:0});
+  Object.assign(s,{active:true,sourceX,sourceY,sourceZ,targets:initial,resolve,arrivalSec,serial,tick:-1,progress:0});
   lastAnchor={serial,source:[sourceX,sourceY,sourceZ],target:[initial[0].x,initial[0].y,initial[0].z],targetUid:initial[0].uid??null,targetUids:initial.map(x=>x.uid).filter(Boolean),progress:0};s.mesh.visible=true;s.uniforms.opacity.value=0;emitted++;return s;
  }
  function update(s,elapsed,duration){
@@ -41,7 +41,7 @@ export function createElectricArcFX(THREE,root,{capacity=4,reducedMotion=false}=
     }
    }
   }
-  const progress=Math.min(1,elapsed/.46);
+  const progress=Math.min(1,elapsed/s.arrivalSec);
   s.progress=progress;
   lastAnchor={serial:s.serial,source:[s.sourceX,s.sourceY,s.sourceZ],target:[s.targets[0].x,s.targets[0].y,s.targets[0].z],
    targetUid:s.targets[0].uid??null,targetUids:s.targets.map(x=>x.uid).filter(Boolean),progress};

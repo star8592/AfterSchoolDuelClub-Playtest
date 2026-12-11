@@ -11,7 +11,7 @@
 import {BY_ID,CARDS} from '../engine.mjs';
 import {SPELL_CHOREOGRAPHY} from './spell-impact.mjs?v=r207.1';
 import {createElementalSurfaces} from './r218-elemental-surfaces.mjs?v=r218.1';
-import {createElectricArcFX} from './r217-electric-arc.mjs?v=r220.1';
+import {createElectricArcFX} from './r217-electric-arc.mjs?v=r226.1';
 import {createCinematicSwarmFX,isCinematicMotif} from './r207-cinematic-swarm-vfx.mjs?v=r207.1';
 
 export const CARD_MAGIC_MOTIFS=Object.freeze({
@@ -376,7 +376,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
     node.userData.baseScale=node.scale.clone();
    }
   }
-  const duration=motif==='lightning'?(reducedMotion?1.15:1.92):(reducedMotion?.68:motif==='portal'||motif==='volcano'?2.15:1.52);
+  const duration=motif==='lightning'?(anchors?.contactDelay?2.4:reducedMotion?1.15:1.92):(reducedMotion?.68:motif==='portal'||motif==='volcano'?2.15:1.52);
   const entry={group,color,swarm:null,motif,id:card.id,side:message.side,
    created:now,duration,parts:group.children.length,
    phase:(message.serial%19)*.13};
@@ -384,7 +384,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   totalMeshes+=group.children.filter(x=>x.isMesh||x.isLine).length;
   peakMeshes=Math.max(peakMeshes,active.reduce((sum,x)=>sum+x.parts,0));
   while(active.length>LIMIT)destroy(active.shift());
-  if(motif==='lightning')entry.arc=electricArc.start({sourceX:anchors?.source?.x??(message.side==='player'?-1:1)*5.55,sourceY:anchors?.source?.y??anchorY+1.15,sourceZ:anchors?.source?.z??group.position.z,targetX:anchors?.target?.x??group.position.x,targetY:anchors?.target?.y??anchorY+1.15,targetZ:anchors?.target?.z??group.position.z,targetUid:anchors?.target?.uid??null,targets:anchors?.targets,resolve:anchors?.resolve,serial:message.serial});
+  if(motif==='lightning')entry.arc=electricArc.start({sourceX:anchors?.source?.x??(message.side==='player'?-1:1)*5.55,sourceY:anchors?.source?.y??anchorY+1.15,sourceZ:anchors?.source?.z??group.position.z,targetX:anchors?.target?.x??group.position.x,targetY:anchors?.target?.y??anchorY+1.15,targetZ:anchors?.target?.z??group.position.z,targetUid:anchors?.target?.uid??null,targets:anchors?.targets,resolve:anchors?.resolve,arrivalSec:anchors?.contactDelay,serial:message.serial});
   entry.surface=surfaces.start(motif,group.position,message.side==='player'?1:-1);
   entry.swarm=cinematicSwarm.start(motif,
    {x:group.position.x,y:group.position.y,z:group.position.z},color,

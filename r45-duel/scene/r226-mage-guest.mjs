@@ -1,0 +1,52 @@
+// Original Techartist mage, native tracks from pinned MIT source.
+// Optional guest actor: no deck, HP or character identity mutation.
+import {prepare,pose} from './r226-mage-cast.mjs';
+import {tracks} from './r226-mage-tracks.mjs';
+import {SPELLS} from './r226-mage-stage.mjs';
+import {loadEmbeddedModel} from './r223-model-transport.mjs?v=r223.1';
+import {createProjectileFX} from './r226-projectile-fx.mjs';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+export const MAGE_SPELLS=Object.freeze({T06:'lightning',S04:'lightning',K04:'fireball',K06:'pillar',K05:'ice',P07:'ice',E06:'meteor',P08:'meteor',X03:'meteor',X05:'missiles'});
+const contact={fireball:2.1,pillar:3.18,lightning:1.55,spikes:2.3,ice:1.9,meteor:3.3,missiles:2.85,blades:2.6};
+export function createMageGuest(T,scene,{reducedMotion=false}={}){
+ let ch=null,active=null,state='loading',played=0,completed=0,skipped=0,last=null;
+ const hand=new T.Vector3(),target=new T.Vector3();
+ const fx=createProjectileFX(T,scene,{reducedMotion});
+ const ready=loadEmbeddedModel(new GLTFLoader(),new URL('../assets/research/mage.glb',import.meta.url).href).then(g=>{
+  if(g.animations.length!==11||g.scene.getObjectByProperty('isSkinnedMesh',true)?.skeleton.bones.length!==66)throw Error('mage identity');
+  ch=prepare(g,1.72);
+  ch.holder.name='R226_TECHARTIST_GUEST';ch.holder.visible=false;
+  ch.skin.castShadow=false;ch.skin.receiveShadow=true;
+  scene.add(ch.holder);state='ready';
+ }).catch(e=>{state='failed';last={error:String(e)}});
+ function stop(){if(active){completed++;active=null;}if(ch)ch.holder.visible=false;fx.clear();}
+ function play(msg,now,targets,resolveTargets){
+  const name=MAGE_SPELLS[msg.card];
+  if(!name)return null;
+  if(state!=='ready'||active){skipped++;return null}
+  const dir=msg.side==='player'?1:-1;
+  ch.holder.position.set(-dir*3.95,.055,1.55);
+  const t=targets?.[0]||{x:dir*1.72,y:1,z:-.18};
+  target.set(t.x,t.y,t.z);
+  ch.holder.rotation.y=Math.atan2(target.x-ch.holder.position.x,target.z-ch.holder.position.z);
+  ch.track=tracks[name];ch.holder.visible=true;pose(ch,0);ch.holder.updateMatrixWorld(true);
+  // Preserve source track phase, remapped to a readable arena contact beat.
+  const hit=1.15,duration=2.6;
+  active={name,serial:msg.serial,now,hit,duration,side:msg.side,targetUid:t.uid??null,resolveTargets};
+  played++;if(name==='fireball')fx.start(name);
+  last={name,serial:msg.serial,side:msg.side,hit,duration,sourceTime:0};
+  return {hand:ch.bones.RightHand,hit,duration};
+ }
+ function update(now){
+  if(!active)return;
+  const a=active,age=Math.max(0,now-a.now);
+  if(age>=a.duration){stop();return}
+  const peak=contact[a.name],end=SPELLS[a.name].end;
+  const t=age<=a.hit?age/a.hit*peak:peak+(age-a.hit)/(a.duration-a.hit)*(end-peak);
+  pose(ch,t);ch.holder.updateMatrixWorld(true);ch.bones.RightHand.getWorldPosition(hand);
+  if(age<=a.hit+.065){const current=a.resolveTargets?.().find(x=>a.targetUid?x.uid===a.targetUid:!x.uid);if(current)target.set(current.x,current.y,current.z)}
+  fx.update(age,a.hit,hand,target);
+  last={name:a.name,serial:a.serial,side:a.side,hit:a.hit,duration:a.duration,sourceTime:t,hand:hand.toArray(),target:target.toArray(),targetUid:a.targetUid,age};
+ }
+ return {ready,play,update,stop,get stats(){return {state,played,completed,skipped,active:active?.serial??null,visible:!!ch?.holder.visible,skinBones:ch?.skin.skeleton.bones.length??0,clips:ch?Object.keys(ch.actions).length:0,last,fx:fx.stats}}};
+}
