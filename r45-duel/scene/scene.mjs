@@ -1,3 +1,4 @@
+import {loadEmbeddedModel,modelTransport} from './r223-model-transport.mjs?v=r223.1';
 /**
  * R45 verified card-identity fighter and one-stadium renderer.
  * Models are the SAME BASE VRM MESHES as R22's E01/G01 models, not the
@@ -32,7 +33,7 @@ import {createCardHolograms} from './card-holograms.mjs';
 import {createHandPlayCards} from './hand-play-cards.mjs';
 import {createSummonPresence} from './summon-presence.mjs';
 import {faceOpponentYaw} from './summon-orientation.mjs';
-import {preloadSummonModels} from './summon-models.mjs?v=r216.1';
+import {preloadSummonModels} from './summon-models.mjs?v=r223.1';
 import {createLivingCastDirector} from './living-cast-director.mjs';
 import {createArenaLifeWorld} from './arena-life-world.mjs';
 import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs';
@@ -76,7 +77,7 @@ const HOST_MODEL_SPECS=[
 ];
 const TOTAL_REAL_ASSETS=16;
 const loadingStartedAt=performance.now();
-window.__ASDC_LOAD_METRICS={modelsVerified:0,modelReadyMs:null,firstFrameReadyMs:null,downloadedBytes:0,knownTotalBytes:0};
+window.__ASDC_LOAD_METRICS={get transport(){return modelTransport.stats},modelsVerified:0,modelReadyMs:null,firstFrameReadyMs:null,downloadedBytes:0,knownTotalBytes:0};
 // R207: bounded production frame-time telemetry, read by browser QA.
 // No per-frame DOM writes, no extra rendering pass, and no gameplay changes.
 const PERF_WINDOW=180;
@@ -500,17 +501,17 @@ async function loadActor(spec,idx,onTransfer){
  if(candidateURL){
   try{
    const url=candidateURL.href;
-   gltf=await loader.loadAsync(url,event=>onTransfer?.(url,event));
+   gltf=await loadEmbeddedModel(loader,url,onTransfer);
    // A decodable but incorrect rig must also fall back, not only a failed fetch.
    const identity=indexBones(gltf.scene);
    if(identity.skins<spec.minSkins||identity.bones<spec.minBones||identity.vertices<20000)
     throw Error('R208 candidate rig identity mismatch');
    assetVariant='r208-metadata';
   }catch{
-   gltf=await loader.loadAsync(originalURL,event=>onTransfer?.(originalURL,event));
+   gltf=await loadEmbeddedModel(loader,originalURL,onTransfer);
    assetVariant='original-fallback';
   }
- }else gltf=await loader.loadAsync(originalURL,event=>onTransfer?.(originalURL,event));
+ }else gltf=await loadEmbeddedModel(loader,originalURL,onTransfer);
  const original=gltf.scene;
  const faceExpressions=extractVrm0Expressions(gltf);
  const {m,skins,bones,vertices}=indexBones(original);

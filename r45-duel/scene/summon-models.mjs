@@ -1,3 +1,4 @@
+import {loadEmbeddedModel} from './r223-model-transport.mjs?v=r223.1';
 /**
  * R61 playability-only resource registry, not a final art approval.
  * All 10 GLB files are standalone inside r45-duel/assets/summons.
@@ -303,41 +304,8 @@ export async function preloadSummonModels(THREE,loader,{onLoaded,onTransfer,conc
  let active=0;
  const pending=[];
  async function loadPacked(url){
-  // Put .gz before the version query, never after ?v=<digest>.
-  const candidate=new URL(url);
-  candidate.pathname += '.gz';
-  const packedUrl=r125VersionedAssetURL(candidate).href;
-  const response=await fetch(packedUrl);
-  if(!response.ok)throw Error('R124 missing verified lossless GLB pack '+packedUrl+' HTTP '+response.status);
-  const reader=response.body?.getReader();
-  if(!reader)throw Error('R124 packed GLB requires a readable stream');
-  const first=await reader.read();
-  if(first.done||!first.value||first.value.byteLength<2)
-   throw Error('R124 missing compressed glTF bytes '+packedUrl);
-  let received=0;
-  const total=Number(response.headers.get('content-length'))||0;
-  const track=chunk=>{
-   received+=chunk.byteLength;
-   // Only actual received bytes appear in the existing verified download UI.
-   onTransfer?.(url,{loaded:received,total:total||received,lengthComputable:total>0});
-  };
-  const body=new ReadableStream({
-   start(controller){track(first.value);controller.enqueue(first.value)},
-   async pull(controller){
-    const part=await reader.read();
-    if(part.done)controller.close();
-    else{track(part.value);controller.enqueue(part.value)}
-   },
-   cancel(reason){return reader.cancel(reason)}
-  });
-  // A CDN could transparently decode gzip using Content-Encoding: gzip.
-  // Inspect the ACTUAL response bytes to prevent accidental double decode.
-  const hasGzipMagic=first.value[0]===0x1f&&first.value[1]===0x8b;
-  const buffer=await new Response(hasGzipMagic?
-   body.pipeThrough(new DecompressionStream('gzip')):body).arrayBuffer();
-  if(new DataView(buffer).getUint32(0,false)!==0x676c5446)
-   throw Error('R124 packed file did not decode to a genuine glTF binary '+packedUrl);
-  return loader.parseAsync(buffer,new URL('.',url).href);
+  const candidate=new URL(url);candidate.pathname+='.gz';
+  return loadEmbeddedModel(loader,r125VersionedAssetURL(candidate).href,onTransfer,true);
  }
  async function loadBounded(url,selectedFile){
   if(active>=limit)await new Promise(resolve=>pending.push(resolve));
@@ -345,7 +313,7 @@ export async function preloadSummonModels(THREE,loader,{onLoaded,onTransfer,conc
   try{
    if(R124_PACKED_SET.has(selectedFile)&&typeof DecompressionStream==='function'&&
       !r124PackedDisabled())return await loadPacked(url);
-   return await loader.loadAsync(url,event=>onTransfer?.(url,event));
+   return /\.glb(?:\?|$)/i.test(url)?await loadEmbeddedModel(loader,url,onTransfer):await loader.loadAsync(url,event=>onTransfer?.(url,event));
   }finally{active--;pending.shift()?.();}
  }
  const loaded=await Promise.all(UNIT_MODEL_IDS.map(async id=>{
