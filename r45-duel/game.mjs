@@ -5,7 +5,7 @@
  */
 import {BY_ID,CARDS,DECK_PRESETS,MAX_HP,createGame,playCard,endTurn,aiTurn,legalMoves} from './engine.mjs';
 import {cardArtURL,cardArtStatus} from './card-art.mjs';
-import {createDuelAudio} from './audio-engine.mjs?v=r220.1';
+import {createDuelAudio} from './audio-engine.mjs?v=r221.1';
 import {CARD_ELEMENTS,ELEMENTS} from './scene/spell-response-contract.mjs?v=r207.1';
 import {chooseCrowdAccident} from './scene/spectator-chaos-contract.mjs';
 import {resolveSpectatorProp} from './scene/bleacher-prop-comedy.mjs';
@@ -192,7 +192,7 @@ function unlockSoundOnFirstGameAction(event){
 for(const type of ['pointerdown','keydown','click']){
  window.addEventListener(type,unlockSoundOnFirstGameAction,{capture:true,passive:true});
 }
-void audio.prepare().catch(e=>console.warn('Audio preload unavailable:',String(e)));
+void audio.prepare({deferNetwork:true}).catch(e=>console.warn('Audio preload unavailable:',String(e)));
 if(audio.status().requested){
  // Autoplay is attempted where the browser allows it; otherwise no dialog:
  // first ordinary game interaction resumes the sound automatically.
@@ -976,6 +976,7 @@ window.addEventListener('message',event=>{
  }
  if(event.data?.type==='ASDC_R45_SCENE_READY'){
   sceneReady=true;sceneError=false;
+  void audio.prepare().catch(e=>console.warn('Deferred audio preload unavailable:',String(e)));
   syncScene();
   sendScene({type:'ASDC_R53_HP_MODE',mode:hpViewModes[hpViewIndex]});
   render(); // enable legal cards only after authentic GLB/VRM readiness
