@@ -1,0 +1,6 @@
+CLIPS ["Idle","Walk","Run","R214_OverhandThrow","R214_Melee_Hook","R214_Hit_Knockback","R214_Yes"]
+NATIVE {"name":"OverhandThrow","samples":81,"minFloor":0.007045365603043278,"maxFloor":0.013002639853384198,"maxKeyError":1.221839008025416e-7,"draws":7,"triangles":4537}
+NATIVE {"name":"Melee_Hook","samples":81,"minFloor":0.010480570014267006,"maxFloor":0.013608577994459544,"maxKeyError":1.4399418024613198e-7,"draws":7,"triangles":4537}
+NATIVE {"name":"Hit_Knockback","samples":81,"minFloor":-0.0002348411856991431,"maxFloor":0.016785078976487847,"maxKeyError":6.66823753991963e-8,"draws":7,"triangles":4537}
+NATIVE {"name":"Yes","samples":81,"minFloor":0.011291093375725994,"maxFloor":0.012102440155065484,"maxKeyError":1.7293804582818595e-8,"draws":7,"triangles":4537}
+ERRORS [] sourceAssetRequests 0
