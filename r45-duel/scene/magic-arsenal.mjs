@@ -11,7 +11,7 @@
 import {BY_ID,CARDS} from '../engine.mjs';
 import {SPELL_CHOREOGRAPHY} from './spell-impact.mjs?v=r207.1';
 import {createElementalSurfaces} from './r218-elemental-surfaces.mjs?v=r218.1';
-import {createElectricArcFX} from './r217-electric-arc.mjs?v=r219.1';
+import {createElectricArcFX} from './r217-electric-arc.mjs?v=r220.1';
 import {createCinematicSwarmFX,isCinematicMotif} from './r207-cinematic-swarm-vfx.mjs?v=r207.1';
 
 export const CARD_MAGIC_MOTIFS=Object.freeze({
@@ -376,7 +376,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
     node.userData.baseScale=node.scale.clone();
    }
   }
-  const duration=reducedMotion?.68:motif==='portal'||motif==='volcano'?2.15:1.52;
+  const duration=motif==='lightning'?(reducedMotion?1.15:1.92):(reducedMotion?.68:motif==='portal'||motif==='volcano'?2.15:1.52);
   const entry={group,color,swarm:null,motif,id:card.id,side:message.side,
    created:now,duration,parts:group.children.length,
    phase:(message.serial%19)*.13};

@@ -5,7 +5,7 @@
  */
 import {BY_ID,CARDS,DECK_PRESETS,MAX_HP,createGame,playCard,endTurn,aiTurn,legalMoves} from './engine.mjs';
 import {cardArtURL,cardArtStatus} from './card-art.mjs';
-import {createDuelAudio} from './audio-engine.mjs';
+import {createDuelAudio} from './audio-engine.mjs?v=r220.1';
 import {CARD_ELEMENTS,ELEMENTS} from './scene/spell-response-contract.mjs?v=r207.1';
 import {chooseCrowdAccident} from './scene/spectator-chaos-contract.mjs';
 import {resolveSpectatorProp} from './scene/bleacher-prop-comedy.mjs';
@@ -95,6 +95,7 @@ function realVoiceStopped(entry){
   sendScene({type:'ASDC_R122_VOICE_STOP',actor:entry.id,
    serial:entry.serial});
 }
+const magicCastReceipts=new Set();
 const audio=createDuelAudio({onVoiceLine:realVoiceStarted,onVoiceStop:realVoiceStopped});
 audio.setOpeningMusic(seed);
 const hostSpeechTurn={player:-1,ai:-1};
@@ -247,6 +248,7 @@ function renderHand(){
   const card=$make('button','card '+c.style+(selected===index?' selected':''));
   card.type='button';
   card.dataset.cardId=id;
+  if(c.kind==='spell')card.dataset.element=CARD_ELEMENTS[id];
   card.dataset.handIndex=String(index);
   card.disabled=!available;
   card.setAttribute('aria-pressed',String(selected===index));
@@ -256,7 +258,7 @@ function renderHand(){
     c.cost>g.energy.player?'能量不足（需要 '+c.cost+'）':'场上已达到最大 5 名召唤物';
   }
   const head=$make('div','card-type');
-  head.append($make('span',null,styleName[c.style]+' · '+(c.kind==='unit'?'人物':'事件')),
+  head.append($make('span',null,styleName[c.style]+' · '+(c.kind==='unit'?'人物':(ELEMENTS[CARD_ELEMENTS[c.id]]?.name||'元素')+'魔法')),
     $make('span','cost',c.cost));
   const artURL=cardArtURL(id);
   const art=$make('span','card-illustration'+
@@ -325,9 +327,11 @@ function sendSpellImpact(cardEvent) {
  if(!cardEvent||cardEvent.type!=='card_play'||!BY_ID[cardEvent.card]||
    BY_ID[cardEvent.card].kind!=='spell'||!cardEvent.spellOutcome)return false;
  const {directDamage,unitDamage,targetUids,effect}=cardEvent.spellOutcome;
- return sendScene({type:'ASDC_R81_SPELL_RESULT',card:cardEvent.card,
+ const sent=sendScene({type:'ASDC_R81_SPELL_RESULT',card:cardEvent.card,
    side:cardEvent.side,serial:cardEvent.serial,damage:directDamage+unitDamage,
    directDamage,targetUids,effect});
+ if(sent&&!magicCastReceipts.has(cardEvent.serial)){magicCastReceipts.add(cardEvent.serial);audio.playMagicPhase(CARD_ELEMENTS[cardEvent.card],'cast',cardEvent.side,cardEvent.serial);}
+ return sent;
 }
 function renderHUD(){
  for(const [side,node] of [['player','player-hp'],['ai','enemy-hp']]){
@@ -499,7 +503,7 @@ function advanceLesson(){
  sendScene({type:'ASDC_R100_COMBO_RESET'});
  comboAudioReceipts.clear();
  combatAudioReceipts.clear();
- r121SpokenContacts.clear();r122PlayedCrowdAccidents.clear();
+ r121SpokenContacts.clear();r122PlayedCrowdAccidents.clear();magicCastReceipts.clear();
  ++asideSeq;++speechSeq;
  $('comedy-aside').hidden=true;$('spoken-dialogue').hidden=true;
  g=createTutorialGame(level+1,seed+level);
@@ -751,9 +755,9 @@ $('play').addEventListener('click',()=>{
   if(!result.ok){announce('请按教学提示出牌：'+result.reason,'warning');return;}
   selected=null;render();syncScene();
   const played=g.events.findLast(e=>e.type==='card_play'&&e.side==='player'&&e.serial>before);
-  audio.playCue(cardSound(c),'player');
+  if(c.kind==='unit')audio.playCue(cardSound(c),'player');
   if(played){projectPlayedCard(id,'player',played.serial);
-   audio.playComicBeat(c.kind==='unit'?'summon_'+c.style:'spell_'+c.effect,'player',played.serial);
+   if(c.kind==='unit')audio.playComicBeat('summon_'+c.style,'player',played.serial);
    if(c.kind==='spell')sendSpellImpact(played);
   }
   const step=guidedStatus(g).key;
@@ -787,28 +791,14 @@ $('play').addEventListener('click',()=>{
   comedyScript.forCard(id,played.serial,'player'):
   comedyScript.forSpell(id,played.serial,'player'));
  presentRealCombos(previousSerial);
- audio.playCue(cardSound(c),'player');
+ if(c.kind==='unit')audio.playCue(cardSound(c),'player');
  projectPlayedCard(id,'player',played.serial);
- audio.playComicBeat(c.kind==='unit'?'summon_'+c.style:
-  'spell_'+c.effect,'player',played.serial);
+ if(c.kind==='unit')audio.playComicBeat('summon_'+c.style,'player',played.serial);
  audio.playCue('card_flip','player');
  // The host announces once per turn, then the freshly summoned unit gets a
  // distinct entrance sentence. Previously host cast cut off every unit voice.
  sayHostOnce('player');
  if(c.kind==='unit')summonSpeaksAfterGesture(id,played.serial);
- if(c.kind==='spell'){
-  const sound={blast:'meteor_impact',confuse:'sonic_wave',buff:'spell_charge',
-    repair:'ice_shatter',draw:'card_flip',heal:'shield_block',
-    stew:'heal',shield:'shield_block',splash:'sonic_wave',chaos:'sonic_wave',
-    banquet:'heal',insight:'card_flip',updraft:'shield_block',reroute:'card_flip',
-    boomerang:'spell_charge',eclipse:'sonic_wave',trick:'spell_charge'}[c.effect];
-  if(sound){
-   if(c.effect==='blast'||c.effect==='confuse')
-     setTimeout(()=>audio.playCue(sound,'player'),460);
-   else audio.playCue(sound,'player');
-  }
-  // Host hurt VO is driven by the verified R121 contact receipt.
- }
  const suffix=c.kind==='unit'?'已进入中央竞技场。本回合待命，下次轮到你才会攻击。':
   '已立即结算事件效果。';
  const lesson=tutorialMode?tutorialStatus(g):null;
@@ -861,10 +851,9 @@ $('end').addEventListener('click',()=>{
  const summary=stateSummary(fresh);
  for(const event of fresh.filter(e=>e.type==='card_play'&&e.side==='ai').slice(-3)){
   const enemyCard=BY_ID[event.card];
-  audio.playCue(enemyCard?.kind==='unit'?'enemy_cast':cardSound(enemyCard),'ai');
+  if(enemyCard?.kind==='unit')audio.playCue('enemy_cast','ai');
   projectPlayedCard(event.card,'ai',event.serial);
-  if(enemyCard)audio.playComicBeat(enemyCard.kind==='unit'?
-   'summon_'+enemyCard.style:'spell_'+enemyCard.effect,'ai',event.serial);
+  if(enemyCard?.kind==='unit')audio.playComicBeat('summon_'+enemyCard.style,'ai',event.serial);
   showComedyAside(enemyCard?.kind==='unit'?
     comedyScript.forCard(event.card,event.serial,'ai'):
     comedyScript.forSpell(event.card,event.serial,'ai'));
@@ -872,19 +861,7 @@ $('end').addEventListener('click',()=>{
    sayHostOnce('ai');
    if(enemyCard?.kind==='unit')summonSpeaksAfterGesture(event.card,event.serial);
   }
-  if(enemyCard?.kind==='spell') {
-   const fx={blast:'meteor_impact',confuse:'sonic_wave',buff:'spell_charge',
-     repair:'ice_shatter',draw:'card_flip',heal:'shield_block',
-     stew:'heal',shield:'shield_block',splash:'sonic_wave',chaos:'sonic_wave',
-     banquet:'heal',insight:'card_flip',updraft:'shield_block',reroute:'card_flip',
-     boomerang:'spell_charge',eclipse:'sonic_wave',trick:'spell_charge'}[enemyCard.effect];
-   if(fx){
-    if(enemyCard.effect==='blast'||enemyCard.effect==='confuse')
-      setTimeout(()=>audio.playCue(fx,'ai'),460);
-    else audio.playCue(fx,'ai');
-   }
-   // Verified contact from the scene owns hurt dialogue, not this timeout.
-  }
+
  }
  const fight=findRealExchange(fresh);
  const clashes=fresh.filter(e=>e.type==='exchange'||e.type==='direct_hit');
@@ -982,8 +959,8 @@ window.addEventListener('message',event=>{
   r121SpokenContacts.add(d.serial);
   if(r121SpokenContacts.size>500)r121SpokenContacts.clear();
   const hasHit=d.directDamage>0||d.unitDamage>0;
+  audio.playMagicPhase(d.element,'arrival',hasHit?d.victim:d.caster,d.serial);
   if(hasHit){
-   audio.playCue(ELEMENTS[d.element]?.sound||'hit',d.victim,{gainScale:.80});
    if(!guidedMode){
     if(d.directDamage>0){
      audio.playCharacter(d.victim==='player'?'HOST_PLAYER':'HOST_AI','hurt');
@@ -1099,7 +1076,7 @@ deckSelector.addEventListener('change',()=>{
  $('comedy-aside').hidden=true;$('spoken-dialogue').hidden=true;
  selected=null;lastFightSerial=0;
  comboAudioReceipts.clear();combatAudioReceipts.clear();
- r121SpokenContacts.clear();r122PlayedCrowdAccidents.clear();
+ r121SpokenContacts.clear();r122PlayedCrowdAccidents.clear();magicCastReceipts.clear();
  hostSpeechTurn.player=-1;hostSpeechTurn.ai=-1;
  sendScene({type:'ASDC_R100_COMBO_RESET'});
  const url=new URL(location.href);
@@ -1137,7 +1114,7 @@ function paintLibrary(){
  for(const c of cards){
   const box=$make('article','library-tile '+c.style+(c.trend?' fresh-meme':''));
   const head=$make('div','library-tile-head');
-  head.append($make('span',null,(c.trend?'近期热梗 · ':'')+(c.theme||'经典社团')+' · '+(c.kind==='unit'?'人物':'事件')),
+  head.append($make('span',null,(c.trend?'近期热梗 · ':'')+(c.theme||'经典社团')+' · '+(c.kind==='unit'?'人物':(ELEMENTS[CARD_ELEMENTS[c.id]]?.name||'元素')+'魔法')),
     $make('b',null,String(c.cost)));
   const art=$make('div','library-tile-art');
   const artwork=cardArtURL(c.id);
@@ -1190,7 +1167,7 @@ function showCardArtDetail(c){
   img.decoding='async';picture.append(img);
  }else picture.append($make('span','card-zoom-unfinished','本卡独立插画仍在制作中'));
  const body=$make('div','card-zoom-copy');
- body.append($make('span',null,c.id+' · '+(c.theme||'经典社团')+' · '+c.cost+' 能量'),
+ body.append($make('span',null,c.id+' · '+(c.theme||'经典社团')+' · '+(c.kind==='spell'?(ELEMENTS[CARD_ELEMENTS[c.id]]?.name||'元素')+'魔法 · ':'')+c.cost+' 能量'),
   $make('h2',null,c.name),$make('p',null,c.line),
   $make('strong',null,describeCard(c)));
  panel.append(close,picture,body);artDetail.append(panel);

@@ -11,7 +11,7 @@ export function createElectricArcFX(THREE,root,{capacity=4,reducedMotion=false}=
   const uniforms={opacity:{value:0},seed:{value:0}};
   const m=new THREE.ShaderMaterial({uniforms,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
    vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-   fragmentShader:'varying vec2 vUv;uniform float opacity;uniform float seed;void main(){float d=abs(vUv.x);float core=exp(-24.0*d*d);float glow=exp(-3.2*d*d);vec3 c=mix(vec3(.28,.12,1.),vec3(.87,.97,1.),core);gl_FragColor=vec4(c,(.25*glow+.75*core)*opacity);}'});
+   fragmentShader:'varying vec2 vUv;uniform float opacity;uniform float seed;void main(){float d=abs(vUv.x);float core=exp(-13.0*d*d);float glow=exp(-3.0*d*d);vec3 c=mix(vec3(.33,.25,1.),vec3(.92,.99,1.),core);gl_FragColor=vec4(c,(.36*glow+.64*core)*opacity);}'});
   const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=16;root.add(mesh);
   return {mesh,g,m,positions,uniforms,a:new Float32Array(3),c:new Float32Array(3),active:false,sourceX:0,targetX:0,y:0,z:0,serial:0,tick:-1};
  });
@@ -27,7 +27,7 @@ export function createElectricArcFX(THREE,root,{capacity=4,reducedMotion=false}=
   if(!s?.active)return;
   const t=Math.max(0,Math.min(1,elapsed/duration));
   const tick=Math.floor(elapsed*(reducedMotion?12:24));
-  const flicker=.75+.25*Math.sin(tick*2.9+s.serial);
+  const flicker=.88+.12*Math.sin(tick*2.9+s.serial);
   s.uniforms.opacity.value=Math.min(1,t/.08)*Math.min(1,(1-t)/.28)*flicker;
   if(tick===s.tick)return;s.tick=tick;
   if(s.resolve){
@@ -69,7 +69,7 @@ export function createElectricArcFX(THREE,root,{capacity=4,reducedMotion=false}=
   for(let b=0;b<branches;b++){
    point(b,0,a);
    for(let i=0;i<segments;i++){
-    point(b,i+1,c);const width=b===0?.105:.065;
+    point(b,i+1,c);const width=b===0?.205:.115;
     const dx=c[0]-a[0],dy=c[1]-a[1],len=Math.hypot(dx,dy)||1;
     const nx=-dy/len*width,ny=dx/len*width;
     const v=s.positions;
