@@ -32,7 +32,7 @@ import {createCardHolograms} from './card-holograms.mjs';
 import {createHandPlayCards} from './hand-play-cards.mjs';
 import {createSummonPresence} from './summon-presence.mjs';
 import {faceOpponentYaw} from './summon-orientation.mjs';
-import {preloadSummonModels} from './summon-models.mjs';
+import {preloadSummonModels} from './summon-models.mjs?v=r209.1';
 import {createLivingCastDirector} from './living-cast-director.mjs';
 import {createArenaLifeWorld} from './arena-life-world.mjs';
 import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs';
@@ -382,12 +382,15 @@ function indexBones(root){
  });
  return{m,skins,vertices,bones};
 }
+const r209BoneDelta=new THREE.Quaternion();
+const r209BoneEuler=new THREE.Euler(0,0,0,'XYZ');
 function setBone(actor,part,x=0,y=0,z=0){
  const key='J_Bip_'+part;
  const o=actor.bones.get(key),base=actor.base.get(key);
  if(!o||!base)return;
- const delta=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'XYZ'));
- o.quaternion.copy(base).multiply(delta);
+ r209BoneEuler.set(x,y,z,'XYZ');
+ r209BoneDelta.setFromEuler(r209BoneEuler);
+ o.quaternion.copy(base).multiply(r209BoneDelta);
 }
 
 /* R45 embeds the exact source mesh and R20/R22 per-material character palette.
@@ -992,10 +995,15 @@ function loop(){
  // No QA face/actor zoom either; both opponents remain visible.
  keepArenaVisible();
  const contact=t>=2.83&&t<3.11||t>=3.88&&t<4.15;
- $('impact').hidden=!playing||!contact;
- $('impact').textContent=t<3.5?(currentPayload?.event?
-  '命中 · '+currentPayload.event.damage+'伤害':'攻击命中'):
-  (currentPayload?.event?'反击 · '+currentPayload.event.retaliation:'反击');
+ const impactNode=$('impact');
+ const hideImpact=!playing||!contact;
+ if(impactNode.hidden!==hideImpact)impactNode.hidden=hideImpact;
+ if(!hideImpact){
+  const label=t<3.5?(currentPayload?.event?
+   '命中 · '+currentPayload.event.damage+'伤害':'攻击命中'):
+   (currentPayload?.event?'反击 · '+currentPayload.event.retaliation:'反击');
+  if(impactNode.textContent!==label)impactNode.textContent=label;
+ }
  if(contact)hadContact=true;
  if(playing&&time>=DURATION){
   playing=false;time=0;
@@ -1280,7 +1288,7 @@ function exposeQA(){
   get ready(){return ready},
   get shownCards(){return structuredClone(shownCards)},
   get summonPresence(){return summonPresence?.inspect(camera)||null},
-  get summonModels(){return summonModels?[...summonModels.values()].map(x=>({id:x.id,file:x.selectedFile||x.spec.file,baselineFile:x.spec.file,meshes:x.meshes,clips:x.clips.length,scale:x.scale,measured:x.measured})):[];},
+  get summonModels(){return summonModels?[...summonModels.values()].map(x=>({id:x.id,file:x.selectedFile||x.spec.file,baselineFile:x.spec.file,assetVariant:x.assetVariant,meshes:x.meshes,clips:x.clips.length,scale:x.scale,measured:x.measured})):[];},
   get combatEvents(){return summonPresence?.sequenceStats()||null},
   get r145ActionShot(){return {
    ...r145ActionLens.inspect(),enabled:r145ActionCameraEnabled,

@@ -20,6 +20,7 @@ globalThis.ASDC_R125_FINGERPRINTS=Object.freeze({
   "summons/M01-MusicTeacher-PolyforkSchoolTeacher.glb.gz": "443fb9ea94a6ba83183024941cd642bb03c622fe0f7fe1dc8a88f338db911749",
   "summons/M02-CafeteriaAunt-ChefHat-Ladle-R114.glb.gz": "fc2bc4cd0fa2e0d8dadcdbae6b0dde72e0611d21d9f9b48134950a3a1e30aaca",
   "summons/T01-Owl-Innerscene-R84.glb.gz": "7d44b6736a81fe30cfc01f663a8aa2d1179248130e9d549ad82f89f78deeea8d",
+  "summons/T01-Owl-R209-normal1024.glb.gz": "64395cd2a3d167b3b770155bdccf70d0478ab128bb3be9239b32ec5d2dd70f55",
   "summons/T02-LivingMenu-R59.glb.gz": "b8aedff8d7827703da47b2e593c93ac96c2537fd704e006ed71693032021e37d",
   "summons/T03-Rain-Landing-R97.glb.gz": "eb185be0568bd0585482db88d5d9bc279503e089580175b20aad16ba79945b60",
   "summons/T04-Rex-Landing-R97.glb.gz": "3c3374271a31ab1798ad0b254f5cf79f9a5dd453790192550cffbf453db276c5"

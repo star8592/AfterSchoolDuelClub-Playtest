@@ -91,6 +91,7 @@ export function createR127OwlSourceFeathers(THREE,source,{reduced=false}={}){
  const signs=featherGroups.map(g=>Math.sign(g.position.z)||1);
  let state='idle',elapsed=0,frames=0;
  let movingFrames=0,maxTipTravel=0,maxAngle=0,eyeMovement=0;
+ const tipScratch=new THREE.Vector3();
  const sin=Math.sin,abs=Math.abs,min=Math.min,max=Math.max,PI=Math.PI;
  const smooth=t=>{const u=max(0,min(1,t));return u*u*(3-2*u)};
  const rise=(t,a,b,c,d)=>smooth((t-a)/(b-a))*(1-smooth((t-c)/(d-c)));
@@ -132,9 +133,11 @@ export function createR127OwlSourceFeathers(THREE,source,{reduced=false}={}){
    tuftGroups[i].rotation.x=(i===0?1:-1)*(.035*sin(elapsed*3.2)+power*.12);
   }
   tailGroup.rotation.x=.035*sin(elapsed*2.4)+spread*.15;
-  source.updateMatrixWorld(true);
+  // localToWorld/worldToLocal update only the required ancestor chains.
+  // Do not force all 129 source meshes through a second matrix pass before render.
   for(const point of tipSamples){
-   const actual=source.worldToLocal(point.mesh.localToWorld(point.local.clone()));
+   tipScratch.copy(point.local);
+   const actual=source.worldToLocal(point.mesh.localToWorld(tipScratch));
    maxTipTravel=max(maxTipTravel,actual.distanceTo(point.original));
   }
   if(spread>.11)movingFrames++;
