@@ -382,12 +382,15 @@ function indexBones(root){
  });
  return{m,skins,vertices,bones};
 }
+const r209BoneDelta=new THREE.Quaternion();
+const r209BoneEuler=new THREE.Euler(0,0,0,'XYZ');
 function setBone(actor,part,x=0,y=0,z=0){
  const key='J_Bip_'+part;
  const o=actor.bones.get(key),base=actor.base.get(key);
  if(!o||!base)return;
- const delta=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'XYZ'));
- o.quaternion.copy(base).multiply(delta);
+ r209BoneEuler.set(x,y,z,'XYZ');
+ r209BoneDelta.setFromEuler(r209BoneEuler);
+ o.quaternion.copy(base).multiply(r209BoneDelta);
 }
 
 /* R45 embeds the exact source mesh and R20/R22 per-material character palette.
@@ -992,10 +995,15 @@ function loop(){
  // No QA face/actor zoom either; both opponents remain visible.
  keepArenaVisible();
  const contact=t>=2.83&&t<3.11||t>=3.88&&t<4.15;
- $('impact').hidden=!playing||!contact;
- $('impact').textContent=t<3.5?(currentPayload?.event?
-  '命中 · '+currentPayload.event.damage+'伤害':'攻击命中'):
-  (currentPayload?.event?'反击 · '+currentPayload.event.retaliation:'反击');
+ const impactNode=$('impact');
+ const hideImpact=!playing||!contact;
+ if(impactNode.hidden!==hideImpact)impactNode.hidden=hideImpact;
+ if(!hideImpact){
+  const label=t<3.5?(currentPayload?.event?
+   '命中 · '+currentPayload.event.damage+'伤害':'攻击命中'):
+   (currentPayload?.event?'反击 · '+currentPayload.event.retaliation:'反击');
+  if(impactNode.textContent!==label)impactNode.textContent=label;
+ }
  if(contact)hadContact=true;
  if(playing&&time>=DURATION){
   playing=false;time=0;
