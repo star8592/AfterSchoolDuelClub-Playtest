@@ -10,6 +10,7 @@
  */
 import {BY_ID,CARDS} from '../engine.mjs';
 import {SPELL_CHOREOGRAPHY} from './spell-impact.mjs?v=r207.1';
+import {createElectricArcFX} from './r217-electric-arc.mjs?v=r217.1';
 import {createCinematicSwarmFX,isCinematicMotif} from './r207-cinematic-swarm-vfx.mjs?v=r207.1';
 
 export const CARD_MAGIC_MOTIFS=Object.freeze({
@@ -46,6 +47,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
  const active=[];
  const LIMIT=4;
  const cinematicSwarm=createCinematicSwarmFX(THREE,root,{capacity:LIMIT,reducedMotion});
+ const electricArc=createElectricArcFX(THREE,root,{capacity:LIMIT,reducedMotion});
  const sharedFlash=flashBus?flashBus.channel('#ffe6c4',3):new THREE.PointLight('#ffe6c4',0,3.0,2);
  sharedFlash.position.set(0,1.1,0);if(!flashBus)root.add(sharedFlash);
  const bitDummy=new THREE.Object3D();
@@ -180,15 +182,8 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
     // The shader-driven breaker owns the water silhouette.
     break;
    case 'lightning':
-    for(let j=0;j<5;j++){
-     const points=[];
-     for(let i=0;i<12;i++){
-      const t=i/11;
-      points.push([-1.2+2.4*t,1.6+.18*Math.sin(t*9+j*2)+(i%2?.20:-.20),
-       .3*Math.sin(t*11+j)]);
-     }
-     line(group,points,j%2?white:primary,j);
-    }bits(group,10,white,()=>shard(.08,.20));break;
+    // The pooled electric ribbon owns the continuous bolt.
+    break;
    case 'banana':
    case 'chocolate':
     {const tint=motif==='banana'?'#f5d660':'#e4ba61';
@@ -337,7 +332,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
  }
 
  function destroy(a){
-  cinematicSwarm.release(a.swarm);
+  cinematicSwarm.release(a.swarm);electricArc.release(a.arc);
   root.remove(a.group);
   a.group.traverse(o=>{
    o.material?.dispose?.();
@@ -386,6 +381,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   totalMeshes+=group.children.filter(x=>x.isMesh||x.isLine).length;
   peakMeshes=Math.max(peakMeshes,active.reduce((sum,x)=>sum+x.parts,0));
   while(active.length>LIMIT)destroy(active.shift());
+  if(motif==='lightning')entry.arc=electricArc.start({sourceX:(message.side==='player'?-1:1)*5.55,targetX:group.position.x,y:anchorY+1.15,z:group.position.z,serial:message.serial});
   entry.swarm=cinematicSwarm.start(motif,
    {x:group.position.x,y:group.position.y,z:group.position.z},color,
    {sourceX:(message.side==='player'?-1:1)*(direct?5.55:1.72)});
@@ -398,7 +394,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
    if(age>=a.duration){destroy(a);active.splice(i,1);continue}
    const t=clamp(age/a.duration),intro=ease(t/.23),fade=1-ease((t-.68)/.32);
    const strength=intro*fade;
-   cinematicSwarm.update(a.swarm,age,a.duration);
+   cinematicSwarm.update(a.swarm,age,a.duration);electricArc.update(a.arc,age,a.duration);
    if(strength>maxStrength){maxStrength=strength;brightest=a;}
    const scaleFactor=LARGE_MOTIFS.has(a.motif)?1.24:1.80;
    a.group.scale.setScalar(scaleFactor*(.65+.35*intro));
@@ -470,7 +466,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
  }
  function dispose(){
   while(active.length)destroy(active.pop());
-  cinematicSwarm.dispose();root.removeFromParent();
+  cinematicSwarm.dispose();electricArc.dispose();root.removeFromParent();
  }
  return {root,play,update,dispose,get stats(){return{
   name:'R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC',
@@ -478,7 +474,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   motifCount:MAGIC_MOTIF_COUNT,played,expired,rejected,
   active:active.length,activeMotifs:active.map(x=>x.motif),
   lastBySide:{...lastBySide},maxActive:LIMIT,peakMeshes,totalMeshes,
-  sharedDynamicLights:flashBus?0:1,cinematicSwarm:cinematicSwarm.stats,
+  sharedDynamicLights:flashBus?0:1,cinematicSwarm:cinematicSwarm.stats,electricArc:electricArc.stats,
   ruleMutations:0
  }}};
 }
