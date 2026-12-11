@@ -498,6 +498,10 @@ async function loadActor(spec,idx,onTransfer){
   try{
    const url=candidateURL.href;
    gltf=await loader.loadAsync(url,event=>onTransfer?.(url,event));
+   // A decodable but incorrect rig must also fall back, not only a failed fetch.
+   const identity=indexBones(gltf.scene);
+   if(identity.skins<spec.minSkins||identity.bones<spec.minBones||identity.vertices<20000)
+    throw Error('R208 candidate rig identity mismatch');
    assetVariant='r208-metadata';
   }catch{
    gltf=await loader.loadAsync(originalURL,event=>onTransfer?.(originalURL,event));
