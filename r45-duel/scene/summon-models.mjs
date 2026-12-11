@@ -6,7 +6,7 @@
 import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
 import {r125VersionedAssetURL} from '../r125-asset-urls.mjs';
 import {createR126MusicTeacherClips,R126_TEACHER_ACTION_NAMES} from './r126-music-teacher-native-acting.mjs';
-import {createR127OwlSourceFeathers} from './r127-owl-source-feather-motion.mjs';
+import {createR127OwlSourceFeathers} from './r127-owl-source-feather-motion.mjs?v=r209.1';
 import {createR128PhilSourceFullBody,repairR128PhilSourceHierarchy} from './r128-source-lower-body.mjs';
 import {createR130SpecialFullBody,prepareR130SourceLegs} from './r130-special-source-legs.mjs';
 import {repairR131TrueSourceArms} from './r131-real-source-upper-arms.mjs';
@@ -286,7 +286,7 @@ export const R124_PACKED_DEFAULTS=Object.freeze([
  'T03-Rain-Landing-R97.glb',
  'T04-Rex-Landing-R97.glb'
 ]);
-const R124_PACKED_SET=new Set(R124_PACKED_DEFAULTS);
+const R124_PACKED_SET=new Set([...R124_PACKED_DEFAULTS,'T01-Owl-R209-normal1024.glb']);
 function r124PackedDisabled(){
  let forced=new URLSearchParams(location.search).get('r124Packed')==='off';
  try{forced ||=window.parent!==window&&
@@ -393,7 +393,24 @@ export async function preloadSummonModels(THREE,loader,{onLoaded,onTransfer,conc
    'E02-R60-PhotoPaper-WingFlex-STUDY.glb':
    id==='G03'&&isG03R86Study?'G03-Jay-Skinned-R86.glb':spec.file;
   const url=new URL('../assets/summons/'+selectedFile,import.meta.url);
-  const gltf=await loadBounded(url.href,selectedFile);
+  let gltf,assetVariant='original';
+  let owlOptOut=new URLSearchParams(location.search).get('r209Owl')==='off';
+  try{owlOptOut ||=window.parent!==window&&new URLSearchParams(window.parent.location.search).get('r209Owl')==='off';}catch{}
+  if(id==='T01'&&selectedFile==='T01-Owl-Innerscene-R84.glb'&&!owlOptOut&&
+     typeof DecompressionStream==='function'&&!r124PackedDisabled()){
+   const compact=new URL('../assets/summons/T01-Owl-R209-normal1024.glb',import.meta.url);
+   try{
+    // Candidate uses the same bounded request scheduler as all other models.
+    gltf=await loadBounded(compact.href,'T01-Owl-R209-normal1024.glb');
+    let count=0;const root=gltf.scene.getObjectByName('Owl');
+    root?.traverse(o=>{if(o.isMesh)count++;});
+    if(count!==129)throw Error('R209 owl source identity mismatch');
+    assetVariant='r209-normal1024';
+   }catch{
+    gltf=await loadBounded(url.href,selectedFile);
+    assetVariant='original-fallback';
+   }
+  }else gltf=await loadBounded(url.href,selectedFile);
   const source=gltf.scene;
   source.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(source);
@@ -408,7 +425,7 @@ export async function preloadSummonModels(THREE,loader,{onLoaded,onTransfer,conc
   const scale=Math.min(spec.targetHeight/size.y,
    spec.maxWidth?spec.maxWidth/size.x:Infinity,
    spec.maxDepth?spec.maxDepth/size.z:Infinity);
-  return[id,{id,spec,selectedFile,source,clips:gltf.animations,scale,
+  return[id,{id,spec,selectedFile,assetVariant,source,clips:gltf.animations,scale,
    measured:{width:size.x,height:size.y,depth:size.z,
     scaledHeight:size.y*scale,scaledWidth:size.x*scale,scaledDepth:size.z*scale},
    center:new THREE.Vector3(center.x,bounds.min.y,center.z),meshes,url:url.pathname}];

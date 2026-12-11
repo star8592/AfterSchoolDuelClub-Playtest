@@ -2,7 +2,7 @@
  * Never caches HTML/JS/card rules, never supplies placeholder meshes.
  * A changed SHA produces a changed URL, so stale models cannot replace it.
  */
-importScripts('./r125-asset-fingerprints.js?v=r208.1');
+importScripts('./r125-asset-fingerprints.js?v=r209.1');
 const FINGERPRINTS=self.ASDC_R125_FINGERPRINTS;
 const NAME='asdc-r125-immutable-models-v1';
 const ROOT=new URL('assets/',self.registration.scope);
@@ -51,7 +51,9 @@ self.addEventListener('fetch',event=>{
 });
 async function backfill(){
  const c=await caches.open(NAME),todo=Object.keys(FINGERPRINTS).filter(key=>
-  !key.endsWith('.vrm')||!FINGERPRINTS[key.replace(/\.vrm$/, '-R208.vrm')]);
+  (!key.endsWith('.vrm')||!FINGERPRINTS[key.replace(/\.vrm$/, '-R208.vrm')])&&
+  !(key==='summons/T01-Owl-Innerscene-R84.glb.gz'&&FINGERPRINTS['summons/T01-Owl-R209-normal1024.glb.gz']));
+ const expected=todo.length;
  let n=0;const failures=[];
  async function worker(){
   while(todo.length){
@@ -68,7 +70,7 @@ async function backfill(){
   }
  }
  await Promise.all([worker(),worker()]);
- return {cached:n,expected:Object.keys(FINGERPRINTS).length,errors:failures.slice(0,5)};
+ return {cached:n,expected,errors:failures.slice(0,5)};
 }
 self.addEventListener('message',event=>{
  const type=event.data?.type;
