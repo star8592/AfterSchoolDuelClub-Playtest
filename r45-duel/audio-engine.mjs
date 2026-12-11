@@ -3,7 +3,7 @@
  * IndexTTS, copied movie voices, or runtime synthesis fallback.
  * Completely presentation-only: cannot mutate the rules engine/HP.
  */
-import {createMagicCueBank,magicCueKey} from './r220-magic-audio.mjs?v=r220.1';
+import {createMagicCueBank,magicCueKey} from './r220-magic-audio.mjs?v=r222.1';
 import {GUIDED_LINES} from './guided-tutorial.mjs';
 const SOUNDS=Object.freeze({
  select:'select.ogg',cast:'cast.ogg',enemy_cast:'enemy_cast.ogg',
@@ -134,8 +134,9 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  const speechHistory=[],comicBeatHistory=[];
  let lastSpoken=null;
 
- const magicSources=new Set();
- let audioInitialized=false;
+ const magicSources=new Set(),travelVoices=new Map();
+ let travelStarted=0,travelEnded=0,travelPeak=0;
+ let audioInitialized=false,magicBus=null;
  let activeSfx=0,voiceQueue=[],currentVoiceKey=null,voiceSerial=0;
  const recentVoiceKeys=new Map();
  const volume=savedVolume();
@@ -294,6 +295,10 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   ctx??=new Ctx();
   if(!audioInitialized){
   audioInitialized=true;
+  magicBus=ctx.createDynamicsCompressor();
+  magicBus.threshold.value=-10;magicBus.knee.value=6;magicBus.ratio.value=12;
+  magicBus.attack.value=.003;magicBus.release.value=.12;
+  magicBus.connect(ctx.destination);
   for(const [key,buffer] of createMagicCueBank(ctx))decoded.set(key,buffer);
   musicAudio??=new Audio(base+musicKind+'.ogg');
   musicAudio.preload='none';
@@ -360,11 +365,42 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   flushPending();
   return true;
  }
+ function stopTravel(serial,reason='arrival'){
+  const entry=travelVoices.get(serial);if(!entry)return false;
+  travelVoices.delete(serial);
+  clearTimeout(entry.timer);
+  try{
+   entry.gain.gain.cancelScheduledValues(ctx.currentTime);
+   entry.gain.gain.setTargetAtTime(0,ctx.currentTime,.018);
+   entry.source.stop(ctx.currentTime+.075);
+  }catch{}
+  travelEnded++;log('magic-travel-stop',serial+':'+reason);
+  return true;
+ }
+ function stopAllTravel(reason){for(const serial of [...travelVoices.keys()])stopTravel(serial,reason)}
+ function startTravel(element,side,serial){
+  if(!requested||!enabled||ctx?.state!=='running'||volume.sfx<=0||travelVoices.has(serial))return false;
+  const buffer=decoded.get(magicCueKey(element,'travel'));if(!buffer)return false;
+  if(travelVoices.size>=4)stopTravel(travelVoices.keys().next().value,'pool-limit');
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;
+  source.connect(gain);const pan=ctx.createStereoPanner?.();
+  if(pan){pan.pan.value=side==='player'?-.28:side==='ai'?.28:0;gain.connect(pan);pan.connect(magicBus)}else gain.connect(magicBus);
+  const now=ctx.currentTime;
+  gain.gain.setValueAtTime(0,now);
+  gain.gain.linearRampToValueAtTime(volume.sfx*.32,now+.36);
+  magicSources.add(source);
+  const timer=setTimeout(()=>stopTravel(serial,'timeout'),8000);
+  travelVoices.set(serial,{source,gain,timer});
+  travelPeak=Math.max(travelPeak,travelVoices.size);travelStarted++;
+  source.onended=()=>{magicSources.delete(source);source.disconnect();gain.disconnect();pan?.disconnect();updateMusicVolume()};
+  source.start(now);updateMusicVolume();log('magic-travel-start',serial+':'+element);
+  return true;
+ }
  function stop(){
   pendingBleacherPA=null;pendingCrowdYelp=null;pendingTeacherOrder=null;bleacherEpoch++;
   requested=false;
   try{localStorage.setItem(SOUND_INTENT_KEY,'off')}catch{}
-  enabled=false;
+  enabled=false;stopAllTravel('mute');
   for(const source of magicSources){try{source.stop()}catch{}}
   magicSources.clear();
   pendingCues.length=0;pendingVoices.length=0;
@@ -384,6 +420,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   if(!Object.hasOwn(volume,channel))return;
   volume[channel]=clamp(value);store();
   if(channel==='music')updateMusicVolume();
+  if(channel==='sfx'){if(!volume.sfx)stopAllTravel('volume-zero');else for(const entry of travelVoices.values())entry.gain.gain.setTargetAtTime(volume.sfx*.32,ctx.currentTime,.025);}
   if(channel==='voice'&&voiceAudio)voiceAudio.volume=volume.voice;
   if(channel==='voice'&&crowdAudio)crowdAudio.volume=volume.voice*.76;
   log('volume',channel+':'+volume[channel]);
@@ -409,8 +446,8 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
    if(ctx.createStereoPanner){
     panner=ctx.createStereoPanner();
     panner.pan.value=side==='player'?-.42:side==='ai'?.42:0;
-    gain.connect(panner);panner.connect(ctx.destination);
-   }else gain.connect(ctx.destination);
+    gain.connect(panner);panner.connect(isMagic?magicBus:ctx.destination);
+   }else gain.connect(isMagic?magicBus:ctx.destination);
    activeSfx++;
    if(isMagic){magicSources.add(source);updateMusicVolume();}
    source.onended=()=>{
@@ -426,7 +463,10 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  // with an authored limit of three sound instances, preserving mix headroom.
  function playMagicPhase(element,phase,side='center',serial=1){
   const key=magicCueKey(element,phase);if(!key)return false;
-  return playCue(key,side,{rate:1+((serial%5)-2)*.012,gainScale:element==='electric'?1.1:1});
+  if(phase==='arrival')stopTravel(serial);
+  const played=playCue(key,side,{rate:1+((serial%5)-2)*.012,gainScale:element==='electric'?1.1:1});
+  if(phase==='cast'&&played)startTravel(element,side,serial);
+  return played;
  }
  function playComicBeat(type,side='center',serial=1){
   const pattern=COMIC_BEATS[type];
@@ -747,6 +787,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  }
  let finaleTimer=null;
  function resetMatch(){
+  stopAllTravel('reset');
   for(const source of magicSources){try{source.stop()}catch{}}
   magicSources.clear();updateMusicVolume();
   pendingCues.length=0;
@@ -783,6 +824,8 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   activationPending:requested&&!enabled,assetsReady,
   audioContextState:ctx?.state||'none',
   magicSources:magicSources.size,magicMusicDuck:magicSources.size>0,
+  magicTravel:{active:travelVoices.size,started:travelStarted,ended:travelEnded,peak:travelPeak},
+  magicCompressor:!!magicBus,
   pendingCues:pendingCues.length,pendingVoices:pendingVoices.length,
   musicKind,musicDucked,musicTracks:[...MUSIC_TRACKS],
   paClipCount:Object.keys(paManifest.clips||{}).length,
