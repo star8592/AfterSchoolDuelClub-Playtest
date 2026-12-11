@@ -56,10 +56,36 @@ def compact_images(doc,binary,original_views,changed):
     assert 0<=len(out)-doc['buffers'][0]['byteLength']<=3
     return out,removed
 
+def metadata_thumbnail_images(doc):
+    # VRM0 thumbnail is metadata, not part of a visible avatar. Prove that
+    # no other texture aliases or material/extension references use it.
+    vrm=doc.get('extensions',{}).get('VRM',{})
+    index=vrm.get('meta',{}).get('texture')
+    textures=doc.get('textures',[])
+    if not isinstance(index,int) or not 0<=index<len(textures):return set()
+    def source(t):return t.get('extensions',{}).get('EXT_texture_webp',{}).get('source',t.get('source'))
+    image=source(textures[index])
+    if image is None or sum(source(t)==image for t in textures)!=1:return set()
+    # All standard glTF texture uses reside in materials; the VRM0 material
+    # properties also have a dedicated textureProperties dictionary.
+    def uses_texture(node):
+        if isinstance(node,dict):
+            if node.get('index')==index:return True
+            return any(uses_texture(v) for v in node.values())
+        if isinstance(node,list):return any(uses_texture(v) for v in node)
+        return False
+    if uses_texture(doc.get('materials',[])):return set()
+    if any(index in m.get('textureProperties',{}).values() for m in vrm.get('materialProperties',[])):return set()
+    # Decline nonstandard extension consumers rather than assume semantics.
+    if set(doc.get('extensionsUsed',[]))-{'VRM','EXT_meshopt_compression','EXT_texture_webp','KHR_materials_unlit'}:return set()
+    if doc.get('images',[])[image].get('name','').lower()!='thumbnail':return set()
+    return {image}
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('source',type=Path);p.add_argument('output',type=Path)
     p.add_argument('--normal-max',type=int,default=1024)
+    p.add_argument('--thumbnail-max',type=int,default=0,choices=[0,128,256,512])
     p.add_argument('--compact',action='store_true',help='remove only unreferenced image padding and verify relocated spans')
     args=p.parse_args()
     assert args.source.resolve()!=args.output.resolve() and not args.output.exists()
@@ -74,7 +100,8 @@ def main():
         sparse=a.get('sparse',{})
         for k in ('indices','values'):
             if k in sparse:accessors.add(sparse[k].get('bufferView'))
-    for im in doc.get('images',[]):
+    thumbnail_images=metadata_thumbnail_images(doc) if args.thumbnail_max else set()
+    for image_index,im in enumerate(doc.get('images',[])):
         i=im.get('bufferView')
         if i is None or i in accessors or i in changed or im.get('mimeType')!='image/webp':continue
         v=views[i];start=v.get('byteOffset',0);end=start+v['byteLength']
@@ -90,6 +117,9 @@ def main():
         if all(a==b for a,b in image.getextrema()):
             image=Image.new(image.mode,(4,4),image.getpixel((0,0)))
             reason='constant'
+        elif image_index in thumbnail_images and max(old)>args.thumbnail_max:
+            image.thumbnail((args.thumbnail_max,args.thumbnail_max),Image.Resampling.LANCZOS)
+            reason='metadata-thumbnail-only'
         elif ('normal' in name.lower() or name.lower().endswith('_nml')) and max(old)>args.normal_max:
             image.thumbnail((args.normal_max,args.normal_max),Image.Resampling.LANCZOS)
             reason='normal-map-resolution'

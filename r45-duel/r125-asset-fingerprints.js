@@ -4,9 +4,13 @@
  */
 globalThis.ASDC_R125_FINGERPRINTS=Object.freeze({
   "model/Fumiriya-original-CC0.vrm": "2ce7469d31bffbec84e4b24f917c84fcd80c71a541684d8903a6df6dec1ee0b5",
+  "model/Fumiriya-original-CC0-R208.vrm": "756ec957a2e297fb5241c0829880b26bfb88b7bf98435c3d41fa182d7c24264c",
   "model/Host-HairSample_Female-CC0.vrm": "f53d697fcb855e1143490ffc6f210aab272254473217cd1c21a9ce243b54bdb9",
+  "model/Host-HairSample_Female-CC0-R208.vrm": "3cca0b12df358b9b92821fb1429b2e9322333fb10a521cc3f7b88a272e2b13e9",
   "model/Host-HairSample_Male-CC0.vrm": "dbcd44fa4ea697e62279ad9aa6847cc77b3e7433783d030de8d02a4ae49d517a",
+  "model/Host-HairSample_Male-CC0-R208.vrm": "55af83ea8f99791402469d23774850a9af06055e3e05adb0d7441f670dcf0427",
   "model/Shino-original-CC0.vrm": "d9926b9d52d9d878cd280c329f309a56f426dd328d36236985133b8359a8d3d7",
+  "model/Shino-original-CC0-R208.vrm": "705d97b2f8a48c90a092add014eac136791f2bf3cf311ba64383baacfebe3a75",
   "summons/E02-R60-PhotoPaper-WingFlex-STUDY.glb.gz": "5ae2da0b963bd07a51db60504090368c8f2f0104cdaba93f190cc46fe4ef0a03",
   "summons/E03-Ellie-Landing-R97.glb.gz": "7e3c1ffb208edd9bc5b2a012f6ec99bcfbb594bfbbe8fd5b5a577f3aa6d095c0",
   "summons/E04-Phil-Landing-R97.glb.gz": "0034b9ae896bcb3950e55bd1a9b40cb0a034d08a804f6d9fa3f9080b276c5bc2",

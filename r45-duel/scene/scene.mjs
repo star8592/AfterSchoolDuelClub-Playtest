@@ -6,6 +6,7 @@
  */
 import * as THREE from 'three';
 import {r125VersionedAssetURL} from '../r125-asset-urls.mjs';
+import {R208_VRM_ASSETS} from './r208-vrm-assets.mjs?v=r208.1';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from '../assets/meshopt/meshopt_decoder.mjs';
 import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
@@ -487,9 +488,26 @@ function styleHostAvatar(source,id){
  return{recolored,accessories:0,palette};
 }
 async function loadActor(spec,idx,onTransfer){
- const url=r125VersionedAssetURL(new URL('../assets/model/'+spec.source,location.href)).href;
- const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(
-  url,event=>onTransfer?.(url,event));
+ const originalURL=r125VersionedAssetURL(new URL('../assets/model/'+spec.source,location.href)).href;
+ const packed=r207Option('r208Assets')!=='off'?R208_VRM_ASSETS[spec.source]:null;
+ const candidateURL=packed?new URL('../assets/model/'+packed.file,location.href):null;
+ if(candidateURL)candidateURL.searchParams.set('v',packed.sha.slice(0,16));
+ const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+ let gltf,assetVariant='original';
+ if(candidateURL){
+  try{
+   const url=candidateURL.href;
+   gltf=await loader.loadAsync(url,event=>onTransfer?.(url,event));
+   // A decodable but incorrect rig must also fall back, not only a failed fetch.
+   const identity=indexBones(gltf.scene);
+   if(identity.skins<spec.minSkins||identity.bones<spec.minBones||identity.vertices<20000)
+    throw Error('R208 candidate rig identity mismatch');
+   assetVariant='r208-metadata';
+  }catch{
+   gltf=await loader.loadAsync(originalURL,event=>onTransfer?.(originalURL,event));
+   assetVariant='original-fallback';
+  }
+ }else gltf=await loader.loadAsync(originalURL,event=>onTransfer?.(originalURL,event));
  const original=gltf.scene;
  const faceExpressions=extractVrm0Expressions(gltf);
  const {m,skins,bones,vertices}=indexBones(original);
@@ -509,7 +527,7 @@ async function loadActor(spec,idx,onTransfer){
  // Very restrained color accents: preserve existing VRM source facial textures
  // and mesh identity; do not replace character geometry with generic proxy.
  const actor={id:spec.id,name:spec.name,source:spec.source,model:original,
-  pivot,character,bones:m,base,skins,boneCount:bones,triangles:Math.round(vertices/3),style,
+  pivot,character,bones:m,base,skins,boneCount:bones,assetVariant,triangles:Math.round(vertices/3),style,
   restX:idx===0?-1.75:1.75,side:idx===0?'left':'right',faceExpressions};
  return actor;
 }
@@ -591,7 +609,7 @@ function makeDuelistHosts(){
   return{id:actor.id,pivot,bones:m,base,pose,face,hairBatch,
    choreography:{phase:'idle',draw:0,display:0,cast:0,recoil:0},
    side:i===0?'player':'ai',baseX:pivot.position.x,
-   sourceRig:actor.source,hostAvatar:i===0?'HOST_FEMALE':'HOST_MALE',sourceBones:bones,skinnedMeshes:skins};
+   sourceRig:actor.source,assetVariant:actor.assetVariant,hostAvatar:i===0?'HOST_FEMALE':'HOST_MALE',sourceBones:bones,skinnedMeshes:skins};
  });
 }
 // R85: A full-body, believable baseline for permanent podium duelists.
@@ -1304,7 +1322,7 @@ function exposeQA(){
   get duelistHosts(){return duelistHosts.map(a=>({id:a.id,side:a.side,visible:a.pivot.visible,
     x:Number(a.pivot.position.x.toFixed(3)),y:Number(a.pivot.position.y.toFixed(3)),
     z:Number(a.pivot.position.z.toFixed(3)),bones:a.sourceBones,skins:a.skinnedMeshes,
-    modelSource:a.sourceRig,hostAvatar:a.hostAvatar,
+    modelSource:a.sourceRig,assetVariant:a.assetVariant,hostAvatar:a.hostAvatar,
     trueWorldYaw:Number(a.pivot.rotation.y.toFixed(6)),
     renderedSkins:a.skinnedMeshes-(a.hairBatch?.removedDraws||0),hairBatch:a.hairBatch,
     independentFromSummons:!actors.some(unit=>unit.source===a.sourceRig),
@@ -1322,7 +1340,7 @@ function exposeQA(){
 
   get roles(){return actors.map(a=>({id:a.id,name:a.name,asset:a.source,
    bones:a.boneCount,skinnedMeshes:a.skins,triangles:a.triangles,
-   renderedSkins:a.skins-(a.hairBatch?.removedDraws||0),hairBatch:a.hairBatch||null,
+   assetVariant:a.assetVariant,renderedSkins:a.skins-(a.hairBatch?.removedDraws||0),hairBatch:a.hairBatch||null,
    recoloredMeshes:a.style.recolored,accessories:a.style.accessories}))},
   get sourceMatchesR22(){return source3DAssetsVerified},
   get renderer(){return renderInfo},
