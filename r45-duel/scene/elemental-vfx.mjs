@@ -41,10 +41,8 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     color,transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide,blending:blend,
     toneMapped:false
   });
-  const torusGeo=new THREE.TorusGeometry(1,.023,8,96);
   const shardGeo=new THREE.ConeGeometry(.15,.92,5,1);
   const orbGeo=new THREE.IcosahedronGeometry(.19,2);
-  const diskGeo=new THREE.RingGeometry(.55,1,64);
   const sparkVertex = `
     attribute float aPhase;
     uniform float uTime;
@@ -112,12 +110,6 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     });
     return new THREE.Points(geo,mat);
   }
-  function ring(parent,col,r,vertical=false) {
-    const m=new THREE.Mesh(torusGeo,makeMat(col,.9));
-    m.scale.setScalar(r);
-    if(!vertical)m.rotation.x=Math.PI/2;
-    parent.add(m);return m;
-  }
   function bolt(parent,col,seed){
     const count=9,positions=new Float32Array(count*3);
     const geo=new THREE.BufferGeometry();
@@ -145,12 +137,6 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     const group=new THREE.Group();group.name='R79_'+kind+'_'+cardId;
     group.position.set(cameraCenters[side],0,0);
     root.add(group);
-    const disk=new THREE.Mesh(diskGeo,makeMat(palette[0],.32));
-    disk.rotation.x=-Math.PI/2;disk.position.y=.11;group.add(disk);
-    const floor=ring(group,palette[0],.83);floor.position.y=.12;
-    const floor2=ring(group,palette[2],1.05);floor2.position.y=.125;
-    const arch=ring(group,palette[0],.77,true);arch.position.y=1.12;
-    arch.rotation.y=.3;
     const core=new THREE.Mesh(orbGeo,makeMat(palette[2],.85));
     core.position.y=1.18;group.add(core);
     const burst=sparkCloud(palette[1],cardId.charCodeAt(0)*97+Number(cardId.slice(1)));
@@ -164,17 +150,6 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     vortex.position.set(0,1.12,-.40);
     vortex.visible=kind==='portal';
     group.add(vortex);
-    arch.position.z=-.38;
-    const insignia=[];
-    for(let i=0;i<12;i++){
-      const a=i*Math.PI/6;
-      const rune=new THREE.Mesh(runeGeo,
-        makeMat(i%2?palette[0]:palette[2],.9));
-      rune.position.set(Math.cos(a)*.9,1.12+Math.sin(a)*.9,-.34);
-      rune.rotation.z=a;
-      rune.visible=kind==='portal';
-      group.add(rune);insignia.push(rune);
-    }
     const shards=[];
     for(let i=0;i<7;i++){
       const a=i*Math.PI*2/7;
@@ -188,7 +163,7 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
       bolts.push(b);
     }
     active.push({kind,element,group,created:now,duration:reducedMotion?.72:DURATIONS[kind],
-      disk,floor,floor2,arch,core,burst,vortex,insignia,shards,bolts});
+      core,burst,vortex,shards,bolts});
     played++;
     while(active.length>7){destroy(active.shift());expired++;}
     return true;
@@ -214,27 +189,10 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
       if(strength>peak){peak=strength;brightest=a;}
       const portal=a.kind==='portal';
       const castScale=.12+inEase*.88;
-      a.floor.scale.setScalar(.64+.7*inEase+.28*t);
-      a.floor2.scale.setScalar(.65+.6*inEase+.37*t);
-      a.floor.material.opacity=.68*strength;
-      a.floor2.material.opacity=.45*strength;
-      a.disk.material.opacity=.27*strength;
-      a.disk.scale.setScalar(.65+1.03*inEase);
-      a.arch.visible=portal||a.kind==='glyph'||a.kind==='aurora';
-      a.arch.scale.setScalar((portal?1:.57)*castScale);
-      a.arch.rotation.z=now*(portal?.58:1.1);
-      a.arch.material.opacity=.87*strength;
       a.vortex.material.uniforms.uTime.value=now;
       a.vortex.material.uniforms.uOpacity.value=portal?strength:0;
       a.vortex.visible=portal;
       a.vortex.scale.setScalar(.4+.6*castScale);
-      a.insignia.forEach((r,k)=>{
-        r.visible=portal;r.material.opacity=.7*strength;
-        const rad=1+.10*Math.sin(now*1.75+k*.6);
-        r.position.x=Math.cos(k*Math.PI/6+now*.27)*.9*rad;
-        r.position.y=1.12+Math.sin(k*Math.PI/6+now*.27)*.9*rad;
-      });
-
       a.core.visible=!portal;
       a.core.scale.setScalar((a.kind==='meteor'?1.8:1)*(.5+1.3*strength));
       a.core.material.opacity=.68*strength;
@@ -270,7 +228,7 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
   }
   function dispose(){
     while(active.length)destroy(active.pop());
-    [torusGeo,shardGeo,orbGeo,diskGeo,vortexGeo,runeGeo].forEach(g=>g.dispose());
+    [shardGeo,orbGeo,vortexGeo,runeGeo].forEach(g=>g.dispose());
     scene.remove(root);
   }
   return {root,playCard,update,dispose,

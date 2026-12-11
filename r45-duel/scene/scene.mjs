@@ -17,22 +17,22 @@ import {r134HostIdleBeat} from './r134-host-idle-stage.mjs';
 import {createVrmTwoBonePose,VRM_HERO_POSES} from './vrm-hero-pose-ik.mjs';
 import {createStadium} from './stadium.mjs?v=r207.1';
 import {contactStep} from './foot-contact.mjs';
-import {createDuelEffects} from './duel-effects.mjs';
-import {createComboDirector} from './combo-director.mjs';
-import {createComedySpectacle} from './comedy-spectacle.mjs';
+import {createDuelEffects} from './duel-effects.mjs?v=r232.1';
+import {createComboDirector} from './combo-director.mjs?v=r232.1';
+import {createComedySpectacle} from './comedy-spectacle.mjs?v=r232.1';
 import {BY_ID} from '../engine.mjs';
 import {createLiveStadiumScoreboard} from './live-scoreboard.mjs';
-import {createSpellImpact} from './spell-impact.mjs?v=r207.1';
-import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r229.1';
-import {describeSpellContact} from './spell-response-contract.mjs?v=r207.1';
-import {createSpellContactFX} from './spell-contact-fx.mjs?v=r207.1';
+import {createSpellImpact} from './spell-impact.mjs?v=r232.1';
+import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r232.1';
+import {describeSpellContact} from './spell-response-contract.mjs?v=r232.1';
+import {createSpellContactFX} from './spell-contact-fx.mjs?v=r232.1';
 import {chooseCrowdAccident} from './spectator-chaos-contract.mjs';
-import {createSpectatorChaosFX} from './spectator-chaos-fx.mjs';
+import {createSpectatorChaosFX} from './spectator-chaos-fx.mjs?v=r232.1';
 import {createBleacherPropComedy,resolveSpectatorProp} from './bleacher-prop-comedy.mjs';
-import {createElementalVfx} from './elemental-vfx.mjs?v=r207.1';
+import {createElementalVfx} from './elemental-vfx.mjs?v=r232.1';
 import {createCardHolograms} from './card-holograms.mjs';
 import {createHandPlayCards} from './hand-play-cards.mjs';
-import {createSummonPresence} from './summon-presence.mjs';
+import {createSummonPresence} from './summon-presence.mjs?v=r232.1';
 import {faceOpponentYaw} from './summon-orientation.mjs';
 import {preloadSummonModels} from './summon-models.mjs?v=r223.1';
 import {createLivingCastDirector} from './living-cast-director.mjs';
@@ -898,7 +898,7 @@ function loop(){
    summonPresence?.spellWorldAnchors?.(d.victim,d.targetUids)||[]:[];
   if(d.unitDamage>0&&d.targetUids.length){
    summonPresence?.reactToSpell?.(d.victim,d.targetUids,absoluteSeconds,d.element);
-   for(const t of targets)spellContactFX?.play(d,t,absoluteSeconds,{kind:'unit'});
+   for(const t of targets)spellContactFX?.play(d,t,absoluteSeconds,{kind:'unit',compact:pending.nativeVisual});
   }
   if(d.directDamage>0){
    hostHits[d.victim]={time:absoluteSeconds,damage:d.directDamage,element:d.element};
@@ -909,14 +909,14 @@ function loop(){
    const host=duelistHosts.find(h=>h.side===d.victim);
    if(host?.pivot){
     const p=host.pivot.getWorldPosition(new THREE.Vector3());
-    spellContactFX?.play(d,p,absoluteSeconds,{kind:'host'});
+    spellContactFX?.play(d,p,absoluteSeconds,{kind:'host',compact:pending.nativeVisual});
    }
   }else if(!d.damaging){
    // Healing and buffs are self-side effects, not pretend enemy damage.
    const host=duelistHosts.find(h=>h.side===d.caster);
    if(host?.pivot){
     const p=host.pivot.getWorldPosition(new THREE.Vector3());
-    spellContactFX?.play(d,p,absoluteSeconds,{kind:'host'});
+    spellContactFX?.play(d,p,absoluteSeconds,{kind:'host',compact:pending.nativeVisual});
    }
   }
   r121ContactReceipts++;
@@ -1184,7 +1184,8 @@ function onMessage(ev){
   if(!Number.isInteger(msg.serial)||msg.serial<=0||spellSerials.has(msg.serial))return;
   // R207: avoid two overlapping visual systems for the five signature cards.
   // Validation is unchanged, and target-contact animation remains separate.
-  const cinematicOwner=(isCinematicCard(msg.card)||(mageGuest&&msg.card==='Q07'))&&
+  const legacyEraser=['E06','Q01','X07'].includes(msg.card);
+  const cinematicOwner=!legacyEraser&&
    !!magicArsenal&&BY_ID[msg.card]?.kind==='spell'&&
    (msg.effect===undefined||msg.effect===BY_ID[msg.card].effect);
   const accepted=spellImpact?.play(msg,absoluteSeconds,{cinematicOwner});
@@ -1220,7 +1221,9 @@ function onMessage(ev){
     source:hand.getWorldPosition(new THREE.Vector3()),targets:collectTargets()
    })};
   }
-  if(msg.card!=='Q07'||!mageBeat)magicArsenal?.play(msg,absoluteSeconds,anchors);
+  const nativeVisual=!!mageBeat&&['K04','K06','K05','P07','P08','X05','Q07'].includes(msg.card);
+  // One primary visual owner per spell; native projectiles replace old motifs.
+  if(!legacyEraser&&!nativeVisual)magicArsenal?.play(msg,absoluteSeconds,anchors);
   spellSerials.add(msg.serial);
   const accident=PARAMS.get('r122Crowd')==='off'?null:
    chooseCrowdAccident(msg,{force:PARAMS.get('qa')==='1'&&
@@ -1230,9 +1233,7 @@ function onMessage(ev){
     launchAt:absoluteSeconds+.28,launched:false,hitAt:Infinity});
    if(pendingCrowdAccidents.length>5)pendingCrowdAccidents.shift();
   }
-  if(['buff','blast','repair','draw','heal','confuse'].includes(msg.effect))
-   comedySpectacle?.trigger('spell_'+msg.effect,
-    msg.side,msg.serial,absoluteSeconds,{reduced});
+  // The distinct primary spell and target contact replace generic spell celebrations.
   if(spellSerials.size>500)spellSerials.clear();
   if(descriptor){
    // The authoritative spell arrives before the post-resolution board sync.
@@ -1240,7 +1241,7 @@ function onMessage(ev){
    if(descriptor.unitDamage>0&&descriptor.targetUids.length)
     summonPresence?.reserveSpellTargets?.(
      descriptor.victim,descriptor.targetUids,absoluteSeconds+(mageBeat?.hit||.46)+.82);
-   pendingSpellContacts.push({descriptor,due:absoluteSeconds+(mageBeat?.hit||.46)});
+   pendingSpellContacts.push({descriptor,nativeVisual,due:absoluteSeconds+(mageBeat?.hit||.46)});
    if(pendingSpellContacts.length>12)pendingSpellContacts.shift();
   }
   return;

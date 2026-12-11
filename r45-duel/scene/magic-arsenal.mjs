@@ -9,7 +9,7 @@
  * always resolves the attack first. This module is display-only.
  */
 import {BY_ID,CARDS} from '../engine.mjs';
-import {SPELL_CHOREOGRAPHY} from './spell-impact.mjs?v=r207.1';
+import {SPELL_CHOREOGRAPHY} from './spell-impact.mjs?v=r232.1';
 import {createElementalSurfaces} from './r218-elemental-surfaces.mjs?v=r218.1';
 import {createElectricArcFX} from './r217-electric-arc.mjs?v=r229.1';
 import {createCinematicSwarmFX,isCinematicMotif} from './r207-cinematic-swarm-vfx.mjs?v=r207.1';
@@ -65,12 +65,6 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   obj.userData={role,phase,initialOpacity:opacity};
   parent.add(obj);
   return obj;
- }
- function hoop(parent,radius,color,{vertical=false,arc=Math.PI*2,phase=0,role='spin',glow=true}={}){
-  const o=add(parent,new THREE.TorusGeometry(radius,.025,6,60,arc),color,
-   {opacity:.85,glow,role,phase});
-  if(!vertical)o.rotation.x=-Math.PI/2;
-  return o;
  }
  // One InstancedMesh rather than 6–22 independently drawn objects per spell.
  // The instance matrix is updated by the same existing time-based choreography.
@@ -161,24 +155,22 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   const sphere=(r=.3)=>new THREE.SphereGeometry(r,12,8);
   const shard=(r=.18,h=.7)=>new THREE.ConeGeometry(r,h,6);
   const box=(x=.5,y=.5,z=.12)=>new THREE.BoxGeometry(x,y,z);
-  const orbit=()=>hoop(group,.8,primary,{role:'pulse'});
   const glitter=(n=10,col=white)=>bits(group,n,col,()=>new THREE.IcosahedronGeometry(.09,0));
   switch(motif){
    case 'aurora':
-    for(let i=0;i<4;i++){const o=hoop(group,.62+i*.15,i%2?white:primary,
-     {vertical:true,arc:Math.PI*1.5,phase:i,role:'rise'});
-     o.position.y=.7+i*.22;o.rotation.y=i*.58;}
+    for(let i=0;i<4;i++){
+     const pts=[];for(let k=0;k<16;k++){const u=k/15;pts.push([-.9+u*1.8,.65+i*.28+.28*Math.sin(u*5+i),.18*Math.cos(u*4+i)])}
+     line(group,pts,i%2?white:primary,i);
+    }
     glitter(9);break;
    case 'meteor':
     {const core=add(group,new THREE.DodecahedronGeometry(.55,0),secondary,{role:'fall'});
      core.position.y=2.6;
      bits(group,12,primary,()=>shard(.08,.48),'fall',2.2);
-     hoop(group,.7,white,{role:'pulse'});break;}
+     break;}
    case 'crystal':
-    bits(group,9,primary,()=>shard(.18,.94),'rise',.6);orbit();break;
+    bits(group,9,primary,()=>shard(.18,.94),'rise',.6);break;
    case 'runes':
-    hoop(group,.95,primary,{vertical:true,role:'spin'});
-    hoop(group,.68,white,{vertical:true,role:'spin',phase:3});
     bits(group,12,white,()=>box(.11,.13,.04),'orbit',1.15);break;
    case 'tidal':
     // The shader-driven breaker owns the water silhouette.
@@ -189,7 +181,8 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
    case 'banana':
    case 'chocolate':
     {const tint=motif==='banana'?'#f5d660':'#e4ba61';
-     const fruit=add(group,new THREE.TorusGeometry(.66,.13,10,28,Math.PI*1.28),
+     const banana=new THREE.Shape();banana.moveTo(-.6,.2);banana.bezierCurveTo(-.1,-.55,.65,-.42,.72,.43);banana.bezierCurveTo(.32,-.10,-.10,-.06,-.6,.2);
+     const fruit=add(group,new THREE.ExtrudeGeometry(banana,{depth:.12,bevelEnabled:false,curveSegments:12}),
       tint,{role:'bounce'});fruit.rotation.x=.38;fruit.position.y=1.15;
      const purple=add(group,sphere(.38),motif==='banana'?'#8555b6':'#4f2e25',
       {role:'orbit'});purple.position.set(-.57,.86,0);
@@ -198,8 +191,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
     {const dome=add(group,new THREE.SphereGeometry(1.12,20,12,0,Math.PI*2,0,Math.PI/2),
      '#78d5ff',{opacity:.22,glow:true,role:'pulse'});
      dome.position.y=.20;
-     for(let i=0;i<3;i++){const p=hoop(group,.65+i*.19,white,{role:'pulse',phase:i});
-      p.position.y=.23+i*.2;}break;}
+     break;}
    case 'fruit':
     bits(group,16,'#9dd75d',()=>sphere(.13),'orbit',.9);
     bits(group,6,'#9b6df8',()=>sphere(.23),'rise',.4);break;
@@ -238,10 +230,9 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
     // The pooled flock itself is the silhouette; no generic ring here.
     break;
    case 'broadcast':
-    for(let i=0;i<6;i++){
-     const p=hoop(group,.20+i*.20,i%2?white:primary,{vertical:true,role:'wave',phase:i});
-     p.position.y=1.1;
-    }break;
+    bits(group,9,white,()=>box(.10,.55,.10),'rise',.7);
+    for(let i=0;i<3;i++){const pts=[];for(let k=0;k<20;k++){const u=k/19;pts.push([-.9+1.8*u,1+i*.25+.20*Math.sin(u*17+i),i*.14])}line(group,pts,i%2?white:primary,i)}
+    break;
    case 'papers':
     bits(group,14,'#fff2cb',()=>box(.34,.45,.025),'orbit',1.4);break;
    case 'lamp':
@@ -253,15 +244,15 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
     for(let i=0;i<2;i++){
      const m=add(group,sphere(.43-i*.07),'#e5d9f9',{role:'orbit',phase:i*3});
      m.position.set(i?+.7:-.7,1.3+i*.45,0);
-    }hoop(group,1.16,'#97a7ee',{vertical:true,role:'spin'});break;
+    }break;
    case 'chalk':
-    for(let i=0;i<4;i++)hoop(group,.30+i*.27,'#f5fbff',{role:'wave',phase:i});
     bits(group,10,'#ebeff8',()=>box(.08,.30,.07),'fall',1.4);break;
    case 'clock':
-    {const face=hoop(group,.81,'#ffd2b0',{vertical:true,role:'spin'});face.position.y=1.24;
+    {const face=add(group,box(1.45,1.45,.09),'#70503d',{role:'pulse'});face.position.y=1.24;
+     for(let i=0;i<12;i++){const a=i*Math.PI/6;const mark=add(group,box(.045,.12,.035),white,{role:'pulse'});mark.position.set(Math.sin(a)*.60,1.24+Math.cos(a)*.60,.09);mark.rotation.z=-a;}
      for(let i=0;i<2;i++){
       const needle=add(group,box(.05,i?.57:.88,.04),'#faf1d7',{role:'clock',phase:i});
-      needle.position.y=1.24;
+      needle.position.set(0,1.24,.12);
      }bits(group,10,primary,()=>sphere(.08),'orbit');break;}
    case 'pencil':
     {const shaft=add(group,new THREE.CylinderGeometry(.095,.095,1.4,6),'#ffd873',{role:'spin'});
@@ -287,16 +278,11 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
      }const antenna=add(group,box(.07,.37,.07),'#e6f5fc',{role:'spin'});
      antenna.position.y=1.55;break;}
    case 'elastic':
-    for(let i=0;i<5;i++){
-     const o=hoop(group,.32+i*.13,'#c9a9ff',{role:'elastic',phase:i});
-     o.position.y=.45+i*.31;o.rotation.z=i*.36;
-    }break;
+    for(let i=0;i<4;i++){const o=add(group,box(.12,.9,.12),'#c9a9ff',{role:'elastic',phase:i});o.position.set((i-1.5)*.28,1.1,0);o.rotation.z=(i-1.5)*.35;}break;
    case 'portal':
-    for(let i=0;i<3;i++){
-     const p=hoop(group,.77+i*.13,i%2?white:primary,{vertical:true,role:'spin',phase:i});
-     p.position.y=1.23;p.rotation.y=i*.31;
-    }{const disk=add(group,new THREE.CircleGeometry(.70,30),'#182a41',
-      {opacity:.73,role:'pulse'});disk.position.y=1.23;disk.position.z=-.2;}break;
+    {const rift=add(group,box(.78,1.7,.055),'#182a41',{opacity:.84,role:'pulse'});rift.position.y=1.23;
+     for(let i=0;i<2;i++){const p=add(group,box(.10,1.80,.11),i?white:primary,{glow:true,role:'pulse'});p.position.set(i?.43:-.43,1.23,0);p.rotation.z=i?.14:-.14;}
+     bits(group,10,white,()=>shard(.09,.33),'rise',.45);break;}
    case 'vending':
     {const machine=add(group,box(.82,1.60,.60),'#8f7fa1',{role:'bounce'});
      machine.position.y=1.04;
@@ -304,8 +290,6 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
       'fall',.8);break;}
    case 'ball':
     {const b=add(group,sphere(.48),'#f1eddd',{role:'bounce'});b.position.y=1.2;
-     for(let i=0;i<3;i++){const line=hoop(group,.50,'#51617a',
-      {vertical:true,role:'spin',phase:i});line.position.y=1.2;line.rotation.y=i*Math.PI/3;}
      bits(group,8,white,()=>sphere(.065),'burst',1.3);break;}
    case 'cosmic':
     {const core=add(group,new THREE.SphereGeometry(.47,20,12),'#171129',
@@ -314,18 +298,13 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
      // three transparent rotating toruses.
      break;}
    case 'echo':
-    for(let i=0;i<7;i++){
-     const o=hoop(group,.27+i*.15,i%2?primary:white,{vertical:true,role:'wave',phase:i});
-     o.position.y=1.05;
-    }break;
+    for(let i=0;i<5;i++){const pts=[];for(let k=0;k<20;k++){const u=k/19;pts.push([-.9+1.8*u,1.05+.17*Math.sin(u*14+i*.8),-.4+i*.2])}line(group,pts,i%2?primary:white,i)}break;
    default:throw new Error('Unknown campus-magic motif '+motif);
   }
   // A tiny surface reflection grounds the spell without forcing all motifs
   // to share the huge generic R81 triple-ring appearance.
   const cinematic=isCinematicMotif(motif);
   if(!cinematic){
-   const floor=hoop(group,.34,secondary,{role:'pulse',glow:false});
-   floor.position.y=.04;floor.material.opacity=.23;
    auraParticles(group,primary,c.id.charCodeAt(0)*101+Number(c.id.slice(1)));
   }
   // Lighting is shared across all live spells; this avoids adding/removing

@@ -68,10 +68,6 @@ export function createSummonPresence(THREE,scene,{actors,prototypes,onCombatImpa
  const impact=new THREE.Group();
  impact.name='R51_Event_Linked_Impact';
  root.add(impact);
- const hitRing=new THREE.Mesh(new THREE.TorusGeometry(.47,.035,10,64),
-  new THREE.MeshBasicMaterial({color:'#ffdeab',transparent:true,opacity:0,
-   blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
- hitRing.position.y=1.35;hitRing.visible=false;impact.add(hitRing);
  const ribbon=new THREE.Mesh(new THREE.CylinderGeometry(.025,.07,1,12,1),
   new THREE.MeshBasicMaterial({color:'#ffe2ae',transparent:true,opacity:0,
    blending:THREE.AdditiveBlending,depthWrite:false}));
@@ -793,7 +789,7 @@ export function createSummonPresence(THREE,scene,{actors,prototypes,onCombatImpa
    if(element==='absurd')state.object.position.y+=.13*envelope;
    state.r120HitStrength=+envelope.toFixed(3);
   }
-  hitRing.visible=ribbon.visible=hitLabel.visible=false;
+  ribbon.visible=hitLabel.visible=false;
   sparkBurst.visible=false;
   if(sequence){
    const elapsed=Math.max(0,seconds-sequence.started);
@@ -888,11 +884,6 @@ export function createSummonPresence(THREE,scene,{actors,prototypes,onCombatImpa
      ribbon.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),line.clone().normalize());
      ribbon.scale.set(1,line.length(),1);
      ribbon.material.opacity=.55*pulse;ribbon.visible=true;
-     hitRing.position.copy(center);
-     hitRing.lookAt(camera.position);
-     hitRing.scale.setScalar(.55+1.1*(1-pulse));
-     if(motion)hitRing.material.color.setHex(motion.color);
-    hitRing.material.opacity=.86*pulse;hitRing.visible=true;
      hitLabel.position.copy(to.clone().add(new THREE.Vector3(0,.52+(phase-.35)*.8,0)));
      hitLabel.material.opacity=.94*pulse;hitLabel.visible=true;
     if(motion&&event.damage>0&&phase>=.41&&phase<.78){

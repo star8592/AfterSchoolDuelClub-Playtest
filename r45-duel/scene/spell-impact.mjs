@@ -38,14 +38,11 @@ export function createSpellImpact(THREE,scene,{flashBus=null}={}){
  sharedFlash.position.y=1.35;if(!flashBus)root.add(sharedFlash);
  const shardDummy=new THREE.Object3D();
  const additive=THREE.AdditiveBlending;
- const circleGeo=new THREE.TorusGeometry(1,.038,8,72);
  const orbGeo=new THREE.IcosahedronGeometry(1,2);
  const rockGeo=new THREE.BoxGeometry(1.03,.43,.73);
  const sheetGeo=new THREE.BoxGeometry(.62,.85,.04);
  const mat=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,
   side:THREE.DoubleSide,blending:additive,toneMapped:false});
- function ring(parent,c,opacity=.8){const mesh=new THREE.Mesh(circleGeo,mat(c,opacity));
-  mesh.rotation.x=Math.PI/2;parent.add(mesh);return mesh;}
  function mesh(parent,geometry,c){const m=new THREE.Mesh(geometry,mat(c,.9));parent.add(m);return m;}
  function play(m,now=0,{cinematicOwner=false}={}){
   if(!m||m.type!=='ASDC_R81_SPELL_RESULT'||!['player','ai'].includes(m.side)||
@@ -69,8 +66,6 @@ export function createSpellImpact(THREE,scene,{flashBus=null}={}){
    repair:['#6effc2','#e5fff6'],pages:['#ca96ff','#f5dafa'],
    warmth:['#ffc36e','#fff1b8'],rally:['#ffaf6d','#ffe5a6']};
   const [color,light]=colors[recipe.kind];
-  const rings=[ring(g,color),ring(g,light),ring(g,color)];
-  for(const r of rings)r.position.y=.20;
   const core=mesh(g,recipe.kind==='eraser'?rockGeo:orbGeo,recipe.kind==='eraser'?'#5e7f91':light);
   if(recipe.kind==='eraser'){
    core.material.dispose();
@@ -119,7 +114,7 @@ export function createSpellImpact(THREE,scene,{flashBus=null}={}){
    }
   }
   const duration=recipe.kind==='eraser'?1.52:recipe.kind==='sonic'?1.68:1.45;
-  active.push({g,rings,core,projectiles,bolts,recipe,side,created:now,duration,
+  active.push({g,core,projectiles,bolts,recipe,side,created:now,duration,
    validHits,damage:m.damage||0,serial:m.serial,color});
   played++;if(validHits)hits++;else noHit++;
   while(active.length>7){disposeOne(active.shift());expired++;}
@@ -130,7 +125,7 @@ export function createSpellImpact(THREE,scene,{flashBus=null}={}){
   root.remove(a.g);a.g.traverse(o=>{
    if(o.material){const arr=Array.isArray(o.material)?o.material:[o.material];arr.forEach(m=>m.dispose());}
    // Shared circle, orb and eraser geometries disposed after all effects.
-   if(o.geometry&&o.geometry!==circleGeo&&o.geometry!==orbGeo&&o.geometry!==rockGeo&&o.geometry!==sheetGeo)o.geometry.dispose();
+   if(o.geometry&&o.geometry!==orbGeo&&o.geometry!==rockGeo&&o.geometry!==sheetGeo)o.geometry.dispose();
   });
  }
  function update(now=0){
@@ -141,11 +136,6 @@ export function createSpellImpact(THREE,scene,{flashBus=null}={}){
    if(a.delegated)continue;
    const t=age/a.duration,charge=smooth(t/.20),boom=smooth((t-.24)/.18);
    const fading=1-smooth((t-.70)/.30),scale=.16+2.20*boom;
-   a.rings.forEach((r,j)=>{
-    const shock=a.recipe.kind==='eraser'?smooth((t-.52)/.12):1;
-    r.scale.setScalar(scale*(.74+j*.34));r.material.opacity=(.8-j*.18)*fading*shock*(a.validHits?1:.52);
-    r.position.y=.15+.04*j;
-   });
    const kind=a.recipe.kind;
    if(kind==='eraser'){
     // Projectile travels across the entire duel arena from the caster,
@@ -209,7 +199,7 @@ export function createSpellImpact(THREE,scene,{flashBus=null}={}){
   }
  }
  function dispose(){while(active.length)disposeOne(active.pop());
-  root.removeFromParent();[circleGeo,orbGeo,rockGeo,sheetGeo].forEach(g=>g.dispose());
+  root.removeFromParent();[orbGeo,rockGeo,sheetGeo].forEach(g=>g.dispose());
  }
  return{play,update,dispose,get stats(){return{played,hits,noHit,expired,
   active:active.length,activeKinds:active.map(a=>a.recipe.kind),

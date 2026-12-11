@@ -57,8 +57,6 @@ export function createComedySpectacle(THREE,scene){
   paper:new THREE.BoxGeometry(.18,.13,.016),
   heart:extrude(heartShape)
  };
- const ringGeometry=new THREE.TorusGeometry(.25,.029,8,56);
- const innerGeometry=new THREE.TorusGeometry(.18,.020,7,48);
  const shots=[],seen=new Set(),seenKinds=new Set();
  let played=0,completed=0,last=null,maxActive=0,visibleFrames=0,lastTime=0;
  const dummy=new THREE.Object3D(),white=new THREE.Color('#ffffff');
@@ -67,7 +65,7 @@ export function createComedySpectacle(THREE,scene){
  const unit=(n,i)=>{const x=hash(n,i);return x-Math.floor(x)};
  const clean=shot=>{
   root.remove(shot.group);
-  shot.mesh.material.dispose();shot.ring.material.dispose();shot.inner.material.dispose();
+  shot.mesh.material.dispose();
  };
  function clear(){
   for(const shot of shots.splice(0))clean(shot);
@@ -89,19 +87,13 @@ export function createComedySpectacle(THREE,scene){
   const color=new THREE.Color(style.color);
   for(let i=0;i<30;i++)mesh.setColorAt(i,color.clone().lerp(white,i%4===0?.67:.10));
   mesh.instanceColor.needsUpdate=true;
-  const ringMaterial=new THREE.MeshBasicMaterial({color:style.color,transparent:true,
-   opacity:.64,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
-  const ring=new THREE.Mesh(ringGeometry,ringMaterial);
-  ring.name='R102_Comic_Shockwave_3D';
-  const inner=new THREE.Mesh(innerGeometry,ringMaterial.clone());
-  inner.name='R102_Comic_Secondary_Ring_3D';
   const group=new THREE.Group();
-  group.add(mesh,ring,inner);
+  group.add(mesh);
   group.position.set(type.startsWith('summon_')?sign*1.75:
    type.startsWith('combo_')?0:sign*.65,
    type==='spell_draw'||type==='spell_heal'?1.52:1.22,.32);
   root.add(group);
-  const shot={type,side,serial,start:now,style,group,mesh,ring,inner,duration:options.reduced?.44:1.23,
+  const shot={type,side,serial,start:now,style,group,mesh,duration:options.reduced?.44:1.23,
    count:options.reduced?8:30};
   shots.push(shot);played++;seenKinds.add(type);last={type,side,serial,shape:style.shape};
   maxActive=Math.max(maxActive,shots.length);
@@ -116,7 +108,7 @@ export function createComedySpectacle(THREE,scene){
    if(t>=1){shots.splice(k,1);clean(s);completed++;continue}
    const arrive=ease(p/.15),depart=1-ease((p-.67)/.33);
    const alpha=arrive*depart;
-   const {mesh,ring,inner,style}=s;
+   const {mesh,style}=s;
    const spin=(style.motion==='swirl'?7.2:style.motion==='spiral'?4.5:2.0);
    const count=reduced?8:s.count;
    mesh.count=count;
@@ -145,12 +137,6 @@ export function createComedySpectacle(THREE,scene){
     dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
    }
    mesh.instanceMatrix.needsUpdate=true;
-   ring.scale.setScalar(.48+p*5);
-   ring.rotation.set(.23+p*.33,p*1.1,p*.9);
-   ring.material.opacity=.57*alpha*(1-p*.75);
-   inner.scale.setScalar(.3+p*3.4);
-   inner.rotation.set(-.25-p*.42,p*.63,-p*1.4);
-   inner.material.opacity=.42*alpha*(1-p*.84);
    if(alpha>.1)visibleFrames++;
   }
  }

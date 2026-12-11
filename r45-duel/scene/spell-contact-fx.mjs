@@ -3,7 +3,7 @@
  * Different geometries / movement envelopes for the fifteen elements,
  * deliberately not one recolored sphere. No third-party effect assets.
  */
-import {ELEMENTS} from './spell-response-contract.mjs?v=r207.1';
+import {ELEMENTS} from './spell-response-contract.mjs?v=r232.1';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>{const t=clamp(x);return t*t*(3-2*t)};
 export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=null}={}){
@@ -23,7 +23,7 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
   return mesh;
  }
  function shard(group,color,i,n,shape='crystal'){
-  const geom=shape==='disc'?new THREE.TorusGeometry(.18,.036,6,15):
+  const geom=shape==='flake'?new THREE.OctahedronGeometry(.14,0):
     shape==='leaf'?new THREE.ConeGeometry(.13,.48,5):
     shape==='rock'?new THREE.DodecahedronGeometry(.17,0):
     new THREE.TetrahedronGeometry(.15,0);
@@ -110,9 +110,9 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
   }else if(element==='space'||element==='sound'){
    for(let i=0;i<(reducedMotion?2:5);i++){
     const a=i*Math.PI*.25;
-    part(new THREE.TorusGeometry(.32+i*.12,.032,5,40),i,
-      [0,1.14,0],{shade:i%2?accent:color,opacity:.61,glow:true,
-       rotation:[element==='space'?a*.45:0,element==='space'?a:0,0]});
+    part(new THREE.BoxGeometry(element==='space'?.12:.045,element==='space'?.55:.28+i*.14,.06),i,
+      [Math.cos(a)*.48,1.14+Math.sin(a)*.32,Math.sin(a)*.26],{shade:i%2?accent:color,opacity:.61,glow:true,
+       rotation:[element==='space'?a*.45:0,element==='space'?a:0,a]});
    }
   }else if(element==='mind'){
    for(let i=0;i<limit;i++){
@@ -130,7 +130,7 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
    }
   }
  }
- function play(signature,anchor,now=0,{kind='host'}={}){
+ function play(signature,anchor,now=0,{kind='host',compact=false}={}){
   const element=ELEMENTS[signature?.element];
   if(!element||!Number.isFinite(now)||!anchor||!Number.isFinite(anchor.x)||
      !Number.isFinite(anchor.y)||!Number.isFinite(anchor.z)){
@@ -140,19 +140,11 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
   group.position.set(anchor.x,anchor.y,anchor.z);root.add(group);
   const color=element.color;const accent=new THREE.Color(color).lerp(new THREE.Color(0xffffff),.53);
   const parts=[];
-  const ringCount=['water','wind','sound','time','space','mind','shadow'].includes(signature.element)?3:1;
-  for(let i=0;i<ringCount;i++){
-   const ring=add(group,new THREE.TorusGeometry(.38+i*.19,.032,6,36),
-    i%2?accent:color,.57,true);
-   ring.position.y=kind==='host'?1.25:1.05;
-   ring.rotation.x=signature.element==='wind'||signature.element==='space'?.2:Math.PI/2;
-   ring.userData.role='ring';ring.userData.phase=i;parts.push(ring);
-  }
   let shape='crystal';
   if(['fire','wood','wind'].includes(signature.element))shape='leaf';
-  if(['water','ice','sound','time','mind','space'].includes(signature.element))shape='disc';
+  if(['water','ice','sound','time','mind','space'].includes(signature.element))shape='flake';
   if(['earth','absurd','shadow'].includes(signature.element))shape='rock';
-  const count=reducedMotion?5:signature.element==='electric'?11:8;
+  const count=compact?(reducedMotion?2:3):reducedMotion?5:signature.element==='electric'?11:8;
   // The stable card signature drives individualized burst phase/shape.
   const variant=[...String(signature.signature||signature.id)].reduce(
     (v,c)=>(v*31+c.charCodeAt(0))%997,7)%17;
@@ -161,7 +153,7 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
    mote.userData.angle+=variant*.047;
    parts.push(mote);
   }
-  addElementForm(group,parts,signature.element,color,accent,variant);
+  if(!compact)addElementForm(group,parts,signature.element,color,accent,variant);
   if(signature.element==='electric'){
    for(let i=0;i<4;i++){
     const pts=[[-.34,1.8,-.05],[-.1+(i%2)*.11,1.36,.04],[.20,1.15,-.1],[.07,.72,.12]];
@@ -196,11 +188,7 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
    const frozen=a.element==='ice'||a.element==='time';
    for(const p of a.parts){
     const {role,phase=0,angle=0,baseOpacity=.8}=p.userData;
-    if(role==='ring'){
-     p.scale.setScalar(.55+1.75*smooth(t));
-     p.rotation.z+=(frozen?0:.016)*(phase%2?1:-1);
-     p.material.opacity=baseOpacity*strength;
-    }else if(role==='bolt'){
+    if(role==='bolt'){
      p.visible=t<.69&&(Math.floor(t*21+phase)%3!==0);
      p.material.opacity=baseOpacity*strength;
     }else if(role==='form'){
