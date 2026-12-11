@@ -1,0 +1,52 @@
+{
+  "sourceBytes": 7426296,
+  "candidateBytes": 5715781,
+  "sourceSHA256": "1f050f2257de0647d02a0afdff5f3e561115dfd6412353096449846e951abf7b",
+  "candidateSHA256": "28765c27b53763d5b552eaf332dfd6b129aecb6118f29eb0f1181d4383ad2aaa",
+  "changedImages": [
+    {
+      "name": "pants_diffuse",
+      "reason": "clothing-only-resolution",
+      "original": [
+        1536,
+        1536
+      ],
+      "candidate": [
+        1024,
+        1024
+      ],
+      "oldBytes": 1781076,
+      "newBytes": 786710
+    },
+    {
+      "name": "shirt_diffuse",
+      "reason": "clothing-only-resolution",
+      "original": [
+        1536,
+        1536
+      ],
+      "candidate": [
+        1024,
+        1024
+      ],
+      "oldBytes": 474438,
+      "newBytes": 234456
+    },
+    {
+      "name": "shoes_diffuse",
+      "reason": "clothing-only-resolution",
+      "original": [
+        1536,
+        1536
+      ],
+      "candidate": [
+        1024,
+        1024
+      ],
+      "oldBytes": 881880,
+      "newBytes": 459088
+    }
+  ],
+  "nonImageViewsUnchanged": true,
+  "compactedPaddingBytes": 1657136
+}

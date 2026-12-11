@@ -1,0 +1,24 @@
+{
+  "sourceBytes": 5373780,
+  "candidateBytes": 4442720,
+  "sourceSHA256": "eb185be0568bd0585482db88d5d9bc279503e089580175b20aad16ba79945b60",
+  "candidateSHA256": "2aa62eca370ce8412fd93bf0d6a7840ffc71eb3974417039f3a2f3c1154ab2e8",
+  "changedImages": [
+    {
+      "name": "TEX-rain_jeans_diffuse",
+      "reason": "clothing-only-resolution",
+      "original": [
+        1536,
+        1536
+      ],
+      "candidate": [
+        1024,
+        1024
+      ],
+      "oldBytes": 1590750,
+      "newBytes": 740572
+    }
+  ],
+  "nonImageViewsUnchanged": true,
+  "compactedPaddingBytes": 850176
+}
