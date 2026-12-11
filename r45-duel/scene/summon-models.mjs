@@ -286,7 +286,8 @@ export const R124_PACKED_DEFAULTS=Object.freeze([
  'T03-Rain-Landing-R97.glb',
  'T04-Rex-Landing-R97.glb'
 ]);
-const R124_PACKED_SET=new Set([...R124_PACKED_DEFAULTS,'T01-Owl-R209-normal1024.glb']);
+const R216_ASSETS=Object.freeze({"E03-Ellie-Landing-R97.glb": {"file": "E03-Ellie-R216-compact.glb", "sha": "e4f9cd8d2cf5339500d4304495ccf6d95278ce1832dca98b83e67d86a60492ab", "meshes": 64}, "G02-Snow-Landing-R97.glb": {"file": "G02-Snow-R216-compact.glb", "sha": "e84a6a1bd8a414072f83b7b78143a2b5e6422d0e9d140bed21d5d05ca94768fb", "meshes": 22}, "G03-Jay-Landing-R97.glb": {"file": "G03-Jay-R216-compact.glb", "sha": "a113f00f905dcb83dfe4f07fb1e480a5778488a00421abee74daf6e8703d41dd", "meshes": 40}, "T03-Rain-Landing-R97.glb": {"file": "T03-Rain-R216-compact.glb", "sha": "57c1e9903d867ff197d4c4c5bf0738f2c743b32a742ab5e50b673d1ded23bef1", "meshes": 23}});
+const R124_PACKED_SET=new Set([...R124_PACKED_DEFAULTS,'T01-Owl-R209-normal1024.glb',...Object.values(R216_ASSETS).map(x=>x.file)]);
 function r124PackedDisabled(){
  let forced=new URLSearchParams(location.search).get('r124Packed')==='off';
  try{forced ||=window.parent!==window&&
@@ -410,7 +411,26 @@ export async function preloadSummonModels(THREE,loader,{onLoaded,onTransfer,conc
     gltf=await loadBounded(url.href,selectedFile);
     assetVariant='original-fallback';
    }
-  }else gltf=await loadBounded(url.href,selectedFile);
+  }else{
+   const candidate=R216_ASSETS[selectedFile];
+   let optOut=new URLSearchParams(location.search).get('r216Assets')==='off';
+   try{optOut ||=window.parent!==window&&new URLSearchParams(window.parent.location.search).get('r216Assets')==='off';}catch{}
+   if(candidate&&!optOut&&typeof DecompressionStream==='function'&&!r124PackedDisabled()){
+    try{
+     const compact=new URL('../assets/summons/'+candidate.file,import.meta.url);
+     compact.searchParams.set('v',candidate.sha.slice(0,16));
+     gltf=await loadBounded(compact.href,candidate.file);
+     let count=0;gltf.scene.traverse(o=>{if(o.isMesh)count++;});
+     const bounds=new THREE.Box3().setFromObject(gltf.scene);
+     if(count!==candidate.meshes||bounds.isEmpty()||gltf.animations.length!==3||
+        !['Idle','Attack','Hit'].every(n=>gltf.animations.some(a=>a.name===n)))
+      throw Error('R216 compact identity mismatch');
+     assetVariant='r216-compact';
+    }catch{
+     gltf=await loadBounded(url.href,selectedFile);assetVariant='original-fallback';
+    }
+   }else gltf=await loadBounded(url.href,selectedFile);
+  }
   const source=gltf.scene;
   source.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(source);
