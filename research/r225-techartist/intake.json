@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "source": {
+    "repo": "https://github.com/iamtechartist/spell-vfx-pack",
+    "commit": "5a764d3b5b56ead6e235df424413157b5d4042f1",
+    "license": "MIT",
+    "notice": "LICENSE.techartist"
+  },
+  "mage": {
+    "file": "mage.glb",
+    "sha256": "3be0c4877384d21d384b1201cf58f8549a9915015aef776b606c3ac3615a2f42",
+    "bytes": 3424200,
+    "joints": 66,
+    "clips": 11,
+    "triangles": 46000,
+    "primitives": 1,
+    "status": "ISOLATED_PASS",
+    "poseSamples": 96,
+    "production": false
+  },
+  "spells": [
+    {
+      "id": "fireball",
+      "candidateCardIds": [
+        "K04"
+      ],
+      "motionClip": "mage_soell_cast_3",
+      "timeline": "stage.mjs",
+      "targetPolicy": "authoritative_event_only",
+      "audio": "source_sound_offline_pass",
+      "vfxStatus": "SOURCE_VERIFIED",
+      "production": false
+    },
+    {
+      "id": "pillar",
+      "candidateCardIds": [
+        "K06"
+      ],
+      "motionClip": "Charged_Spell_Cast",
+      "timeline": "stage.mjs",
+      "targetPolicy": "authoritative_event_only",
+      "audio": "source_sound_offline_pass",
+      "vfxStatus": "SOURCE_VERIFIED",
+      "production": false
+    },
+    {
+      "id": "lightning",
+      "candidateCardIds": [
+        "S04",
+        "T06"
+      ],
+      "motionClip": "mage_soell_cast_3",
+      "timeline": "stage.mjs",
+      "targetPolicy": "authoritative_event_only",
+      "audio": "source_sound_offline_pass",
+      "vfxStatus": "SOURCE_VERIFIED",
+      "production": false
+    },
+    {
+      "id": "spikes",
+      "candidateCardIds": [],
+      "motionClip": "Charged_Ground_Slam",
+      "timeline": "stage.mjs",
+      "targetPolicy": "authoritative_event_only",
+      "audio": "source_sound_offline_pass",
+      "vfxStatus": "SOURCE_VERIFIED",
+      "production": false
+    },
+    {
+      "id": "ice",
+      "candidateCardIds": [
+        "K05",
+        "P07"
+      ],
+      "motionClip": "mage_soell_cast",
+      "timeline": "stage.mjs",
+      "targetPolicy": "authoritative_event_only",
+      "audio": "source_sound_offline_pass",
+      "vfxStatus": "SOURCE_VERIFIED",
+      "production": false
+    },
+    {
+      "id": "meteor",
+      "candidateCardIds": [
+        "E06",
+        "P08",
+        "X03"
+      ],
+      "motionClip": "Float",
+      "timeline": "stage.mjs",
+      "targetPolicy": "authoritative_event_only",
+      "audio": "source_sound_offline_pass",
+      "vfxStatus": "SOURCE_VERIFIED",
+      "production": false
+    },
+    {
+      "id": "missiles",
+      "candidateCardIds": [
+        "Q08",
+        "S02",
+        "X05"
+      ],
+      "motionClip": "mage_soell_cast",
+      "timeline": "stage.mjs",
+      "targetPolicy": "authoritative_event_only",
+      "audio": "source_sound_offline_pass",
+      "vfxStatus": "SOURCE_VERIFIED",
+      "production": false
+    },
+    {
+      "id": "blades",
+      "candidateCardIds": [],
+      "motionClip": "Charged_Spell_Cast",
+      "timeline": "stage.mjs",
+      "targetPolicy": "authoritative_event_only",
+      "audio": "source_sound_offline_pass",
+      "vfxStatus": "SOURCE_VERIFIED",
+      "production": false
+    }
+  ]
+}
