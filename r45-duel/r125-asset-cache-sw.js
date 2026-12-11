@@ -2,7 +2,7 @@
  * Never caches HTML/JS/card rules, never supplies placeholder meshes.
  * A changed SHA produces a changed URL, so stale models cannot replace it.
  */
-importScripts('./r125-asset-fingerprints.js');
+importScripts('./r125-asset-fingerprints.js?v=r208.1');
 const FINGERPRINTS=self.ASDC_R125_FINGERPRINTS;
 const NAME='asdc-r125-immutable-models-v1';
 const ROOT=new URL('assets/',self.registration.scope);
@@ -50,7 +50,8 @@ self.addEventListener('fetch',event=>{
  })());
 });
 async function backfill(){
- const c=await caches.open(NAME),todo=Object.keys(FINGERPRINTS);
+ const c=await caches.open(NAME),todo=Object.keys(FINGERPRINTS).filter(key=>
+  !key.endsWith('.vrm')||!FINGERPRINTS[key.replace(/\.vrm$/, '-R208.vrm')]);
  let n=0;const failures=[];
  async function worker(){
   while(todo.length){
