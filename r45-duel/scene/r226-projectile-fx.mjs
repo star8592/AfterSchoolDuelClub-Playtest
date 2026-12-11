@@ -11,11 +11,17 @@ export function createProjectileFX(T,root,{reducedMotion=false}={}){
  const rockGeo=new T.CylinderGeometry(.045,.27,1,5,1,false);
  const rockMat=new T.MeshPhongMaterial({color:0x87634b,flatShading:true,shininess:8});
  const rocks=new T.InstancedMesh(rockGeo,rockMat,reducedMotion?8:16);rocks.frustumCulled=false;rocks.visible=false;root.add(rocks);
- const dummy=new T.Object3D(),source=new T.Vector3(),target=new T.Vector3(),position=new T.Vector3();
+ const iceGeo=new T.CylinderGeometry(0,.18,1,5,1,false);
+ const ice=new T.InstancedMesh(iceGeo,new T.MeshPhongMaterial({color:0x9adfff,emissive:0x16476d,flatShading:true,shininess:95,transparent:true,opacity:.85,depthWrite:false}),reducedMotion?7:14);
+ ice.visible=false;ice.frustumCulled=false;root.add(ice);
+ const missiles=new T.InstancedMesh(geom,new T.MeshBasicMaterial({color:0xb3a1ff,transparent:true,opacity:.96}),reducedMotion?5:6);
+ missiles.frustumCulled=false;missiles.visible=false;root.add(missiles);
+ const dummy=new T.Object3D(),source=new T.Vector3(),target=new T.Vector3(),position=new T.Vector3(),axis=new T.Vector3(0,1,0),direction=new T.Vector3();
+
  let mode=null,emitted=0,released=0,last=null,launched=false;
  function start(kind){clear();mode=kind;launched=false;emitted++;last={kind,progress:0};}
- function clear(){if(mode)released++;mode=null;ball.visible=tail.visible=rocks.visible=false;}
- function update(t,hit,from,to){
+ function clear(){if(mode)released++;mode=null;ball.visible=tail.visible=rocks.visible=ice.visible=missiles.visible=false;}
+ function update(t,hit,from,to,targets=[]){
   if(!mode||!from||!to)return;
   if(!launched||mode==='spikes')source.copy(from);if(t>=hit*.7)launched=true;target.copy(to);const q=T.MathUtils.clamp((t-hit*.7)/(hit*.3),0,1);
   const fade=1-T.MathUtils.clamp((t-hit)/.55,0,1);
@@ -39,7 +45,31 @@ export function createProjectileFX(T,root,{reducedMotion=false}={}){
    }
    rocks.instanceMatrix.needsUpdate=true;
   }
-  last={kind:mode,progress:q,source:source.toArray(),target:target.toArray(),position:position.toArray()};
+  const endpoints=[];
+  if(mode==='ice'){
+   const fade=1-T.MathUtils.clamp((t-hit-.25)/.8,0,1);ice.visible=fade>0;
+   const rise=T.MathUtils.clamp(t/hit,0,1);
+   for(let i=0;i<ice.count;i++){
+    const a=i*2.39996,r=.65+.18*(i%3),h=(.6+.65*(i%5)/4)*rise;
+    dummy.position.set(target.x+Math.cos(a)*r,target.y-.55+h*.48,target.z+Math.sin(a)*r);
+    dummy.rotation.set(.2*Math.cos(a),a,.2*Math.sin(a));dummy.scale.set(.7*fade,h*fade,.7*fade);
+    dummy.updateMatrix();ice.setMatrixAt(i,dummy.matrix);
+   }ice.instanceMatrix.needsUpdate=true;ice.material.opacity=.85*fade;
+  }else if(mode==='missiles'){
+   missiles.visible=fade>0;
+   const list=targets.length?targets:[target];
+   for(let i=0;i<missiles.count;i++){
+    const dst=list[i%list.length],delay=i*.045;
+    const u=T.MathUtils.clamp((t-hit*.46-delay)/(hit*.54-delay),0,1);
+    dummy.position.set(source.x+(dst.x-source.x)*u,source.y+(dst.y-source.y)*u,source.z+(dst.z-source.z)*u);
+    const arch=Math.sin(Math.PI*u);dummy.position.y+=arch*(.48+i*.12);dummy.position.z+=arch*Math.sin(i*2.4)*.6;
+    direction.set(dst.x-source.x,dst.y-source.y,dst.z-source.z).normalize();
+    dummy.quaternion.setFromUnitVectors(axis,direction);dummy.scale.set(.10*fade,.32*fade,.10*fade);dummy.updateMatrix();missiles.setMatrixAt(i,dummy.matrix);
+    endpoints.push({uid:dst.uid??null,progress:u,position:dummy.position.toArray()});
+   }missiles.instanceMatrix.needsUpdate=true;
+  }
+  last={kind:mode,progress:q,source:source.toArray(),target:target.toArray(),position:position.toArray(),endpoints};
+
  }
- return {start,update,clear,get stats(){return {active:mode,emitted,released,last,draws:mode==='fireball'?2:mode==='spikes'?1:0}}};
+ return {start,update,clear,get stats(){return {active:mode,emitted,released,last,draws:mode==='fireball'?2:['spikes','ice','missiles'].includes(mode)?1:0}}};
 }

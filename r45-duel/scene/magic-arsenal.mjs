@@ -11,7 +11,7 @@
 import {BY_ID,CARDS} from '../engine.mjs';
 import {SPELL_CHOREOGRAPHY} from './spell-impact.mjs?v=r207.1';
 import {createElementalSurfaces} from './r218-elemental-surfaces.mjs?v=r218.1';
-import {createElectricArcFX} from './r217-electric-arc.mjs?v=r226.1';
+import {createElectricArcFX} from './r217-electric-arc.mjs?v=r228.1';
 import {createCinematicSwarmFX,isCinematicMotif} from './r207-cinematic-swarm-vfx.mjs?v=r207.1';
 
 export const CARD_MAGIC_MOTIFS=Object.freeze({

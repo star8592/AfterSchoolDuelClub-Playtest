@@ -1,4 +1,4 @@
-import {createMageGuest} from './r226-mage-guest.mjs?v=r226.1';
+import {createMageGuest} from './r226-mage-guest.mjs?v=r228.1';
 import {loadEmbeddedModel,modelTransport} from './r223-model-transport.mjs?v=r223.1';
 /**
  * R45 verified card-identity fighter and one-stadium renderer.
@@ -23,7 +23,7 @@ import {createComedySpectacle} from './comedy-spectacle.mjs';
 import {BY_ID} from '../engine.mjs';
 import {createLiveStadiumScoreboard} from './live-scoreboard.mjs';
 import {createSpellImpact} from './spell-impact.mjs?v=r207.1';
-import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r226.1';
+import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r228.1';
 import {describeSpellContact} from './spell-response-contract.mjs?v=r207.1';
 import {createSpellContactFX} from './spell-contact-fx.mjs?v=r207.1';
 import {chooseCrowdAccident} from './spectator-chaos-contract.mjs';
@@ -1194,7 +1194,9 @@ function onMessage(ev){
   if(descriptor&&(mageGuest||cinematicOwner&&(['electric','fire'].includes(descriptor.element)||descriptor.motif==='volcano'))){
    const caster=duelistHosts.find(h=>h.side===descriptor.caster);
    let hand=caster?.bones.get('J_Bip_R_Hand');
+   const retainUntil=absoluteSeconds+2.0;
    const collectTargets=()=>{
+    if(descriptor.unitDamage>0&&absoluteSeconds<retainUntil)summonPresence?.reserveSpellTargets?.(descriptor.victim,descriptor.targetUids,retainUntil);
     const result=[];
     if(descriptor.directDamage>0){
      const victim=duelistHosts.find(h=>h.side===descriptor.victim);
@@ -1205,6 +1207,8 @@ function onMessage(ev){
      for(const unit of summonPresence?.spellWorldAnchors?.(descriptor.victim,descriptor.targetUids)||[])
       result.push({...unit,y:unit.y+.7});
     }
+    if(!descriptor.damaging&&msg.card==='K05'){const p=caster?.pivot.getWorldPosition(new THREE.Vector3());if(p){p.y+=.7;result.push(p)}}
+    if(!descriptor.damaging&&msg.card==='P07'){const rival=duelistHosts.find(h=>h.side===descriptor.victim);const p=rival?.pivot.getWorldPosition(new THREE.Vector3());if(p){p.y+=.7;result.push(p)}}
     return result.slice(0,5);
    };
    const targets=collectTargets();

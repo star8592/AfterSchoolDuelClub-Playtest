@@ -39,6 +39,14 @@ export function createElectricArcFX(THREE,root,{capacity=4,reducedMotion=false}=
      const old=s.targets[k],current=next.targets.find(x=>old.uid?x.uid===old.uid:!x.uid);
      if(current)s.targets[k]=current;
     }
+    // The scene may reconcile a newly summoned unit after the spell event.
+    // Adopt authoritative late UID anchors, never keep the anonymous fallback
+    // as an extra target once genuine unit anchors are available.
+    const real=next.targets.filter(x=>x.uid);
+    if(real.length){
+     if(!s.targets.some(x=>x.uid)&&!next.targets.some(x=>!x.uid))s.targets.length=0;
+     for(const x of real)if(!s.targets.some(old=>old.uid===x.uid)&&s.targets.length<5)s.targets.push(x);
+    }
    }
   }
   const progress=Math.min(1,elapsed/s.arrivalSec);

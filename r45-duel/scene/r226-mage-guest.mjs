@@ -4,7 +4,7 @@ import {prepare,pose} from './r226-mage-cast.mjs';
 import {tracks} from './r226-mage-tracks.mjs';
 import {SPELLS} from './r226-mage-stage.mjs';
 import {loadEmbeddedModel} from './r223-model-transport.mjs?v=r223.1';
-import {createProjectileFX} from './r226-projectile-fx.mjs';
+import {createProjectileFX} from './r226-projectile-fx.mjs?v=r228.1';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 export const MAGE_SPELLS=Object.freeze({T06:'lightning',S04:'lightning',K04:'fireball',K06:'pillar',K05:'ice',P07:'ice',E06:'meteor',P08:'meteor',X03:'meteor',X05:'missiles'});
 const contact={fireball:2.1,pillar:3.18,lightning:1.55,spikes:2.3,ice:1.9,meteor:3.3,missiles:2.85,blades:2.6};
@@ -32,8 +32,8 @@ export function createMageGuest(T,scene,{reducedMotion=false}={}){
   ch.track=tracks[name];ch.holder.visible=true;pose(ch,0);ch.holder.updateMatrixWorld(true);
   // Preserve source track phase, remapped to a readable arena contact beat.
   const hit=1.15,duration=2.6;
-  active={name,serial:msg.serial,now,hit,duration,side:msg.side,targetUid:t.uid??null,resolveTargets};
-  played++;if(name==='fireball')fx.start(name);
+  active={name,serial:msg.serial,now,hit,duration,side:msg.side,targetUid:t.uid??null,targets:targets?.map(x=>({x:x.x,y:x.y,z:x.z,uid:x.uid}))||[],resolveTargets};
+  played++;if(['fireball','ice','missiles'].includes(name))fx.start(name);
   last={name,serial:msg.serial,side:msg.side,hit,duration,sourceTime:0};
   return {hand:ch.bones.RightHand,hit,duration};
  }
@@ -44,8 +44,8 @@ export function createMageGuest(T,scene,{reducedMotion=false}={}){
   const peak=contact[a.name],end=SPELLS[a.name].end;
   const t=age<=a.hit?age/a.hit*peak:peak+(age-a.hit)/(a.duration-a.hit)*(end-peak);
   pose(ch,t);ch.holder.updateMatrixWorld(true);ch.bones.RightHand.getWorldPosition(hand);
-  if(age<=a.hit+.065){const current=a.resolveTargets?.().find(x=>a.targetUid?x.uid===a.targetUid:!x.uid);if(current)target.set(current.x,current.y,current.z)}
-  fx.update(age,a.hit,hand,target);
+  if(age<=a.hit+.065){const current=a.resolveTargets?.()||[];const first=current.find(x=>a.targetUid?x.uid===a.targetUid:!x.uid);if(!a.targetUid&&!a.targets.length&&current.length){a.targetUid=current[0].uid??null;target.set(current[0].x,current[0].y,current[0].z)}else if(first)target.set(first.x,first.y,first.z);for(const n of current)if(n.uid&&!a.targets.some(x=>x.uid===n.uid)&&a.targets.length<5)a.targets.push({...n});for(const old of a.targets){const n=current.find(x=>old.uid?x.uid===old.uid:!x.uid);if(n)Object.assign(old,n)}}
+  fx.update(age,a.hit,hand,target,a.targets);
   last={name:a.name,serial:a.serial,side:a.side,hit:a.hit,duration:a.duration,sourceTime:t,hand:hand.toArray(),target:target.toArray(),targetUid:a.targetUid,age};
  }
  return {ready,play,update,stop,get stats(){return {state,played,completed,skipped,active:active?.serial??null,visible:!!ch?.holder.visible,skinBones:ch?.skin.skeleton.bones.length??0,clips:ch?Object.keys(ch.actions).length:0,last,fx:fx.stats}}};
