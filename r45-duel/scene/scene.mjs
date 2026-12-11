@@ -1,3 +1,4 @@
+import {createPresentationClock} from './r233-presentation-clock.mjs?v=r233.1';
 import {createMageGuest} from './r226-mage-guest.mjs?v=r231.3';
 import {loadEmbeddedModel,modelTransport} from './r223-model-transport.mjs?v=r223.1';
 /**
@@ -30,7 +31,7 @@ import {chooseCrowdAccident} from './spectator-chaos-contract.mjs';
 import {createSpectatorChaosFX} from './spectator-chaos-fx.mjs?v=r232.1';
 import {createBleacherPropComedy,resolveSpectatorProp} from './bleacher-prop-comedy.mjs';
 import {createElementalVfx} from './elemental-vfx.mjs?v=r232.1';
-import {createCardHolograms} from './card-holograms.mjs';
+import {createCardHolograms} from './card-holograms.mjs?v=r233.1';
 import {createHandPlayCards} from './hand-play-cards.mjs';
 import {createSummonPresence} from './summon-presence.mjs?v=r232.1';
 import {faceOpponentYaw} from './summon-orientation.mjs';
@@ -281,6 +282,10 @@ const pendingSpellContacts=[];
 const pendingCrowdAccidents=[];
 let podiumCards=null,handCards=null;
 let absoluteSeconds=0;
+const presentationClock=createPresentationClock();
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)presentationClock.suspend();else presentationClock.resume();
+});
 let renderFrameTiming=0;
 let choreographyQA={stride:0,guard:0,cameraOrbit:0,maxStride:0,maxOrbit:0};
 let shownCards={player:[],ai:[]};
@@ -857,7 +862,8 @@ function loop(){
   perfFrameCount++;
  }
  perfLastFrameAt=frameNow;
- const delta=Math.min(.065,clock.getDelta());
+ const delta=presentationClock.step(frameNow,document.hidden);
+ if(document.hidden)return;
  if(playing)time=Math.min(DURATION,time+delta);
  let t=time;
  if(t<1.4)stageText('approach');
@@ -1021,7 +1027,7 @@ function loop(){
  }
  if(!r124Legacy){
   shadowAccumulator+=delta;
-  const spellBusy=!!(magicArsenal?.stats.active||spellImpact?.stats.active||spellContactFX?.stats.active);
+  const spellBusy=!!(mageGuest?.stats.activeCount||magicArsenal?.stats.active||spellImpact?.stats.active||spellContactFX?.stats.active);
   const period=1/r207Budget.shadowHz(playing||spellBusy);
   if(shadowAccumulator>=period){
    renderer.shadowMap.needsUpdate=true;
@@ -1039,7 +1045,7 @@ function loop(){
    .sort((a,b)=>a-b);
   const quantile=p=>samples[Math.min(samples.length-1,Math.floor(p*(samples.length-1)))];
   const p50=quantile(.50),p95=quantile(.95);
-  const busy=playing||!!(magicArsenal?.stats.active||spellImpact?.stats.active||spellContactFX?.stats.active||stadiumEvidence?.stats?.finale);
+  const busy=playing||!!(mageGuest?.stats.activeCount||magicArsenal?.stats.active||spellImpact?.stats.active||spellContactFX?.stats.active||stadiumEvidence?.stats?.finale);
   if(r207Budget.sample({p50,p95,count:samples.length,now:frameNow,busy})){
    renderer.setPixelRatio(r124PixelRatio());
    // Clear the previous tier's measurement window. Never oscillate on old
@@ -1052,7 +1058,7 @@ function loop(){
    triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,
    geometries:renderer.info.memory.geometries,
    shaderPrograms:renderer.info.programs?.length??null,
-   renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),spellLighting:r207FlashBus?.stats,
+   presentationClock:presentationClock.stats,renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),spellLighting:r207FlashBus?.stats,
    hostHairBatch:duelistHosts.map(h=>({id:h.id,...h.hairBatch})),
    summonHairBatch:actors.map(a=>({id:a.id,...a.hairBatch})),
    vfx:{magic:magicArsenal?.stats,contact:spellContactFX?.stats,

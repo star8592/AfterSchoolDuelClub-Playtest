@@ -46,15 +46,7 @@ export function createCardHolograms(THREE,scene){
    }));
   plane.name='3D_Real_Artwork_Plane_'+side;
   plane.position.z=.025;grp.add(plane);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(.55,.009,6,64),
-   new THREE.MeshBasicMaterial({
-    color:side==='player'?'#ffe0a1':'#98d4fd',
-    transparent:true,opacity:.54,depthWrite:false,
-    blending:THREE.AdditiveBlending
-   }));
-  rim.name='3D_Lectern_Illustration_Energy_Ring_'+side;
-  rim.scale.y=1.23;rim.position.z=-.1;grp.add(rim);
-  grp.userData={plane,rim};grp.visible=false;
+  grp.userData={plane};grp.visible=false;
  }
 
  // No art downloads until a REAL card has been played. A small cache avoids
@@ -195,8 +187,6 @@ export function createCardHolograms(THREE,scene){
    grp.rotation.z=sign*.16*(1-up);
    grp.userData.plane.material.opacity=opacity*.99;
    grp.children[0].material.opacity=opacity*.74;
-   grp.userData.rim.material.opacity=opacity*.52;
-   grp.userData.rim.rotation.z=now*.34*sign;
    drawnFrames++;
   }
  }
