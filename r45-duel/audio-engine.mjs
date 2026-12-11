@@ -134,6 +134,8 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  const speechHistory=[],comicBeatHistory=[];
  let lastSpoken=null;
 
+ const magicSources=new Set();
+ let audioInitialized=false;
  let activeSfx=0,voiceQueue=[],currentVoiceKey=null,voiceSerial=0;
  const recentVoiceKeys=new Map();
  const volume=savedVolume();
@@ -145,7 +147,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  };
  const soundPath=name=>base+SOUNDS[name];
  function updateMusicVolume(){
-  const current=clamp(volume.music*(musicDucked?.20:1));
+  const current=clamp(volume.music*Math.min(musicDucked?.20:1,magicSources.size?.32:1));
   if(musicAudio)musicAudio.volume=clamp(current*fadeRatio);
   if(fadingMusic)fadingMusic.volume=clamp(current*(1-fadeRatio));
  }
@@ -252,13 +254,20 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  }
  async function preloadCues(){
   if(!ctx)return;
-  await Promise.all(Object.entries(SOUNDS).map(async([key,file])=>{
-   try{
-    const res=await fetch(base+file);
-    if(!res.ok)throw Error(`HTTP ${res.status}`);
-    decoded.set(key,await ctx.decodeAudioData(await res.arrayBuffer()));
-   }catch(e){counters.errors++;log('cue-error',key+':'+String(e))}
-  }));
+  const entries=Object.entries(SOUNDS),priority=['select','cast','enemy_cast','turn','attack','hit','card_flip'];
+  entries.sort(([a],[b])=>(priority.includes(a)?priority.indexOf(a):99)-(priority.includes(b)?priority.indexOf(b):99));
+  let next=0;
+  async function worker(){
+   while(next<entries.length){
+    const [key,file]=entries[next++];
+    try{
+     const res=await fetch(base+file,{signal:AbortSignal.timeout(20000)});
+     if(!res.ok)throw Error('HTTP '+res.status);
+     decoded.set(key,await ctx.decodeAudioData(await res.arrayBuffer()));
+    }catch(e){counters.errors++;log('cue-error',key+':'+String(e))}
+   }
+  }
+  await Promise.all([worker(),worker(),worker()]);
  }
  function beginMusic(){
   if(!requested||!musicAudio||musicAttemptInFlight||!musicAudio.paused)return;
@@ -278,19 +287,23 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
     else if(e?.name!=='AbortError'){counters.errors++;log('music-error',String(e))}
   });
  }
- async function prepare(){
+ async function prepare({deferNetwork=false}={}){
   if(assetsLoading)return assetsLoading;
   const Ctx=window.AudioContext||window.webkitAudioContext;
   if(!Ctx)return Promise.reject(Error('Browser does not support Web Audio'));
   ctx??=new Ctx();
+  if(!audioInitialized){
+  audioInitialized=true;
   for(const [key,buffer] of createMagicCueBank(ctx))decoded.set(key,buffer);
   musicAudio??=new Audio(base+musicKind+'.ogg');
-  musicAudio.preload='auto';
+  musicAudio.preload='none';
   musicAudio.loop=true;
   musicAudio.addEventListener('error',()=>{
     counters.errors++;log('music-error','file failed');
   });
-  // Decode while suspended. First card selection must not wait for network.
+  }
+  if(deferNetwork)return true;
+  // Start network voice/foley preparation only after the real scene is ready.
 
   assetsLoading=Promise.all([loadManifest(),loadPAManifest(),loadTutorialManifest(),loadCrowdManifest(),loadPropPAManifest(),loadTeacherManifest(),preloadCues()]).then(()=>{
 
@@ -333,7 +346,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
     if(musicAudio?.paused&&!musicAttemptInFlight)beginMusic();
     return true;
   }
-  void prepare().catch(e=>{counters.errors++;log('prepare-error',String(e))});
+  void prepare({deferNetwork:true}).catch(e=>{counters.errors++;log('prepare-error',String(e))});
   if(!ctx)throw Error('Browser does not support Web Audio');
   // Attempt HTML media PLAY synchronously inside the user gesture; awaiting
   // resume() first can lose transient activation in Chromium/Safari.
@@ -352,6 +365,8 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   requested=false;
   try{localStorage.setItem(SOUND_INTENT_KEY,'off')}catch{}
   enabled=false;
+  for(const source of magicSources){try{source.stop()}catch{}}
+  magicSources.clear();
   pendingCues.length=0;pendingVoices.length=0;
   musicAudio?.pause();fadingMusic?.pause();fadingMusic=null;fadeRatio=1;musicTransitionToken++;
   voiceQueue=[];voiceAudio?.pause();voiceAudio=null;currentVoiceKey=null;
@@ -383,7 +398,8 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
   try{
    const source=ctx.createBufferSource(),gain=ctx.createGain();
    source.buffer=decoded.get(key);
-   const simultaneous=activeSfx>=5;
+   const isMagic=key.startsWith('r220_');
+   const simultaneous=activeSfx>=5&&!isMagic;
    const level=volume.sfx*(simultaneous?.25:.57)*
     Math.max(0,Math.min(1.1,Number(gainScale)||0));
    gain.gain.value=level;
@@ -395,7 +411,10 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
     panner.pan.value=side==='player'?-.42:side==='ai'?.42:0;
     gain.connect(panner);panner.connect(ctx.destination);
    }else gain.connect(ctx.destination);
-   activeSfx++;source.onended=()=>{
+   activeSfx++;
+   if(isMagic){magicSources.add(source);updateMusicVolume();}
+   source.onended=()=>{
+    if(magicSources.delete(source))updateMusicVolume();
     activeSfx=Math.max(0,activeSfx-1);
     source.disconnect();gain.disconnect();panner?.disconnect();
    };
@@ -728,6 +747,8 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  }
  let finaleTimer=null;
  function resetMatch(){
+  for(const source of magicSources){try{source.stop()}catch{}}
+  magicSources.clear();updateMusicVolume();
   pendingCues.length=0;
   pendingBleacherPA=null;pendingCrowdYelp=null;pendingTeacherOrder=null;bleacherEpoch++;
   finaleVoiceGuard=false;lastPAAt=-Infinity;lastPropPAAt=-Infinity;lastTeacherOrderAt=-Infinity;
@@ -761,6 +782,7 @@ export function createDuelAudio({onVoiceLine,onVoiceStop}={}){
  function status(){return {provider:VOICE_MODEL,enabled,requested,
   activationPending:requested&&!enabled,assetsReady,
   audioContextState:ctx?.state||'none',
+  magicSources:magicSources.size,magicMusicDuck:magicSources.size>0,
   pendingCues:pendingCues.length,pendingVoices:pendingVoices.length,
   musicKind,musicDucked,musicTracks:[...MUSIC_TRACKS],
   paClipCount:Object.keys(paManifest.clips||{}).length,
