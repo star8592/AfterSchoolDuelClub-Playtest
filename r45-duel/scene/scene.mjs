@@ -21,7 +21,7 @@ import {createComedySpectacle} from './comedy-spectacle.mjs';
 import {BY_ID} from '../engine.mjs';
 import {createLiveStadiumScoreboard} from './live-scoreboard.mjs';
 import {createSpellImpact} from './spell-impact.mjs?v=r207.1';
-import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r217.1';
+import {createMagicArsenal,isCinematicCard} from './magic-arsenal.mjs?v=r219.1';
 import {describeSpellContact} from './spell-response-contract.mjs?v=r207.1';
 import {createSpellContactFX} from './spell-contact-fx.mjs?v=r207.1';
 import {chooseCrowdAccident} from './spectator-chaos-contract.mjs';
@@ -867,10 +867,8 @@ function loop(){
  liveScoreboard?.update(performance.now());
  stadiumEvidence?.update?.(absoluteSeconds,{reduced});
  spellImpact?.update(absoluteSeconds);
- magicArsenal?.update(absoluteSeconds);
  elementalVfx?.update(absoluteSeconds);
  spellContactFX?.update(absoluteSeconds);
- r207FlashBus?.update();
  spectatorChaosFX?.update(absoluteSeconds);
  bleacherProps?.update(absoluteSeconds);
  // All props update inside the 3D arena; 3 phases, then remove cleanly.
@@ -960,6 +958,9 @@ function loop(){
  podiumCards?.update(absoluteSeconds,playing,camera.aspect<.95);
  handCards?.update(absoluteSeconds,camera);
  summonPresence?.update(absoluteSeconds,camera,{cinematic:playing});
+ // Resolve moving spell anchors after the current frame has posed the actors.
+ magicArsenal?.update(absoluteSeconds);
+ r207FlashBus?.update();
  // Deliberate single slow push-in during actual contact. No shake or
  // random camera jitter. Stays inside the same view and card layout.
  const narrow=camera.aspect<.85;
@@ -1183,7 +1184,31 @@ function onMessage(ev){
    (msg.effect===undefined||msg.effect===BY_ID[msg.card].effect);
   const accepted=spellImpact?.play(msg,absoluteSeconds,{cinematicOwner});
   if(!accepted)return;
-  magicArsenal?.play(msg,absoluteSeconds);
+  const descriptor=describeSpellContact(msg);
+  let anchors=null;
+  if(cinematicOwner&&descriptor&&(['electric','fire'].includes(descriptor.element)||descriptor.motif==='volcano')){
+   const caster=duelistHosts.find(h=>h.side===descriptor.caster);
+   const hand=caster?.bones.get('J_Bip_R_Hand');
+   const source=hand?.getWorldPosition(new THREE.Vector3());
+   const collectTargets=()=>{
+    const result=[];
+    if(descriptor.directDamage>0){
+     const victim=duelistHosts.find(h=>h.side===descriptor.victim);
+     const chest=victim?.bones.get('J_Bip_C_Chest');
+     if(chest)result.push(chest.getWorldPosition(new THREE.Vector3()));
+    }
+    if(descriptor.unitDamage>0){
+     for(const unit of summonPresence?.spellWorldAnchors?.(descriptor.victim,descriptor.targetUids)||[])
+      result.push({...unit,y:unit.y+.7});
+    }
+    return result.slice(0,5);
+   };
+   const targets=collectTargets();
+   if(source)anchors={source,target:targets[0],targets,resolve:()=>({
+    source:hand.getWorldPosition(new THREE.Vector3()),targets:collectTargets()
+   })};
+  }
+  magicArsenal?.play(msg,absoluteSeconds,anchors);
   spellSerials.add(msg.serial);
   const accident=PARAMS.get('r122Crowd')==='off'?null:
    chooseCrowdAccident(msg,{force:PARAMS.get('qa')==='1'&&
@@ -1197,7 +1222,6 @@ function onMessage(ev){
    comedySpectacle?.trigger('spell_'+msg.effect,
     msg.side,msg.serial,absoluteSeconds,{reduced});
   if(spellSerials.size>500)spellSerials.clear();
-  const descriptor=describeSpellContact(msg);
   if(descriptor){
    // The authoritative spell arrives before the post-resolution board sync.
    // Retain a KO'd source model until its hit and recoil have finished.

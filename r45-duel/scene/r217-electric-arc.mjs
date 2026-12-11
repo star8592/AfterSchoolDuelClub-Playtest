@@ -1,7 +1,7 @@
 // Pooled deterministic forked lightning: one triangle ribbon per branch,
 // white core and violet corona in a single shader/mesh, no new lights.
 export function createElectricArcFX(THREE,root,{capacity=4,reducedMotion=false}={}){
- const branches=reducedMotion?3:6,segments=24,vertices=branches*segments*6;
+ const branches=reducedMotion?5:6,segments=reducedMotion?12:24,vertices=branches*segments*6;
  const slots=Array.from({length:capacity},()=>{
   const positions=new Float32Array(vertices*3),uv=new Float32Array(vertices*2);
   const g=new THREE.BufferGeometry();
@@ -15,11 +15,13 @@ export function createElectricArcFX(THREE,root,{capacity=4,reducedMotion=false}=
   const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=16;root.add(mesh);
   return {mesh,g,m,positions,uniforms,a:new Float32Array(3),c:new Float32Array(3),active:false,sourceX:0,targetX:0,y:0,z:0,serial:0,tick:-1};
  });
- let emitted=0,released=0,skipped=0;
+ let emitted=0,released=0,skipped=0,lastAnchor=null,tracked=0;
  const noise=(n)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)-.5;};
- function start({sourceX,targetX,y=1.15,z=0,serial=0}){
+ function start({sourceX,targetX,y=1.15,z=0,sourceY=y,sourceZ=z,targetY=y,targetZ=z,serial=0,targetUid=null,targets=null,resolve=null}){
   const s=slots.find(x=>!x.active);if(!s){skipped++;return null;}
-  Object.assign(s,{active:true,sourceX,targetX,y,z,serial,tick:-1});s.mesh.visible=true;s.uniforms.opacity.value=0;emitted++;return s;
+  const initial=targets?.length?targets.slice(0,5):[{x:targetX,y:targetY,z:targetZ,uid:targetUid}];
+  Object.assign(s,{active:true,sourceX,sourceY,sourceZ,targets:initial,resolve,serial,tick:-1,progress:0});
+  lastAnchor={serial,source:[sourceX,sourceY,sourceZ],target:[initial[0].x,initial[0].y,initial[0].z],targetUid:initial[0].uid??null,targetUids:initial.map(x=>x.uid).filter(Boolean),progress:0};s.mesh.visible=true;s.uniforms.opacity.value=0;emitted++;return s;
  }
  function update(s,elapsed,duration){
   if(!s?.active)return;
@@ -28,17 +30,41 @@ export function createElectricArcFX(THREE,root,{capacity=4,reducedMotion=false}=
   const flicker=.75+.25*Math.sin(tick*2.9+s.serial);
   s.uniforms.opacity.value=Math.min(1,t/.08)*Math.min(1,(1-t)/.28)*flicker;
   if(tick===s.tick)return;s.tick=tick;
-  let p=0;const span=s.targetX-s.sourceX;
-  // Branches sprout from points along the full-length main bolt.
-  const a=s.a,c=s.c;
+  if(s.resolve){
+   const next=s.resolve();
+   if(next?.source){s.sourceX=next.source.x;s.sourceY=next.source.y;s.sourceZ=next.source.z;tracked++;}
+   // Preserve the initial destination of a removed unit until the effect expires.
+   if(next?.targets?.length){
+    for(let k=0;k<s.targets.length;k++){
+     const old=s.targets[k],current=next.targets.find(x=>old.uid?x.uid===old.uid:!x.uid);
+     if(current)s.targets[k]=current;
+    }
+   }
+  }
+  const progress=Math.min(1,elapsed/.46);
+  s.progress=progress;
+  lastAnchor={serial:s.serial,source:[s.sourceX,s.sourceY,s.sourceZ],target:[s.targets[0].x,s.targets[0].y,s.targets[0].z],
+   targetUid:s.targets[0].uid??null,targetUids:s.targets.map(x=>x.uid).filter(Boolean),progress};
+  let p=0;
+  const a=s.a,c=s.c,first=s.targets[0];
   function point(b,i,out){
-   const u=i/segments,begin=b===0?0:.12+(b%4)*.15,end=b===0?1:Math.min(1,begin+.22+(b%3)*.12);
-   const x=s.sourceX+span*(begin+(end-begin)*u);
-   const mainT=begin+(end-begin)*u;
-   const main=Math.sin(mainT*3.14159)*(.15*noise(Math.round(mainT*segments)+tick*17+s.serial)+.1*Math.sin(mainT*21+tick));
-   const diverge=b===0?0:Math.sin(u*3.14159)*(.42+b*.09)*(b%2?1:-1);
-   const jag=(i===0||i===segments)?0:noise(i+b*31+tick*13+s.serial)*.23*Math.sin(u*3.14159);
-   out[0]=x;out[1]=s.y+main+diverge+jag;out[2]=s.z+Math.sin(u*3.14159)*noise(b*19+i+tick)*.16;
+   const u=i/segments,real=b<s.targets.length;
+   const target=real?s.targets[b]:first;
+   // Real branches fork from a shared trunk; decorative branches remain local.
+   const fork=b===0?0:real?.35:.12+(b%4)*.15;
+   const end=real?1:Math.min(1,fork+.22+(b%3)*.12);
+   const q=Math.max(0,Math.min(1,(progress-fork)/(end-fork)));
+   const t=u*q;
+   const fx=s.sourceX+(first.x-s.sourceX)*fork,fy=s.sourceY+(first.y-s.sourceY)*fork,fz=s.sourceZ+(first.z-s.sourceZ)*fork;
+   const ex=real?target.x:s.sourceX+(first.x-s.sourceX)*end;
+   const ey=real?target.y:s.sourceY+(first.y-s.sourceY)*end;
+   const ez=real?target.z:s.sourceZ+(first.z-s.sourceZ)*end;
+   const wave=Math.sin(t*Math.PI);
+   const jag=wave*noise(i+b*31+tick*13+s.serial)*.32;
+   const diverge=real?0:wave*(.42+b*.09)*(b%2?1:-1);
+   out[0]=fx+(ex-fx)*t;out[1]=fy+(ey-fy)*t+jag+diverge;
+   out[2]=fz+(ez-fz)*t+wave*noise(b*19+i+tick)*.24;
+   if(progress<=fork){out[0]=s.sourceX;out[1]=s.sourceY;out[2]=s.sourceZ;}
   }
   for(let b=0;b<branches;b++){
    point(b,0,a);
@@ -59,6 +85,6 @@ export function createElectricArcFX(THREE,root,{capacity=4,reducedMotion=false}=
   }
   s.g.attributes.position.needsUpdate=true;
  }
- function release(s){if(!s?.active)return;s.active=false;s.mesh.visible=false;s.uniforms.opacity.value=0;released++;}
- return {start,update,release,dispose(){for(const s of slots){release(s);s.mesh.removeFromParent();s.g.dispose();s.m.dispose();}},get stats(){return {capacity,branches,segments,active:slots.filter(s=>s.active).length,emitted,released,skipped,drawCallsPerActiveEffect:1};}};
+ function release(s){if(!s?.active)return;s.active=false;s.mesh.visible=false;s.uniforms.opacity.value=0;s.resolve=null;s.targets=null;released++;}
+ return {start,update,release,dispose(){for(const s of slots){release(s);s.mesh.removeFromParent();s.g.dispose();s.m.dispose();}},get stats(){return {capacity,branches,segments,active:slots.filter(s=>s.active).length,emitted,released,skipped,lastAnchor,tracked,drawCallsPerActiveEffect:1};}};
 }
