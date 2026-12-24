@@ -100,7 +100,9 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
   // Make the silhouette legible in the existing wide arena. A small point
   // budget is still cheaper than thousands of overlapping luminous sprites.
   float sizeMode=uMode<1.5?1.35:uMode<2.5?1.20:uMode>4.5?0.85:0.95;
-  gl_PointSize=clamp(uSize*sizeMode*(0.65+0.45*aSeed)*22.0/max(1.0,-mv.z),3.0,32.0);
+  // Cap luminous sprite footprint: 24px instead of 32px cuts the
+  // worst-case blended fragment area by ~44% without reducing particle count.
+  gl_PointSize=clamp(uSize*sizeMode*(0.65+0.45*aSeed)*22.0/max(1.0,-mv.z),3.0,24.0);
  }`;
  const fragment=`
  precision highp float;
@@ -112,6 +114,9 @@ export function createCinematicSwarmFX(THREE,root,{capacity=4,particles=144,redu
  uniform float uAge;
  void main(){
   vec2 p=gl_PointCoord-0.5;
+  // Most motifs are radially bounded. Reject square-corner fragments before
+  // the motif-specific sin/exp work; papers retain their full sheet corners.
+  if(vMode<1.5 || vMode>4.5) { if(dot(p,p)>0.245) discard; }
   float d=length(p);
   float core=exp(-26.0*d*d);
   float shape=core;

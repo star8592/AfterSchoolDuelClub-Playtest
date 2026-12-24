@@ -127,7 +127,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
    '  p.z+=cos(uTime*2.0+aPhase*14.0)*t*.24;',
    '  vec4 mv=modelViewMatrix*vec4(p,1.0);',
    '  gl_Position=projectionMatrix*mv;',
-   '  gl_PointSize=clamp(uSize*(8.0/max(1.0,-mv.z))*(1.0-.53*t),1.0,32.0);',
+   '  gl_PointSize=clamp(uSize*(8.0/max(1.0,-mv.z))*(1.0-.53*t),1.0,24.0);',
    '  vLife=(1.0-t)*(.7+.3*sin(aPhase*13.0+uTime*4.0));',
    '}'
   ].join('\\n').replaceAll('\\n','\n');
@@ -136,7 +136,9 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
    'varying float vLife;',
    'void main(){',
    '  vec2 uv=gl_PointCoord-.5;',
-   '  float r=length(uv);',
+   '  float r2=dot(uv,uv);',
+   '  if(r2>.245) discard;',
+   '  float r=sqrt(r2);',
    '  float v=pow(max(0.0,1.0-r*2.0),2.6);',
    '  gl_FragColor=vec4(uColor,v*vLife*uAlpha);',
    '}'

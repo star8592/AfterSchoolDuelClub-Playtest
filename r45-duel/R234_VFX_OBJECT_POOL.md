@@ -156,3 +156,27 @@ Evidence: `qa/evidence/r234-burst-stress/r234-burst-stress-report.json` and
 - This is a targeted reduction in shadow caster submissions, not a claimed
   measured FPS gain. Physical mobile and visual shadow-quality review remain
   required before release.
+
+## R234.9 — particle fragment workload reduction (2026-12-24)
+
+- Cinematic swarm particles and the 48-particle per-card aura now cap point
+  sprites at 24px instead of 32px. At the cap this reduces the square raster
+  footprint by 43.75% per particle; it does not reduce particle count or
+  remove an elemental motif.
+- Radially bounded cinematic motifs discard empty point-sprite corners before
+  motif-specific fragment math. Paper-sheet, lamp and lightning motifs retain
+  their non-radial silhouettes and are not clipped by that rule.
+- Magic aura fragments perform an early radial discard before evaluating the
+  soft-glow falloff. All 46 card identities and the 10 cinematic motifs remain.
+- `node --test tests/*.test.mjs`: 22/22 passed; scene syntax and diff checks
+  passed.
+- RTX 5070 Ti burst stress: 15/15 passed; 46 spells, 46 contacts and 8 legacy
+  motifs exercised twice; 0 rejected events, 0 rule mutations, and geometry/
+  texture counts returned to zero after teardown.
+- Real browser acceptance: 22/22 passed desktop and portrait; fight P95
+  6.2ms in both views; 16/16 assets loaded, 0 transport failures/retries,
+  0 browser errors. Portrait idle sample showed a transient 18.1ms P95 while
+  fight remained 6.2ms; this is not evidence of mobile-device performance.
+- The 43.75% figure is the mathematical maximum sprite-area reduction at the
+  cap, not a measured whole-frame GPU-time improvement. GPU timer-query and
+  physical mobile profiling remain outstanding.
