@@ -75,7 +75,7 @@ export function createR135PairClips(THREE,instance,original,id){
     // Continuous, visibly different natural idles, not one repeated static pose.
     if(state==='Idle'){
      const ph=t*Math.PI*2;
-     const energy=id==='E03'?1:0.72;
+     const energy=id==='E03'?1.12:1.16;
      a=peak[index]*(Math.sin(ph-.55)*.75+
       Math.sin(ph*2+index*.27)*.22)*energy;
     }

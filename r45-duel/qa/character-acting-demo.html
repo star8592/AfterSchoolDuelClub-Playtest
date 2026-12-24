@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>放学后决斗社 · 七角色真实骨骼动作验收</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10131a;color:#fff;font:14px system-ui,sans-serif}
+#stage{position:absolute;inset:0;width:100%;height:100%;border:0}
+#tag{position:absolute;z-index:2;left:12px;top:10px;padding:8px 12px;border-radius:8px;background:#111c;color:#fff;pointer-events:none;backdrop-filter:blur(8px)}
+#tag small{display:block;opacity:.78;margin-top:3px}
+</style>
+</head>
+<body>
+<div id="tag">R234.12 · 七角色真实骨骼动作实验场<small>隔离 Art Lab · 非生产版本 · 仅用于动作与材质验收</small></div>
+<iframe id="stage" src="../scene/?qa=1&seed=23412&r147ArtLab=on&r146Cast=on&r145ActionCamera=off" allow="autoplay"></iframe>
+<script>
+const frame=document.getElementById('stage');
+const ids=['E03','E04','G02','G03','G04','T03','T04'];
+const roster=ids.map((id,i)=>({uid:'U234'+(i+1),id,hp:8,attack:3,shield:0}));
+let sent=false;
+const timer=setInterval(()=>{
+ try{
+  const w=frame.contentWindow;
+  if(!w||!w.__r45SceneQA?.ready||sent)return;
+  const player=roster.slice(0,4),ai=roster.slice(4);
+  w.postMessage({type:'ASDC_R45_BOARD',units:roster,player:player.map(x=>x.id),ai:ai.map(x=>x.id)},location.origin);
+  sent=true;clearInterval(timer);
+ }catch{}
+},250);
+frame.addEventListener('error',()=>{document.getElementById('tag').textContent='实验场加载失败，请检查本地服务器。'});
+</script>
+</body>
+</html>

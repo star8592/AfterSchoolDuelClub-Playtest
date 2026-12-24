@@ -94,7 +94,7 @@ export function createR130SpecialFullBody(THREE,instance,sourceClips,id){
  // G02 Snow: deliberate restrained blackboard-writer / intellectual.
  // T03 Rain: lively runner handing off a message, deep lunges and footwork.
  const keys=Object.freeze({
-  Idle:[0,.012,-.009,.008,0],
+  Idle:[0,.085,-.062,.078,0],
   Attack:[0,-.08,-.22,-.09,0],
   Hit:[0,.09,.24,.10,0],
   Walk:[0,.15,-.15,.15,0],

@@ -230,3 +230,54 @@ Evidence: `qa/evidence/r234-burst-stress/r234-burst-stress-report.json` and
   profile individual source mixers / bone controllers / life rigs, then only
   optimize measured hot paths. Preserve idle breathing, gaze, gestures,
   attack/recoil choreography and full-rate active combat animation.
+
+## R234.12 — seven-character acting root-cause and source-rig pilot (2026-12-24)
+
+### Root cause established from the actual production GLBs
+- All seven default R97 human summon assets (E03/E04/G02/G03/G04/T03/T04)
+  have **zero scene mesh nodes bound to a skin**. Their three animation clips
+  target only morph `weights`; none contains skeletal rotation/translation
+  tracks. The exported skin/joint metadata is detached from rendered meshes.
+- Therefore the default R97 characters cannot perform genuine full-body
+  skeletal acting. CPU scheduling or VFX optimization cannot repair this.
+- Positive control: M02 cafeteria aunt has 13 render-bound skinned mesh nodes,
+  10 authored clips and 72 channels per clip covering rotation/translation/
+  scale. This matches the user's observation that her performance is much
+  more natural and expressive.
+- Seven isolated R131/R132/R144 candidate assets do have render-bound skin
+  weights. They remain behind the explicit R147 Art Lab opt-in; production
+  defaults and public URLs remain on R97.
+
+### Animation changes in the isolated source-rig candidates
+- Increased R128 authored idle weight shifts and lower-body micro-movement
+  from near-imperceptible values to bounded, asymmetric thigh/knee/foot/toe
+  articulation.
+- Snow (G02) and Rain (T03) R130 lower-body idle amplitudes were increased;
+  their prior measured leg-frame count was zero in the 15-second idle audit.
+- Increased G02/T03 R136 source-rig idle arm/upper-body gain (1.28x/1.32x).
+- Increased the R135 T04 idle acting envelope while retaining per-character
+  motion identity and original source bones.
+- Updated module query versions to r234.12 to prevent stale cached motion code.
+
+### Real-device verification
+- RTX 5070 Ti WebGL browser, desktop 1440px and portrait 430px: **76/76**
+  seven-character acting checks passed.
+- All seven original high-poly source candidates loaded; all seven face the
+  opponent; all seven have nonzero measured weighted arm-vertex travel and
+  nonzero lower-body articulation; shoe contact remains within 0.004.
+- Desktop / portrait draw calls: 418 / 401.
+- Snow weighted arm travel: 0.289m; lower-body frames: 665.
+- Rain weighted arm travel: 0.094m; lower-body frames: 990.
+- The previous R146 pilot showed Snow/Rain leg-frame counts of zero and much
+  smaller arm travel. This is a measured improvement in the isolated pilot,
+  not a claim that production defaults have changed.
+- Added asset-contract tests proving R97 morph-only state, real weighted
+  pilot candidates, and M02's skeletal positive-control status.
+
+### Release boundary
+- R97 remains the production default. No public deployment or production
+  asset swap is authorized by this pilot.
+- Remaining approval: human visual review of textures/materials, hand
+  orientation, full-body silhouette, expressive timing and whether the
+  acting is genuinely natural rather than merely moving. The isolated preview
+  is `r45-duel/qa/character-acting-demo.html`.

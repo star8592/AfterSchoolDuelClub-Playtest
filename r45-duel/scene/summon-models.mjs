@@ -8,14 +8,14 @@ import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
 import {r125VersionedAssetURL} from '../r125-asset-urls.mjs';
 import {createR126MusicTeacherClips,R126_TEACHER_ACTION_NAMES} from './r126-music-teacher-native-acting.mjs';
 import {createR127OwlSourceFeathers} from './r127-owl-source-feather-motion.mjs?v=r209.1';
-import {createR128PhilSourceFullBody,repairR128PhilSourceHierarchy} from './r128-source-lower-body.mjs';
-import {createR130SpecialFullBody,prepareR130SourceLegs} from './r130-special-source-legs.mjs';
+import {createR128PhilSourceFullBody,repairR128PhilSourceHierarchy} from './r128-source-lower-body.mjs?v=r234.12';
+import {createR130SpecialFullBody,prepareR130SourceLegs} from './r130-special-source-legs.mjs?v=r234.12';
 import {repairR131TrueSourceArms} from './r131-real-source-upper-arms.mjs';
 import {repairR143OriginalTorsoHierarchy} from './r143-source-trunk-bind.mjs';
 import {createR144GenuineRexPelvis} from './r144-rex-real-pelvis.mjs';
 import {createR134JayClips,createR134JaySequencer} from './r134-jay-source-stage.mjs';
-import {createR135PairClips,createR135PairSequencer} from './r135-source-pair-acting.mjs';
-import {createR136SourceClips,createR136EnsembleSequencer} from './r136-source-ensemble.mjs';
+import {createR135PairClips,createR135PairSequencer} from './r135-source-pair-acting.mjs?v=r234.12';
+import {createR136SourceClips,createR136EnsembleSequencer} from './r136-source-ensemble.mjs?v=r234.12';
 import {createR140OriginalFaceActing} from './r140-source-face-acting.mjs';
 // R85: improved R60 photo-paper model and five native clips are the default.
 // Exact older R57 remains available with ?e02Study=r57 for immediate rollback.
