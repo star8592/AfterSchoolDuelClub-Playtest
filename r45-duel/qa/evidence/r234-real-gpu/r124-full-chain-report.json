@@ -1,0 +1,155 @@
+{
+  "passed": true,
+  "origin": "http://127.0.0.1:11454",
+  "checks": [
+    {
+      "pass": true,
+      "label": "desktop real two-host skeleton/fingers"
+    },
+    {
+      "pass": true,
+      "label": "desktop ready elemental system and engine baseline"
+    },
+    {
+      "pass": true,
+      "label": "desktop real K01 available on player hand"
+    },
+    {
+      "pass": true,
+      "label": "desktop single real K01 rule damage"
+    },
+    {
+      "pass": true,
+      "label": "desktop real 3D actor receives correct magic"
+    },
+    {
+      "pass": true,
+      "label": "desktop contact receipt cannot double damage"
+    },
+    {
+      "pass": true,
+      "label": "desktop no obstructive camera inset + actual painted card + source finger grasp"
+    },
+    {
+      "pass": true,
+      "label": "desktop actor hurt voice triggered by rules"
+    },
+    {
+      "pass": true,
+      "label": "desktop host-only 3D inset avoids duplicate stadium rendering, no JS/HTTP errors"
+    },
+    {
+      "pass": true,
+      "label": "portrait real two-host skeleton/fingers"
+    },
+    {
+      "pass": true,
+      "label": "portrait ready elemental system and engine baseline"
+    },
+    {
+      "pass": true,
+      "label": "portrait real K01 available on player hand"
+    },
+    {
+      "pass": true,
+      "label": "portrait single real K01 rule damage"
+    },
+    {
+      "pass": true,
+      "label": "portrait real 3D actor receives correct magic"
+    },
+    {
+      "pass": true,
+      "label": "portrait contact receipt cannot double damage"
+    },
+    {
+      "pass": true,
+      "label": "portrait no obstructive camera inset + actual painted card + source finger grasp"
+    },
+    {
+      "pass": true,
+      "label": "portrait actor hurt voice triggered by rules"
+    },
+    {
+      "pass": true,
+      "label": "portrait host-only 3D inset avoids duplicate stadium rendering, no JS/HTTP errors"
+    }
+  ],
+  "views": [
+    {
+      "view": "desktop",
+      "width": 1440,
+      "perf": {
+        "readyMs": 2901,
+        "load": {
+          "transport": {
+            "active": 0,
+            "peak": 5,
+            "queued": 0,
+            "retries": 0,
+            "completed": 16,
+            "failed": 0
+          },
+          "modelsVerified": 16,
+          "modelReadyMs": 1534,
+          "firstFrameReadyMs": 2388,
+          "downloadedBytes": 62927124,
+          "knownTotalBytes": 62927124
+        },
+        "idle": {
+          "frames": 201,
+          "p50Ms": 6.1,
+          "p95Ms": 6.1,
+          "over33ms": 0
+        },
+        "fight": {
+          "frames": 480,
+          "p50Ms": 6.1,
+          "p95Ms": 6.1,
+          "over33ms": 2
+        },
+        "maxDrawCalls": 553
+      },
+      "contacts": 1,
+      "voiceEvents": 2
+    },
+    {
+      "view": "portrait",
+      "width": 430,
+      "perf": {
+        "readyMs": 2913,
+        "load": {
+          "transport": {
+            "active": 0,
+            "peak": 5,
+            "queued": 0,
+            "retries": 0,
+            "completed": 16,
+            "failed": 0
+          },
+          "modelsVerified": 16,
+          "modelReadyMs": 1661,
+          "firstFrameReadyMs": 2516,
+          "downloadedBytes": 62927124,
+          "knownTotalBytes": 62927124
+        },
+        "idle": {
+          "frames": 200,
+          "p50Ms": 6.1,
+          "p95Ms": 6.1,
+          "over33ms": 0
+        },
+        "fight": {
+          "frames": 492,
+          "p50Ms": 6.1,
+          "p95Ms": 6.1,
+          "over33ms": 1
+        },
+        "maxDrawCalls": 533
+      },
+      "contacts": 1,
+      "voiceEvents": 2
+    }
+  ],
+  "errors": []
+}

@@ -32,7 +32,9 @@ export function presetForCard(item) {
 export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=null}={}) {
   const root=new THREE.Group();root.name='R79_Original_Elemental_Cast_Events';
   scene.add(root);
-  const active=[];
+  const active=[],pool=[];
+  const MAX_ACTIVE=7,MAX_POOL=7;
+  let poolHits=0,poolMisses=0,poolEvictions=0;
   const sharedLight=flashBus?flashBus.channel('#ffffff',3.6):new THREE.PointLight('#ffffff',0,3.6,2);
   sharedLight.position.set(0,1.33,0);if(!flashBus)root.add(sharedLight);
   let played=0,expired=0;
@@ -134,6 +136,24 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     const preset=presetForCard(item);if(!preset)return false;
     const {kind,element,side,cardId}=preset;
     const palette=COLORS[element];
+    const poolKey=kind+':'+cardId;
+    const cachedIndex=pool.findIndex(a=>a.poolKey===poolKey);
+    if(cachedIndex>=0){
+      const a=pool.splice(cachedIndex,1)[0];
+      a.group.traverse(o=>{
+        const base=o.userData.r234BaseTransform;if(!base)return;
+        o.position.copy(base.position);o.rotation.copy(base.rotation);
+        o.scale.copy(base.scale);o.visible=base.visible;
+        if(o.material&&Number.isFinite(base.opacity))o.material.opacity=base.opacity;
+      });
+      a.group.position.set(cameraCenters[side],0,0);
+      a.group.visible=true;root.add(a.group);
+      a.created=now;a.duration=reducedMotion?.72:DURATIONS[kind];
+      active.push(a);poolHits++;played++;
+      while(active.length>MAX_ACTIVE)retire(active.shift());
+      return true;
+    }
+    poolMisses++;
     const group=new THREE.Group();group.name='R79_'+kind+'_'+cardId;
     group.position.set(cameraCenters[side],0,0);
     root.add(group);
@@ -162,16 +182,18 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
       const b=bolt(group,palette[i%3],17+11*i+cardId.charCodeAt(0));
       bolts.push(b);
     }
+    group.traverse(o=>{
+      o.userData.r234BaseTransform={position:o.position.clone(),rotation:o.rotation.clone(),
+        scale:o.scale.clone(),visible:o.visible,opacity:o.material?.opacity};
+    });
     active.push({kind,element,group,created:now,duration:reducedMotion?.72:DURATIONS[kind],
-      core,burst,vortex,shards,bolts});
+      core,burst,vortex,shards,bolts,poolKey});
     played++;
-    while(active.length>7){destroy(active.shift());expired++;}
+    while(active.length>MAX_ACTIVE)retire(active.shift());
     return true;
   }
   function destroy(a){
-    root.remove(a.group);
-    a.group.traverse(o=>{
-      // Shared geometry (torus, shard, ring, orb) is disposed once in dispose().
+    root.remove(a.group);a.group.traverse(o=>{
       if(o.material){
         if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());
         else o.material.dispose();
@@ -179,11 +201,16 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
       if(o.isPoints||o.isLine)o.geometry.dispose();
     });
   }
+  function retire(a){
+    root.remove(a.group);a.group.visible=false;expired++;
+    if(pool.length<MAX_POOL){pool.push(a);return;}
+    poolEvictions++;destroy(a);
+  }
   function update(now){
     let brightest=null,peak=0;
     for(let i=active.length-1;i>=0;i--){
       const a=active[i],age=Math.max(0,now-a.created);
-      if(age>=a.duration){destroy(a);active.splice(i,1);expired++;continue;}
+      if(age>=a.duration){active.splice(i,1);retire(a);continue;}
       const t=clamp(age/a.duration),inEase=smooth(age/.24),
         fade=1-smooth((t-.70)/.30),strength=inEase*fade;
       if(strength>peak){peak=strength;brightest=a;}
@@ -227,13 +254,15 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     }
   }
   function dispose(){
-    while(active.length)destroy(active.pop());
+    while(active.length)retire(active.pop());
+    while(pool.length)destroy(pool.pop());
     [shardGeo,orbGeo,vortexGeo,runeGeo].forEach(g=>g.dispose());
     scene.remove(root);
   }
   return {root,playCard,update,dispose,
     get stats(){return {layer:'R79_ORIGINAL_ELEMENTAL_VFX',played,expired,
-      active:active.length,activeTypes:active.map(x=>x.kind),
+      active:active.length,activeTypes:active.map(x=>x.kind),poolSize:pool.length,
+      poolHits,poolMisses,poolEvictions,
       sharedDynamicLights:flashBus?0:1,usesGameRuleMutation:false};}
   };
 }

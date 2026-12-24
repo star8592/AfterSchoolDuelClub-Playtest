@@ -20,6 +20,7 @@ spell silhouettes, sound, or the released R233 baseline.
 - `reset()` returns active effects to the bounded pool; `dispose()` destroys both
   active and pooled resources.
 - Expose pool hits, misses, size and evictions in the existing VFX QA metrics.
+- Extend the same bounded reuse policy to the R79 elemental cast layer: preserve each card’s own motif and shader/material identity, reset transforms and opacity on reuse, and cap its inactive pool at 7 groups.
 
 ## Verification
 
@@ -28,11 +29,41 @@ signature creates no additional geometry or material after its first cast, that
 world-space anchoring is restored, that the pool remains bounded, and that all
 resources are disposed at final teardown.
 
+`tests/r234-elemental-vfx-pool.test.mjs` uses the project’s real Three.js module to verify same-card resource reuse, player-to-AI anchor restoration, bounded eviction and final disposal.
+
 The existing R207 cinematic swarm VFX tests remain part of the regression set.
 
 ## Not claimed yet
 
-This source-level test proves allocation reuse for repeated identical signatures;
-it does not yet prove a specific FPS gain on real browsers or devices. R234 still
+These source-level tests prove allocation reuse for repeated identical signatures;
+it does not yet prove a specific FPS gain on real browsers or devices. The headless browser probe currently cannot create a WebGL2 context in the Zoria-managed headless Chrome environment, so it did not reach scene readiness. This is an environment limitation, not a passing visual test. R234 still
 requires browser traces and desktop / mid-range Android / iPhone validation before
 any production promotion.
+
+## Desktop GPU acceptance (2026-12-24)
+
+The browser acceptance run was repeated in a separate off-screen Xwayland Chrome
+window with the actual renderer verified as `ANGLE (NVIDIA Corporation, NVIDIA
+GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)`; SwiftShader runs were explicitly
+excluded from hardware claims. The final QA script asserts this exact hardware renderer
+before accepting either viewport.
+
+- 20/20 checks passed across 1440px desktop and 430px portrait viewports.
+- Both views loaded and verified all 16/16 real 3D assets; 0 transport failures,
+  0 retries, 0 browser errors.
+- First complete frame: 2.38 s desktop / 2.45 s portrait in this warm local run.
+- Frame interval: idle p50/p95 6.1 ms in both views; desktop fight p50 6.1 ms /
+  p95 6.2 ms; portrait fight p50 6.1 ms / p95 12.2 ms.
+- At most 553 draw calls desktop / 533 portrait; no extra camera render pass.
+- Real K01 spell: exactly one authoritative damage event, one 3D target contact,
+  correct element, and actor hurt voice; the contact expired into the pool (pool size 1),
+  with no gameplay-rule mutation. Repeated-signature reuse is separately verified
+  by the Three.js-backed unit tests.
+- The no-inset wide composition remained intact in both viewports.
+
+Evidence: `qa/evidence/r234-real-gpu/` (`r234-real-gpu-report.json` and
+desktop/portrait screenshots). This is a local RTX 5070 Ti desktop result, not a
+low-end mobile performance claim. A Samsung SM-S908U1 / Android 16 was detected
+on USB, but its ADB transport disconnected while opening Chrome for device QA; no
+phone performance result is claimed. Android/iPhone physical-device profiling
+remains outstanding.
