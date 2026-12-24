@@ -80,7 +80,7 @@ portal variants. It ran two opposite-order waves (200 accepted events total),
 then a representative one-spell / five-target-contacts / one-summon scenario.
 
 - 15/15 stress checks passed; zero browser/module errors.
-- Follow-up adaptive area-contact LOD plus target-shard instancing: 16/16 unit tests passed and 22/22 real
+- Follow-up adaptive area-contact LOD plus target-shard and 15-element full-form instancing: 17/17 unit tests passed and 22/22 real
   GPU acceptance checks passed on desktop (1440px) and portrait (430px).
   Full duel fight frame interval P95 remained 6.2 ms desktop / 6.2 ms portrait;
   0 transport retries and 0 browser errors.
@@ -89,19 +89,20 @@ then a representative one-spell / five-target-contacts / one-summon scenario.
 - Second-wave cache reuse: R111 magic 4 hits, R121 contact 8 hits, R79 summon
   portal 7 hits. Inactive pool sizes stayed at or below 4 / 8 / 7 respectively;
   overflow was explicitly evicted.
-- Synthetic simultaneous 46-spell + 46-contact + 8-summon render: 422 combined
-  draw calls at initial peak; after the first animation updates, measured peak
-  289 calls. This is deliberately more concurrent than ordinary turn-based play.
-- Layer attribution at initial peak: R111 magic 27 calls, R121 contacts 248,
-  R79 summon portals 147. This identifies target-contact and summon visuals as
-  the next batching/LOD optimization candidates under extreme overlap.
+- Synthetic simultaneous 46-spell + 46-contact + 8-summon render after target
+  shard and full-detail form instancing: 206 combined draw calls at initial peak;
+  after first animation updates, measured peak 73 calls. This is deliberately
+  more concurrent than ordinary turn-based play.
+- Layer attribution at initial peak: R111 magic 27 calls, R121 contacts 32,
+  R79 summon portals 147. Target-contact layer fell from 136 calls to 32.
 - Representative gameplay scenario after adaptive area-contact LOD (one spell +
   five compact target contacts + one summon portal): 37 combined draw calls,
   down from 165 with five full-detail contacts (77.6% fewer). Single-target
   contacts retain their full element-specific geometry; spells hitting more than
   two units use the purpose-built compact silhouette per target.
-- 210-frame warm run: frame interval p50 6.1 ms / p95 6.2 ms / max 12.2 ms;
-  render CPU p50 0.2 ms / p95 2.1 ms on this RTX 5070 Ti desktop browser.
+- 210-frame warm run after full-form instancing: frame interval p50 6.1 ms /
+  p95 6.1 ms / max 6.2 ms; render CPU p50 0.2 ms / p95 0.8 ms on this RTX
+  5070 Ti desktop browser.
 - R79 portal/shader pool reuse explicitly resets `uTime`, `uAlpha` and `uOpacity`
   uniforms before reuse, in addition to transforms and visibility.
 - All 46/46 spell and contact signatures plus all 8 summon variants were

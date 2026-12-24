@@ -34,7 +34,7 @@ class InstancedMesh extends Mesh {constructor(geometry,material,count){super(geo
 class Line extends Mesh{}
 class PointLight extends Object3D {constructor(color,intensity,distance,decay){super();this.color=new Color(color);this.intensity=intensity;this.distance=distance;this.decay=decay;}}
 const geometryNames=['ConeGeometry','OctahedronGeometry','DodecahedronGeometry','TetrahedronGeometry',
- 'SphereGeometry','CylinderGeometry','BoxGeometry','TubeGeometry'];
+ 'SphereGeometry','CylinderGeometry','BoxGeometry','TubeGeometry','TorusGeometry'];
 const THREE={Group,Mesh,InstancedMesh,Line,PointLight,Color,Vector3,Object3D,CatmullRomCurve3:class{},
  MeshBasicMaterial:Material,LineBasicMaterial:Material,BufferGeometry:Geometry,
  AdditiveBlending:2,NormalBlending:1};
@@ -96,5 +96,23 @@ test('compact contact retains elemental identity with fewer draw objects for are
  assert.equal(compact.children[0].count,3);
  assert.equal(compact.children[0].colors.length,3);
  assert.ok(compact.children[0].material&&compact.children[0].material.color);
+ fx.dispose();
+});
+
+
+test('all fifteen full-detail elements batch repeated contact forms into instanced meshes',()=>{
+ const fx=createSpellContactFX(THREE,scene);
+ const signatures=[...new Map(Object.values(SPELL_SIGNATURES).map(x=>[x.element,x])).values()];
+ assert.equal(signatures.length,15);
+ for(const signature of signatures){
+  assert.equal(fx.play(signature,{x:0,y:0,z:0},0,{kind:'unit',compact:false}),true);
+  const group=scene.children.at(-1);
+  const batches=[];group.traverse(o=>{if(o.isInstancedMesh||o instanceof InstancedMesh)batches.push(o)});
+  assert.ok(batches.length>=1,signature.element+' must have instanced shard batch');
+  assert.ok(batches.length<=2,signature.element+' must stay within two instanced batches');
+  if(!['wood','wind'].includes(signature.element))
+   assert.ok(batches.some(o=>o.userData?.role==='batched-forms'),signature.element+' full form must be batched');
+  fx.update(2);
+ }
  fx.dispose();
 });

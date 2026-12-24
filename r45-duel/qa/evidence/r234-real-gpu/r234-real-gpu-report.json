@@ -97,7 +97,7 @@
       "width": 1440,
       "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
       "perf": {
-        "readyMs": 3135,
+        "readyMs": 2950,
         "load": {
           "transport": {
             "active": 0,
@@ -108,24 +108,24 @@
             "failed": 0
           },
           "modelsVerified": 16,
-          "modelReadyMs": 1721,
-          "firstFrameReadyMs": 2612,
+          "modelReadyMs": 1575,
+          "firstFrameReadyMs": 2465,
           "downloadedBytes": 62927124,
           "knownTotalBytes": 62927124
         },
         "idle": {
-          "frames": 200,
+          "frames": 201,
           "p50Ms": 6.1,
           "p95Ms": 6.1,
           "over33ms": 0
         },
         "fight": {
-          "frames": 479,
+          "frames": 481,
           "p50Ms": 6.1,
           "p95Ms": 6.2,
-          "over33ms": 3
+          "over33ms": 2
         },
-        "maxDrawCalls": 539
+        "maxDrawCalls": 529
       },
       "contacts": 1,
       "contactPool": {
@@ -203,7 +203,7 @@
       "width": 430,
       "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
       "perf": {
-        "readyMs": 2787,
+        "readyMs": 2778,
         "load": {
           "transport": {
             "active": 0,
@@ -214,8 +214,8 @@
             "failed": 0
           },
           "modelsVerified": 16,
-          "modelReadyMs": 1506,
-          "firstFrameReadyMs": 2359,
+          "modelReadyMs": 1539,
+          "firstFrameReadyMs": 2391,
           "downloadedBytes": 62927124,
           "knownTotalBytes": 62927124
         },
@@ -226,12 +226,12 @@
           "over33ms": 0
         },
         "fight": {
-          "frames": 496,
+          "frames": 493,
           "p50Ms": 6.1,
           "p95Ms": 6.2,
           "over33ms": 1
         },
-        "maxDrawCalls": 522
+        "maxDrawCalls": 512
       },
       "contacts": 1,
       "contactPool": {

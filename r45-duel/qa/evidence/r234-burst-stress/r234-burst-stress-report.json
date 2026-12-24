@@ -723,9 +723,9 @@
         "frames": 210,
         "drawByLayer": {
           "magic": 27,
-          "contact": 136,
+          "contact": 32,
           "summon": 147,
-          "combined": 310
+          "combined": 206
         },
         "frameMs": {
           "p50": 6.099999999999909,
@@ -734,11 +734,11 @@
         },
         "renderMs": {
           "p50": 0.19999999925494194,
-          "p95": 0.8999999985098839,
-          "max": 1,
-          "firstFrameMs": 2.300000000745058
+          "p95": 0.7999999988824129,
+          "max": 1.099999999627471,
+          "firstFrameMs": 1.700000001117587
         },
-        "maxDrawCalls": 177,
+        "maxDrawCalls": 73,
         "finalDrawCalls": 0,
         "geometryCount": 24,
         "textureCount": 0,
@@ -759,9 +759,9 @@
       "label": "per-layer draw-call attribution captured",
       "detail": {
         "magic": 27,
-        "contact": 136,
+        "contact": 32,
         "summon": 147,
-        "combined": 310
+        "combined": 206
       }
     },
     {
@@ -1260,9 +1260,9 @@
       "frames": 210,
       "drawByLayer": {
         "magic": 27,
-        "contact": 136,
+        "contact": 32,
         "summon": 147,
-        "combined": 310
+        "combined": 206
       },
       "frameMs": {
         "p50": 6.099999999999909,
@@ -1271,11 +1271,11 @@
       },
       "renderMs": {
         "p50": 0.19999999925494194,
-        "p95": 0.8999999985098839,
-        "max": 1,
-        "firstFrameMs": 2.300000000745058
+        "p95": 0.7999999988824129,
+        "max": 1.099999999627471,
+        "firstFrameMs": 1.700000001117587
       },
-      "maxDrawCalls": 177,
+      "maxDrawCalls": 73,
       "finalDrawCalls": 0,
       "geometryCount": 24,
       "textureCount": 0,
