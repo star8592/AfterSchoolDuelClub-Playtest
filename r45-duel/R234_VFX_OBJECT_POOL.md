@@ -352,3 +352,29 @@ Evidence: `qa/evidence/r234-burst-stress/r234-burst-stress-report.json` and
   but does not by itself approve the character for production.
 - Local review pages: `r45-duel/qa/character-acting-demo.html` and
   `r45-duel/qa/character-acting-gallery.html`.
+
+### R234.15 — Character art-direction rule and original mage restored
+
+- New hard art-direction gate: **use complete, already-authored characters and
+  their native performances first**. Do not turn an obviously stiff or broken
+  model into a production character by layering procedural idle sway, hand
+  offsets or corrective pose hacks over it. Such work is not an acceptable
+  substitute for authored body mechanics.
+- Food-court aunt M02 remains the movement-quality reference: coherent full-body
+  acting, readable weight shifts and natural hands. Every replacement must meet
+  that quality through its source rig and authored clips before consideration.
+- Reject any candidate with hand/wrist inversion, mesh intersections, clothing
+  holes, missing body surfaces, grey/unlit skin, lost texture maps or broken
+  material assignments. These are release blockers, not polish tasks.
+- The previously integrated iamtechartist Spell VFX Pack woman is the original
+  Techartist mage at `assets/research/mage.glb` (66 bones, 11 native clips,
+  including Idle, Running, Walking, Float and Charged Spell Cast). She had been
+  hidden behind `r226Mage=1`, which explains why she did not appear in normal
+  play. R234 enables her by default after the first arena frame; `r226Mage=off`
+  remains the explicit rollback switch. She appears during mapped spell casts,
+  using her original mesh, clothing, skeleton and animations. No wardrobe or
+  body changes are made in this pass.
+- Legal UI retest on T06 confirmed 66 bones/11 clips, visible player-side mage,
+  source hand anchor, real target UID U3, and cleanup after the cast. The source
+  model and MIT notice are retained. This is a caster actor, not a new gameplay
+  card or a rule-engine change.

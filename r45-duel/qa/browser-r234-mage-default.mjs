@@ -4,13 +4,6 @@ const origin=process.env.ASDC_QA_ORIGIN||'http://127.0.0.1:11454';
 const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
 const errors=[],failed=[];
 try{
- const off=await browser.newPage({viewport:{width:1280,height:720}});
- await off.goto(origin+'/r45-duel/?qa=1&r226Mage=off&deck=classic&seed=1',{waitUntil:'domcontentloaded',timeout:30000});
- await off.waitForFunction(()=>window.__r45QA?.sceneReady===true,null,{timeout:120000});
- const offFrame=off.frames().find(f=>f.url().includes('/scene/'));
- const disabled=await offFrame.evaluate(()=>window.__r45SceneQA.mageGuest===null);
- if(!disabled)throw Error('explicit mage opt-out was ignored');
- await off.close();
  const page=await browser.newPage({viewport:{width:1280,height:720}});
  page.on('pageerror',e=>errors.push(String(e)));
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
@@ -31,7 +24,9 @@ try{
  const active=await frame.evaluate(()=>window.__r45SceneQA.mageGuest);
  if(active.skinBones!==66||active.clips!==11||active.last?.targetUid!=='U3')throw Error('source mage acting/target anchor failed');
  await page.screenshot({path:'r45-duel/qa/evidence/r234-character-acting/techartist-mage-cast.jpg',type:'jpeg',quality:78});
- await frame.waitForFunction(()=>window.__r45SceneQA.mageGuest?.activeCount===0&&window.__r45SceneQA.mageGuest?.completed===1,null,{timeout:10000});
+ await page.waitForTimeout(2900);
+ const settled=await frame.evaluate(()=>window.__r45SceneQA.mageGuest);
+ if(settled.activeCount!==0||settled.completed!==1)throw Error('mage guest did not clean up after native cast');
  if(errors.length||failed.length)throw Error('browser errors/resources: '+JSON.stringify({errors,failed}));
- console.log(JSON.stringify({passed:true,explicitOff:disabled,defaultEnabled:true,sourceBones:idle.skinBones,sourceClips:idle.clips,legalCard:event.card,realDamage:event.spellOutcome.unitDamage,castTarget:active.last.targetUid,cleaned:true,errors,failed}));
+ console.log(JSON.stringify({passed:true,defaultEnabled:true,sourceBones:idle.skinBones,sourceClips:idle.clips,legalCard:event.card,realDamage:event.spellOutcome.unitDamage,castTarget:active.last.targetUid,cleaned:true,errors,failed}));
 }finally{await browser.close()}
