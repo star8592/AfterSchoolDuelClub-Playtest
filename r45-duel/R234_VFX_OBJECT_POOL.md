@@ -378,3 +378,29 @@ Evidence: `qa/evidence/r234-burst-stress/r234-burst-stress-report.json` and
   source hand anchor, real target UID U3, and cleanup after the cast. The source
   model and MIT notice are retained. This is a caster actor, not a new gameplay
   card or a rule-engine change.
+
+### R234.16 — Native-performance readiness is a separate release gate
+
+A second GLB-level audit found an important distinction: the seven R131/R132
+skinned study exports contain weighted rigs but **zero exported animation
+clips**. The `R119_Skeletal_*` sequences observed in the Art Lab are generated
+at runtime by JavaScript track builders; they are not native Blender-authored
+clips embedded in those seven GLBs. Their successful rig/sequence QA therefore
+does not establish the user's required finished-character performance quality.
+
+Consequences:
+- Keep all seven candidate actors strictly behind `qa=1`, `r147ArtLab=on`,
+  and `r146Cast=on`. They are rig-only research assets, not production-ready
+  actors and must not be presented as equivalent to the original M02.
+- Do not promote them based on skin weights, bone count, generated action tests,
+  or screenshots alone.
+- A character is native-performance-ready only when its actual source/export
+  contains authored full-body clips (including rotation/translation tracks on
+  the expected body rig), with verified textures/materials and no hand/mesh/
+  clothing defects. The original Techartist mage and M02 are current positive
+  examples of assets with native clips.
+- The seven pilots require their original Blender action sources to be located
+  and exported intact, or replacement by already-animated complete characters.
+  Do not fabricate their performance tracks in JavaScript as a substitute.
+- Added a regression test that explicitly distinguishes rig-only study pilots
+  from native-animation-ready characters and preserves the public R97 default.

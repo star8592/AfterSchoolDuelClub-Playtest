@@ -43,6 +43,23 @@ test('seven isolated R132/R131 candidates contain real weighted skinned meshes',
   assert.ok(weighted.length>0,id+' has actual joint and weight buffers');
  }
 });
+test('seven skinned study pilots are rig-only, not native-performance-ready assets',()=>{
+ for(const [id,file] of Object.entries(pilots)){
+  const g=readGlb(file);
+  assert.equal((g.animations||[]).length,0,id+' pilot must not be represented as having native authored clips');
+  const skinBound=g.nodes.filter(n=>Number.isInteger(n.skin)&&Number.isInteger(n.mesh));
+  assert.ok(skinBound.length>0,id+' remains a rig-only source study');
+ }
+ // The current runtime R119_Skeletal_* studies are authored in JavaScript,
+ // not exported native Blender clips. They must never silently become the
+ // definition of a production-ready actor.
+ const registry=readFileSync('r45-duel/scene/summon-models.mjs','utf8');
+ assert.match(registry,/R146_SEVEN_SOURCE_CAST/);
+ assert.match(registry,/read\('r147ArtLab'\)==='on'/);
+ assert.match(registry,/read\('r146Cast'\)==='on'/);
+ assert.match(registry,/R97 author-approved films/);
+});
+
 test('canteen aunt remains a positive control for full skeletal acting',()=>{
  const g=readGlb('M02-CafeteriaAunt-ChefHat-Ladle-R114.glb');
  assert.ok(g.nodes.filter(n=>Number.isInteger(n.skin)&&Number.isInteger(n.mesh)).length>=10);
