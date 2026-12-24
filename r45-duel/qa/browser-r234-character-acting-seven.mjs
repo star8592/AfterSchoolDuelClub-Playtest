@@ -13,12 +13,12 @@ try{
   const page=await browser.newPage({viewport:{width,height:900}}),errors=[];
   page.on('pageerror',e=>errors.push('JS '+e.message));
   page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)errors.push('HTTP '+r.status()+' '+r.url().slice(-90));});
-  await page.goto(origin+'/r45-duel/scene/?qa=1&seed=23412&r147ArtLab=on&r146Cast=on&r145ActionCamera=off',{waitUntil:'domcontentloaded',timeout:90000});
+  await page.goto(origin+'/r45-duel/scene/?qa=1&seed=23412&r147ArtLab=on&r146Cast=on&r145ActionCamera=off&r234MaterialSafe=on',{waitUntil:'domcontentloaded',timeout:90000});
   await page.waitForFunction(()=>window.__r45SceneQA?.ready===true,null,{timeout:210000,polling:250});
   const initial=await page.evaluate(()=>({url:location.href,models:window.__r45SceneQA.summonModels,
    gpu:(()=>{const c=document.querySelector('canvas'),g=c?.getContext('webgl2'),e=g?.getExtension('WEBGL_debug_renderer_info');return g?(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)):null})()}));
   check(initial.models.length===12,view+' all twelve summon assets loaded',initial.models.length);
-  for(const id of ids){const m=initial.models.find(x=>x.id===id);check((m?.file?.includes('Skinned-R13')||m?.file?.includes('Skinned-R144')),view+' '+id+' true skinned candidate selected',m);}
+  for(const id of ids){const m=initial.models.find(x=>x.id===id);check((m?.file?.includes('Skinned-R13')||m?.file?.includes('Skinned-R144')||m?.file?.includes('R234-MaterialSafe')),view+' '+id+' true skinned candidate selected',m);}
   const roster=ids.map((id,i)=>({uid:'U234'+(i+1),id,hp:8,attack:3,shield:0}));
   const player=roster.slice(0,4),ai=roster.slice(4);
   await page.evaluate(u=>window.postMessage({type:'ASDC_R45_BOARD',units:u,player:u.player.map(x=>x.id),ai:u.ai.map(x=>x.id)},location.origin),{player,ai});
@@ -43,7 +43,7 @@ try{
   }
   check(readings.every(x=>x.actors.length===7&&x.drawCalls<1750),view+' seven-source acting scene remains bounded',readings.map(x=>x.drawCalls));
   check(errors.length===0,view+' no browser/asset errors',errors);
-  await page.screenshot({path:resolve(dir,view+'-seven-source-acting.png')});
+  await page.screenshot({path:resolve(dir,view+'-seven-source-acting.jpg'),type:'jpeg',quality:78});
   result.views.push({view,gpu:initial.gpu,models:initial.models,readings});await page.close();
  }
  result.passed=true;

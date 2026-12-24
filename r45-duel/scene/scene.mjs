@@ -35,7 +35,7 @@ import {createCardHolograms} from './card-holograms.mjs?v=r233.1';
 import {createHandPlayCards} from './hand-play-cards.mjs';
 import {createSummonPresence} from './summon-presence.mjs?v=r232.1';
 import {faceOpponentYaw} from './summon-orientation.mjs';
-import {preloadSummonModels} from './summon-models.mjs?v=r223.1';
+import {preloadSummonModels} from './summon-models.mjs?v=r234.14';
 import {createLivingCastDirector} from './living-cast-director.mjs';
 import {createArenaLifeWorld} from './arena-life-world.mjs';
 import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs';
@@ -1006,13 +1006,22 @@ function loop(){
  // Keep the old high camera behind explicit ?r104Camera=old rollback only.
  const height=legacyCamera?(narrow?7.65:Math.max(8.35,distance*.66)):
   CAMERA_LOOK_AT.y+distance*(narrow?FRONT_PITCH_PORTRAIT:FRONT_PITCH_DESKTOP);
- camera.position.set(Math.sin(angle)*distance+Math.cos(angle)*arc,
-  height+push*.055,CAMERA_LOOK_AT.z+Math.cos(angle)*distance-Math.sin(angle)*arc);
+ const qaActor=R131_IS_QA()&&r131QaCloseup?
+  summonPresence?.getStudyActorWorldPosition(r131QaCloseup):null;
+ let aimX=CAMERA_LOOK_AT.x,aimY=CAMERA_LOOK_AT.y+push*.07,aimZ=CAMERA_LOOK_AT.z;
+ if(qaActor){
+  // Explicit QA-only turntable: frame one real source actor for art review.
+  // The public battle camera remains permanently wide and never uses this.
+  const qaDistance=narrow?4.9:4.25,qaYaw=qaActor.yaw+r131QaAngle;
+  camera.position.set(qaActor.x+Math.sin(qaYaw)*qaDistance,
+   qaActor.y+1.55,qaActor.z+Math.cos(qaYaw)*qaDistance);
+  aimX=qaActor.x;aimY=qaActor.y+1.05;aimZ=qaActor.z;
+ }else{
+  camera.position.set(Math.sin(angle)*distance+Math.cos(angle)*arc,
+   height+push*.055,CAMERA_LOOK_AT.z+Math.cos(angle)*distance-Math.sin(angle)*arc);
+ }
  choreographyQA.cameraOrbit=Number(arc.toFixed(4));
  choreographyQA.maxOrbit=Math.max(choreographyQA.maxOrbit,Math.abs(arc));
- // Original R124 hero framing stays intact outside this brief front-view
- // audience shot; restore the original camera mathematically every frame.
- let aimX=CAMERA_LOOK_AT.x,aimY=CAMERA_LOOK_AT.y+push*.07,aimZ=CAMERA_LOOK_AT.z;
  r123ShotWeight=0;
  // Do not apply the R145 action camera under any URL or action.
  r145LastShot=null;
@@ -1344,6 +1353,8 @@ function exposeQA(){
    r131QaAngle=degrees*Math.PI/180;return true;
   },
   get studyCloseup(){return r131QaCloseup},
+  get studyCameraMode(){return R131_IS_QA()&&r131QaCloseup?'qa_actor_turntable':'production_wide'},
+  studyActorAnatomy(id){return R131_IS_QA()?summonPresence?.getStudyActorAnatomy(id)||null:null},
   get ready(){return ready},
   get shownCards(){return structuredClone(shownCards)},
   get summonPresence(){return summonPresence?.inspect(camera)||null},

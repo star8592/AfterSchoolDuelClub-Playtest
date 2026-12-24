@@ -59,3 +59,17 @@ test('R234.12 gives Snow/Rain measurable idle lower-body and arm acting',()=>{
  const pair=readFileSync('r45-duel/scene/r135-source-pair-acting.mjs','utf8');
  assert.match(pair,/id==='E03'\?1\.12:1\.16/);
 });
+test('R234 Snow material-safe pilot restores the full weighted head shell behind QA-only opt-in',()=>{
+ const g=readGlb('G02-Snow-Skinned-R234-MaterialSafe-PILOT.glb');
+ const head=g.meshes.find(m=>m.name==='GEO-snow-head');
+ assert.ok(head,'Snow head mesh exists');
+ const vertices=head.primitives.reduce((n,p)=>n+g.accessors[p.attributes.POSITION].count,0);
+ assert.ok(vertices>=3000,`full source head shell retained, got ${vertices}`);
+ assert.ok(head.primitives.every(p=>Number.isInteger(p.attributes.JOINTS_0)&&
+  Number.isInteger(p.attributes.WEIGHTS_0)),'head primitives retain real source skin weights');
+ assert.ok(g.materials.some(m=>m.name?.startsWith('R234_GLTF_')),'temporary glTF-safe material path is identifiable');
+ const source=readFileSync('r45-duel/scene/summon-models.mjs','utf8');
+ assert.match(source,/return qa&&R146_SEVEN_SOURCE_CAST&&read\('r234MaterialSafe'\)==='on'/);
+ assert.match(source,/G02-Snow-Skinned-R234-MaterialSafe-PILOT\.glb/);
+ assert.match(source,/G02:\{file:'G02-Snow-Landing-R97\.glb'/,'public default remains the R97 model');
+});

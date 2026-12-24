@@ -303,3 +303,52 @@ Evidence: `qa/evidence/r234-burst-stress/r234-burst-stress-report.json` and
   art-direction sign-off. Textures/material fidelity, hand pose aesthetics,
   face readability, and whether the choreography feels convincingly natural
   still require visual review before replacing any R97 production asset.
+
+### R234.14 — Snow's missing head-shell export defect found and repaired (2026-12-24)
+
+#### Exact root cause
+- The original Snow source `.blend` contains a 3,719-vertex `GEO-snow-head`
+  mesh with four material slots. All four slots were linked at OBJECT level;
+  the mesh DATA material array contained only empty entries.
+- The R119/R132 GLB export path read the empty DATA slots and silently omitted
+  the two main skin material primitives. The exported head shell was only 142
+  vertices (106 + 36), instead of the full 3,719-vertex source mesh.
+- This was not a skeleton or animation issue. A direct export probe with one
+  Principled material restored 4,033 exported head vertices. The root defect
+  was the source material-slot linkage and unsupported material graph path.
+
+#### Corrected isolated asset
+- Created `G02-Snow-Skinned-R234-MaterialSafe-PILOT.glb` from the original
+  Snow `.blend`, without modifying or saving the author file.
+- Temporary Principled export materials reuse the original diffuse and
+  roughness images; source mesh material slots are copied into DATA linkage.
+- Full head shell now exports as 3,997 + 36 = **4,033 weighted vertices**,
+  versus 142 in R132 (28.4x as many head vertices). All 13 visible source
+  skinned meshes and 293 exported joints remain present.
+- Raw GLB 108.2 MB; image-only compaction produced 16.77 MB (84.5% reduction),
+  with 855 non-image bufferViews verified byte-identical.
+- Added `r234-export-snow-material-safe.py`, restricted to the audited Snow
+  source, with an explicit >=3,000 head-vertex export gate.
+
+#### Runtime and visual QA
+- The repaired model is selected only by the explicit combination
+  `qa=1`, `r147ArtLab=on`, `r146Cast=on`, `r234MaterialSafe=on`.
+- Production `UNIT_MODEL_SPECS.G02` remains `G02-Snow-Landing-R97.glb`; no
+  public asset switch, deployment or merge has occurred.
+- Desktop + portrait QA turntable: **132/132 checks passed** across seven
+  actors and two camera angles. Snow's runtime head mesh reports 3,997 and
+  36 weighted vertices in both layouts.
+- Seven-actor continuous idle retest using the repaired Snow asset: **76/76
+  checks passed**; max draw calls remain 418 desktop / 401 portrait.
+- The repaired Snow asset also passed the full seven-actor Attack/Hit/Celebrate
+  action-cycle retest: **254/254 assertions passed** across desktop and portrait.
+  Snow's three actions were observed on the expected source clips and each
+  returned to `R119_Skeletal_Idle` (return counters 1, 2, 3 in both layouts).
+- The 76/76 continuous idle test and 132/132 camera/anatomy turntable test
+  also pass with the repaired asset selected.
+- Visual sign-off remains separate: inspect Snow eye/face expression,
+  hair/skin transitions, hands and material fidelity in the gallery. The
+  restored head shell resolves the obvious floating/incomplete-head defect,
+  but does not by itself approve the character for production.
+- Local review pages: `r45-duel/qa/character-acting-demo.html` and
+  `r45-duel/qa/character-acting-gallery.html`.
