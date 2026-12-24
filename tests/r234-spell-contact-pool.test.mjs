@@ -9,6 +9,7 @@ class Vector3 {
  set(x,y,z){this.x=x;this.y=y;this.z=z;return this;}
  copy(v){return this.set(v.x,v.y,v.z);}
  clone(){return new Vector3(this.x,this.y,this.z);}
+ setScalar(v){return this.set(v,v,v);}
 }
 class Euler extends Vector3 {set(x,y,z){return super.set(x,y,z);}}
 class Color {
@@ -17,7 +18,8 @@ class Color {
 }
 class Object3D {
  constructor(){this.children=[];this.position=new Vector3();this.rotation=new Euler();
-  this.scale=new Vector3(1,1,1);this.visible=true;this.userData={};}
+  this.scale=new Vector3(1,1,1);this.visible=true;this.userData={};this.matrix={};}
+ updateMatrix(){this.matrix={position:this.position.clone(),rotation:this.rotation.clone(),scale:this.scale.clone()};return this;}
  add(o){if(o.parent)o.parent.remove(o);this.children.push(o);o.parent=this;return this;}
  remove(o){this.children=this.children.filter(x=>x!==o);o.parent=null;return this;}
  removeFromParent(){this.parent?.remove(this);}
@@ -27,11 +29,13 @@ class Group extends Object3D{}
 class Geometry {constructor(){geometryCreated++;}setFromPoints(){return this;}dispose(){geometryDisposed++;}}
 class Material {constructor(args){Object.assign(this,args);materialCreated++;}dispose(){materialDisposed++;}}
 class Mesh extends Object3D {constructor(geometry,material){super();this.geometry=geometry;this.material=material;}}
+class InstancedMesh extends Mesh {constructor(geometry,material,count){super(geometry,material);this.count=count;this.instances=[];this.colors=[];this.instanceMatrix={setUsage(){},needsUpdate:false};}
+ setMatrixAt(i,m){this.instances[i]=m;} setColorAt(i,c){this.colors[i]=c;}}
 class Line extends Mesh{}
 class PointLight extends Object3D {constructor(color,intensity,distance,decay){super();this.color=new Color(color);this.intensity=intensity;this.distance=distance;this.decay=decay;}}
 const geometryNames=['ConeGeometry','OctahedronGeometry','DodecahedronGeometry','TetrahedronGeometry',
  'SphereGeometry','CylinderGeometry','BoxGeometry','TubeGeometry'];
-const THREE={Group,Mesh,Line,PointLight,Color,Vector3,CatmullRomCurve3:class{},
+const THREE={Group,Mesh,InstancedMesh,Line,PointLight,Color,Vector3,Object3D,CatmullRomCurve3:class{},
  MeshBasicMaterial:Material,LineBasicMaterial:Material,BufferGeometry:Geometry,
  AdditiveBlending:2,NormalBlending:1};
 for(const name of geometryNames)THREE[name]=class extends Geometry{};
@@ -88,7 +92,9 @@ test('compact contact retains elemental identity with fewer draw objects for are
  const compact=root.children.find(x=>x.name?.includes('K04')&&x.position.x===1);
  assert.ok(detailed&&compact);
  assert.ok(detailed.children.length>compact.children.length);
- assert.equal(compact.children.length,3);
- assert.ok(compact.children.every(x=>x.material&&x.material.color));
+ assert.equal(compact.children.length,1);
+ assert.equal(compact.children[0].count,3);
+ assert.equal(compact.children[0].colors.length,3);
+ assert.ok(compact.children[0].material&&compact.children[0].material.color);
  fx.dispose();
 });

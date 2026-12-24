@@ -80,9 +80,9 @@ portal variants. It ran two opposite-order waves (200 accepted events total),
 then a representative one-spell / five-target-contacts / one-summon scenario.
 
 - 15/15 stress checks passed; zero browser/module errors.
-- Follow-up adaptive area-contact LOD: 16/16 unit tests passed and 22/22 real
+- Follow-up adaptive area-contact LOD plus target-shard instancing: 16/16 unit tests passed and 22/22 real
   GPU acceptance checks passed on desktop (1440px) and portrait (430px).
-  Full duel fight frame interval P95 remained 6.2 ms desktop / 6.1 ms portrait;
+  Full duel fight frame interval P95 remained 6.2 ms desktop / 6.2 ms portrait;
   0 transport retries and 0 browser errors.
 - All three effect layers returned to zero active effects after expiry; final
   teardown reported zero live Three.js geometries and textures.
@@ -96,8 +96,8 @@ then a representative one-spell / five-target-contacts / one-summon scenario.
   R79 summon portals 147. This identifies target-contact and summon visuals as
   the next batching/LOD optimization candidates under extreme overlap.
 - Representative gameplay scenario after adaptive area-contact LOD (one spell +
-  five compact target contacts + one summon portal): 57 combined draw calls,
-  down from 165 with five full-detail contacts (65.5% fewer). Single-target
+  five compact target contacts + one summon portal): 37 combined draw calls,
+  down from 165 with five full-detail contacts (77.6% fewer). Single-target
   contacts retain their full element-specific geometry; spells hitting more than
   two units use the purpose-built compact silhouette per target.
 - 210-frame warm run: frame interval p50 6.1 ms / p95 6.2 ms / max 12.2 ms;

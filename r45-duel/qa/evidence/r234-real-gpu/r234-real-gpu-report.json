@@ -97,7 +97,7 @@
       "width": 1440,
       "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
       "perf": {
-        "readyMs": 2846,
+        "readyMs": 3135,
         "load": {
           "transport": {
             "active": 0,
@@ -108,24 +108,24 @@
             "failed": 0
           },
           "modelsVerified": 16,
-          "modelReadyMs": 1501,
-          "firstFrameReadyMs": 2353,
+          "modelReadyMs": 1721,
+          "firstFrameReadyMs": 2612,
           "downloadedBytes": 62927124,
           "knownTotalBytes": 62927124
         },
         "idle": {
-          "frames": 201,
+          "frames": 200,
           "p50Ms": 6.1,
           "p95Ms": 6.1,
           "over33ms": 0
         },
         "fight": {
-          "frames": 478,
+          "frames": 479,
           "p50Ms": 6.1,
           "p95Ms": 6.2,
-          "over33ms": 2
+          "over33ms": 3
         },
-        "maxDrawCalls": 553
+        "maxDrawCalls": 539
       },
       "contacts": 1,
       "contactPool": {
@@ -203,7 +203,7 @@
       "width": 430,
       "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
       "perf": {
-        "readyMs": 2904,
+        "readyMs": 2787,
         "load": {
           "transport": {
             "active": 0,
@@ -214,24 +214,24 @@
             "failed": 0
           },
           "modelsVerified": 16,
-          "modelReadyMs": 1643,
-          "firstFrameReadyMs": 2494,
+          "modelReadyMs": 1506,
+          "firstFrameReadyMs": 2359,
           "downloadedBytes": 62927124,
           "knownTotalBytes": 62927124
         },
         "idle": {
           "frames": 201,
           "p50Ms": 6.1,
-          "p95Ms": 6.2,
+          "p95Ms": 6.1,
           "over33ms": 0
         },
         "fight": {
-          "frames": 490,
+          "frames": 496,
           "p50Ms": 6.1,
-          "p95Ms": 6.1,
+          "p95Ms": 6.2,
           "over33ms": 1
         },
-        "maxDrawCalls": 533
+        "maxDrawCalls": 522
       },
       "contacts": 1,
       "contactPool": {

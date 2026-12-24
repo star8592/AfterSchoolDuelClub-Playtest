@@ -23,16 +23,27 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
   parent.add(mesh);mesh.userData.baseOpacity=opacity;
   return mesh;
  }
- function shard(group,color,i,n,shape='crystal'){
+ function shardCloud(group,color,accent,n,shape='crystal'){
   const geom=shape==='flake'?new THREE.OctahedronGeometry(.14,0):
     shape==='leaf'?new THREE.ConeGeometry(.13,.48,5):
     shape==='rock'?new THREE.DodecahedronGeometry(.17,0):
     new THREE.TetrahedronGeometry(.15,0);
-  const obj=add(group,geom,color,.85,i%2===0);
-  const a=i*Math.PI*2/n;
-  obj.position.set(Math.cos(a)*.34,.65+(.21*(i%4)),Math.sin(a)*.32);
-  obj.userData.angle=a;obj.userData.phase=i;obj.userData.role=shape;
-  return obj;
+  const material=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,
+   opacity:.85,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+  const mesh=new THREE.InstancedMesh(geom,material,n);
+  mesh.name='R234_Batched_Target_Shard_Cloud';mesh.frustumCulled=false;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const phases=new Float32Array(n),angles=new Float32Array(n),dummy=new THREE.Object3D();
+  for(let i=0;i<n;i++){
+   const a=i*Math.PI*2/n;angles[i]=a;phases[i]=i;
+   dummy.position.set(Math.cos(a)*.34,.65+(.21*(i%4)),Math.sin(a)*.32);
+   dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();
+   mesh.setMatrixAt(i,dummy.matrix);
+   mesh.setColorAt(i,new THREE.Color(i%2?color:accent));
+  }
+  mesh.instanceMatrix.needsUpdate=true;
+  mesh.userData={role:'batched-shards',baseOpacity:.85,angles,phases,dummy};
+  group.add(mesh);return mesh;
  }
  // Distinct 3D silhouettes and dynamics for each actual element, built
  // entirely from original geometry. The 32 pre-existing casting motifs
@@ -169,11 +180,9 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
   if(['earth','absurd','shadow'].includes(signature.element))shape='rock';
   const count=compact?(reducedMotion?2:3):reducedMotion?5:signature.element==='electric'?11:8;
   // The stable card signature drives individualized burst phase/shape.
-  for(let i=0;i<count;i++){
-   const mote=shard(group,i%2?color:accent,i,count,shape);
-   mote.userData.angle+=variant*.047;
-   parts.push(mote);
-  }
+  const shards=shardCloud(group,color,accent,count,shape);
+  shards.userData.angles=Float32Array.from(shards.userData.angles,a=>a+variant*.047);
+  parts.push(shards);
   if(!compact)addElementForm(group,parts,signature.element,color,accent,variant);
   if(signature.element==='electric'){
    for(let i=0;i<4;i++){
@@ -217,7 +226,26 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
    const frozen=a.element==='ice'||a.element==='time';
    for(const p of a.parts){
     const {role,phase=0,angle=0,baseOpacity=.8}=p.userData;
-    if(role==='bolt'){
+    if(role==='batched-shards'){
+     const radial=frozen?.37:.37+1.17*smooth(t/.72);
+     const {angles,phases,dummy}=p.userData;
+     for(let k=0;k<p.count;k++){
+      const phase=phases[k],angle=angles[k];
+      dummy.position.x=Math.cos(angle)*radial;
+      dummy.position.z=Math.sin(angle)*radial*.75;
+      if(a.element==='water')dummy.position.y=.25+.62*Math.abs(Math.sin(t*9+phase));
+      else if(a.element==='wind')dummy.position.y=.42+t*1.15+.20*Math.sin(t*17+phase);
+      else if(a.element==='fire')dummy.position.y=.45+t*1.37;
+      else if(a.element==='electric')dummy.position.y=.52+.92*Math.abs(Math.sin(t*19+phase));
+      else if(a.element==='earth')dummy.position.y=.84-1.2*smooth(t);
+      else if(frozen)dummy.position.y=.40+(phase%5)*.24;
+      else dummy.position.y=.52+.55*smooth(t)+.12*Math.sin(t*13+phase);
+      dummy.rotation.set(0,0,t*(frozen?.2:5)+(phase*.67));
+      dummy.scale.setScalar((.40+.93*smooth(t/.27))*fade);
+      dummy.updateMatrix();p.setMatrixAt(k,dummy.matrix);
+     }
+     p.instanceMatrix.needsUpdate=true;p.material.opacity=baseOpacity*strength;
+    }else if(role==='bolt'){
      p.visible=t<.69&&(Math.floor(t*21+phase)%3!==0);
      p.material.opacity=baseOpacity*strength;
     }else if(role==='form'){
