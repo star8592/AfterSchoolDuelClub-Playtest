@@ -1,5 +1,5 @@
 import {createPresentationClock} from './r233-presentation-clock.mjs?v=r233.1';
-import {createMageGuest} from './r226-mage-guest.mjs?v=r231.3';
+import {createMageGuest} from './r226-mage-guest.mjs?v=r234.1';
 import {loadEmbeddedModel,modelTransport} from './r223-model-transport.mjs?v=r223.1';
 /**
  * R45 verified card-identity fighter and one-stadium renderer.
@@ -1582,9 +1582,13 @@ try{
  if(slowHintOnReady)slowHintOnReady.hidden=true;
  $('loading').hidden=true;
  ready=true;
- let mageOptIn=PARAMS.get('r226Mage')==='1';
- try{mageOptIn ||=new URLSearchParams(window.parent.location.search).get('r226Mage')==='1'}catch{}
- if(mageOptIn)mageGuest=createMageGuest(THREE,scene,{reducedMotion:reduced});
+ // R234 art-direction correction: use the already-authored Techartist mage
+ // by default. She is loaded once after the arena's first frame and remains
+ // hidden until a mapped magic card is actually cast. Explicit ?r226Mage=off
+ // remains available as a rollback/performance diagnostic.
+ let mageSetting=PARAMS.get('r226Mage');
+ try{mageSetting ||=new URLSearchParams(window.parent.location.search).get('r226Mage')}catch{}
+ if(mageSetting!=='off')mageGuest=createMageGuest(THREE,scene,{reducedMotion:reduced});
  reply('ASDC_R45_SCENE_READY',{originalVRMRigs:actors.length,independentHostVRMRigs:hostSourceActors.length,
   loadedSummonGlbs:summonModels.size,unit3dKinds:14,finalArtApproved:false});
  broadcastCamera();
