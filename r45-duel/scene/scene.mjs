@@ -42,6 +42,7 @@ import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs'
 import {createRenderBudget} from './r207-render-budget.mjs?v=r207.1';
 import {characterMeshCastsShadow} from './r234-shadow-budget.mjs?v=r234.8';
 import {createGpuTimer} from './r234-gpu-timer.mjs?v=r234.10';
+import {createCpuProfiler} from './r234-cpu-profiler.mjs?v=r234.11';
 import {createFlashBus} from './r207-flash-bus.mjs?v=r207.1';
 import {batchHostHairIndices} from './r207-hair-index-batching.mjs?v=r207.1';
 let r207FlashBus=null;
@@ -94,6 +95,7 @@ const PHASES={idle:'人物就位',approach:'双方接近',windup:'蓄力',strike
  counter:'对方反击',retreat:'双方回位',settled:'本次交锋完成'};
 const DURATION=6.45;
 let renderer,scene,camera,clock,actors=[],time=0,playing=false,mode='demo',gpuTimer=null;
+const r234Cpu=createCpuProfiler({windowSize:240,enabled:true});
 // Separate, continuously visible native VRM duelists; the E01/G01 summon
 // bodies remain independently owned by SummonPresence in the arena.
 let duelistHosts=[],hostSourceActors=[];
@@ -971,17 +973,17 @@ function loop(){
   });
  }
  arenaLife.tick(absoluteSeconds,{quiet:playing});
- actors.forEach(a=>reactActor(a,t,absoluteSeconds));
- updateDuelistHosts(absoluteSeconds);
+ r234Cpu.measure('host-and-summon-actor-reactions',()=>actors.forEach(a=>reactActor(a,t,absoluteSeconds)));
+ r234Cpu.measure('duelist-host-pose-and-face',()=>updateDuelistHosts(absoluteSeconds));
  duelEffects?.update({absoluteSec:absoluteSeconds,fightTime:t,playing,
    visible:actors.map(a=>a.pivot.visible),
    reducedMotion:reduced});
  podiumCards?.update(absoluteSeconds,playing,camera.aspect<.95);
  handCards?.update(absoluteSeconds,camera);
- summonPresence?.update(absoluteSeconds,camera,{cinematic:playing});
+ r234Cpu.measure('summon-presence-and-board-actors',()=>summonPresence?.update(absoluteSeconds,camera,{cinematic:playing}));
  // Resolve moving spell anchors after the current frame has posed the actors.
- mageGuest?.update(absoluteSeconds);
- magicArsenal?.update(absoluteSeconds);
+ r234Cpu.measure('mage-guest-pose',()=>mageGuest?.update(absoluteSeconds));
+ r234Cpu.measure('magic-arsenal-animation',()=>magicArsenal?.update(absoluteSeconds));
  r207FlashBus?.update();
  // Deliberate single slow push-in during actual contact. No shake or
  // random camera jitter. Stays inside the same view and card layout.
@@ -1072,7 +1074,7 @@ function loop(){
    geometries:renderer.info.memory.geometries,
    shaderPrograms:renderer.info.programs?.length??null,
    presentationClock:presentationClock.stats,renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),
-   gpuTimer:gpuTimer?.stats??{supported:false},spellLighting:r207FlashBus?.stats,
+   gpuTimer:gpuTimer?.stats??{supported:false},cpuProfiler:r234Cpu.snapshot(),spellLighting:r207FlashBus?.stats,
    hostHairBatch:duelistHosts.map(h=>({id:h.id,...h.hairBatch})),
    summonHairBatch:actors.map(a=>({id:a.id,...a.hairBatch})),
    vfx:{magic:magicArsenal?.stats,contact:spellContactFX?.stats,

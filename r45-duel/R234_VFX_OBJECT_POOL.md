@@ -206,3 +206,27 @@ Evidence: `qa/evidence/r234-burst-stress/r234-burst-stress-report.json` and
   compositing, CPU animation, asset decode, or display presentation latency.
   The next slice must profile CPU actor/skeleton updates separately and obtain
   physical Android/iPhone results before any release decision.
+
+## R234.11 — CPU animation section profiler (2026-12-24)
+
+- Added a bounded 240-frame rolling CPU profiler for host/summon reactions,
+  duelist host pose/face, board summon presence, mage guest pose and magic
+  arsenal animation. It records p50/p95/max/mean wall time and call counts.
+- Instrumentation is synchronous and non-blocking; it does not change animation
+  rates, pose ownership, skeleton updates, or visual quality.
+- Added unit tests for bounded sample windows, exception-safe measurement and
+  disabled mode. `node --test tests/*.test.mjs`: 27/27 passed.
+- Real RTX 5070 Ti browser acceptance: 26/26 checks passed. Desktop duel host
+  pose/face CPU p50/p95 0.2/0.3ms (max 1.9ms); portrait 0.2/0.3ms (max 1.5ms).
+  Host/summon reactions p95 0.1ms; board presence p95 below 0.1ms in this
+  single-card scenario. GPU p95 0.820ms desktop / 0.800ms portrait.
+- Fight frame interval p95 6.1ms desktop / 6.1ms portrait; no browser errors.
+- Interpretation: current measured desktop workload does not justify reducing
+  animation fidelity or lowering update frequency. The largest observed CPU
+  section is host pose/face, but it is still sub-millisecond at P95. The test
+  scenario has limited board-unit population, so crowded-board CPU profiling
+  remains necessary before changing animation scheduling.
+- Next slice: populate a maximum legal board (both sides, five units each),
+  profile individual source mixers / bone controllers / life rigs, then only
+  optimize measured hot paths. Preserve idle breathing, gaze, gestures,
+  attack/recoil choreography and full-rate active combat animation.

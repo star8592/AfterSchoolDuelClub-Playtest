@@ -48,6 +48,10 @@
     },
     {
       "pass": true,
+      "label": "desktop CPU actor/board/effect section timings available"
+    },
+    {
+      "pass": true,
       "label": "desktop host-only 3D inset avoids duplicate stadium rendering, no JS/HTTP errors"
     },
     {
@@ -96,6 +100,10 @@
     },
     {
       "pass": true,
+      "label": "portrait CPU actor/board/effect section timings available"
+    },
+    {
+      "pass": true,
       "label": "portrait host-only 3D inset avoids duplicate stadium rendering, no JS/HTTP errors"
     }
   ],
@@ -105,7 +113,7 @@
       "width": 1440,
       "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
       "perf": {
-        "readyMs": 2889,
+        "readyMs": 2943,
         "load": {
           "transport": {
             "active": 0,
@@ -116,33 +124,79 @@
             "failed": 0
           },
           "modelsVerified": 16,
-          "modelReadyMs": 1529,
-          "firstFrameReadyMs": 2382,
+          "modelReadyMs": 1591,
+          "firstFrameReadyMs": 2443,
           "downloadedBytes": 62927124,
           "knownTotalBytes": 62927124
         },
         "gpuTimer": {
           "supported": true,
           "samples": 120,
-          "p50Ms": 0.789,
-          "p95Ms": 0.843,
-          "pending": 1,
+          "p50Ms": 0.785,
+          "p95Ms": 0.82,
+          "pending": 2,
           "active": false,
-          "completed": 613,
+          "completed": 604,
           "disjoint": 0,
           "dropped": 0,
           "failed": 0
         },
+        "cpuProfiler": {
+          "enabled": true,
+          "totalCalls": 3040,
+          "sections": {
+            "host-and-summon-actor-reactions": {
+              "samples": 240,
+              "calls": 608,
+              "p50Ms": 0,
+              "p95Ms": 0.1,
+              "maxMs": 0.3,
+              "meanMs": 0.028
+            },
+            "duelist-host-pose-and-face": {
+              "samples": 240,
+              "calls": 608,
+              "p50Ms": 0.2,
+              "p95Ms": 0.3,
+              "maxMs": 1.9,
+              "meanMs": 0.186
+            },
+            "summon-presence-and-board-actors": {
+              "samples": 240,
+              "calls": 608,
+              "p50Ms": 0,
+              "p95Ms": 0,
+              "maxMs": 0.6,
+              "meanMs": 0.004
+            },
+            "mage-guest-pose": {
+              "samples": 240,
+              "calls": 608,
+              "p50Ms": 0,
+              "p95Ms": 0,
+              "maxMs": 0,
+              "meanMs": 0
+            },
+            "magic-arsenal-animation": {
+              "samples": 240,
+              "calls": 608,
+              "p50Ms": 0,
+              "p95Ms": 0.1,
+              "maxMs": 0.2,
+              "meanMs": 0.008
+            }
+          }
+        },
         "idle": {
-          "frames": 202,
+          "frames": 200,
           "p50Ms": 6.1,
           "p95Ms": 6.1,
           "over33ms": 0
         },
         "fight": {
-          "frames": 483,
+          "frames": 480,
           "p50Ms": 6.1,
-          "p95Ms": 6.2,
+          "p95Ms": 6.1,
           "over33ms": 2
         },
         "maxDrawCalls": 529
@@ -223,7 +277,7 @@
       "width": 430,
       "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
       "perf": {
-        "readyMs": 2787,
+        "readyMs": 2833,
         "load": {
           "transport": {
             "active": 0,
@@ -234,33 +288,79 @@
             "failed": 0
           },
           "modelsVerified": 16,
-          "modelReadyMs": 1533,
-          "firstFrameReadyMs": 2385,
+          "modelReadyMs": 1582,
+          "firstFrameReadyMs": 2433,
           "downloadedBytes": 62927124,
           "knownTotalBytes": 62927124
         },
         "gpuTimer": {
           "supported": true,
           "samples": 120,
-          "p50Ms": 0.545,
-          "p95Ms": 0.6,
-          "pending": 2,
+          "p50Ms": 0.512,
+          "p95Ms": 0.8,
+          "pending": 1,
           "active": false,
-          "completed": 633,
+          "completed": 636,
           "disjoint": 0,
           "dropped": 0,
           "failed": 0
         },
+        "cpuProfiler": {
+          "enabled": true,
+          "totalCalls": 3190,
+          "sections": {
+            "host-and-summon-actor-reactions": {
+              "samples": 240,
+              "calls": 638,
+              "p50Ms": 0,
+              "p95Ms": 0.1,
+              "maxMs": 0.1,
+              "meanMs": 0.023
+            },
+            "duelist-host-pose-and-face": {
+              "samples": 240,
+              "calls": 638,
+              "p50Ms": 0.2,
+              "p95Ms": 0.3,
+              "maxMs": 1.5,
+              "meanMs": 0.182
+            },
+            "summon-presence-and-board-actors": {
+              "samples": 240,
+              "calls": 638,
+              "p50Ms": 0,
+              "p95Ms": 0,
+              "maxMs": 0.4,
+              "meanMs": 0.004
+            },
+            "mage-guest-pose": {
+              "samples": 240,
+              "calls": 638,
+              "p50Ms": 0,
+              "p95Ms": 0,
+              "maxMs": 0.1,
+              "meanMs": 0
+            },
+            "magic-arsenal-animation": {
+              "samples": 240,
+              "calls": 638,
+              "p50Ms": 0,
+              "p95Ms": 0,
+              "maxMs": 0.2,
+              "meanMs": 0.005
+            }
+          }
+        },
         "idle": {
-          "frames": 201,
+          "frames": 200,
           "p50Ms": 6.1,
           "p95Ms": 6.1,
           "over33ms": 0
         },
         "fight": {
-          "frames": 490,
+          "frames": 492,
           "p50Ms": 6.1,
-          "p95Ms": 6.2,
+          "p95Ms": 6.1,
           "over33ms": 1
         },
         "maxDrawCalls": 512
