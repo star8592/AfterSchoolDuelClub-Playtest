@@ -281,3 +281,25 @@ Evidence: `qa/evidence/r234-burst-stress/r234-burst-stress-report.json` and
   orientation, full-body silhouette, expressive timing and whether the
   acting is genuinely natural rather than merely moving. The isolated preview
   is `r45-duel/qa/character-acting-demo.html`.
+
+### R234.13 — seven-actor action-cycle verification (2026-12-24)
+
+- Added `browser-r234-seven-actor-action-sequences.mjs` to drive the actual
+  source-rig `studyAction` entry point for all seven opt-in high-poly actors.
+- Desktop 1440px and portrait 430px each exercised Attack, Hit and Celebrate
+  on E03, E04, G02, G03, G04, T03 and T04.
+- **254/254 browser assertions passed**, with no JS or HTTP errors.
+- Every actor produced its authored source clip (not just a root transform),
+  retained opponent-facing orientation and grounded shoe contact, and the
+  sequencer returned through Idle after each action. Character-specific idle
+  gestures may start again afterwards; those are intentional personality
+  events, not a stuck combat clip.
+- Captured 42 per-action screenshots (7 actors × 3 actions × 2 viewports) and
+  a machine-readable action-cycle report under
+  `r45-duel/qa/evidence/r234-character-acting/`.
+- The action-cycle test complements the 76/76 seven-actor continuous-idle
+  checks. Repository Node tests remain 31/31 passing.
+- This remains an engineering/animation-controller acceptance, not a human
+  art-direction sign-off. Textures/material fidelity, hand pose aesthetics,
+  face readability, and whether the choreography feels convincingly natural
+  still require visual review before replacing any R97 production asset.
