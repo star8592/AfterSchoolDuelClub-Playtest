@@ -902,9 +902,13 @@ function loop(){
   const d=pending.descriptor;
   const targets=d.unitDamage>0?
    summonPresence?.spellWorldAnchors?.(d.victim,d.targetUids)||[]:[];
+  // Area spells can hit up to five units at once. Preserve the full authored
+  // contact on single targets; use the dedicated compact silhouette for
+  // multi-target bursts so one spell does not multiply 20+ meshes per victim.
+  const compactAreaContact=pending.nativeVisual||targets.length>2;
   if(d.unitDamage>0&&d.targetUids.length){
    summonPresence?.reactToSpell?.(d.victim,d.targetUids,absoluteSeconds,d.element);
-   for(const t of targets)spellContactFX?.play(d,t,absoluteSeconds,{kind:'unit',compact:pending.nativeVisual});
+   for(const t of targets)spellContactFX?.play(d,t,absoluteSeconds,{kind:'unit',compact:compactAreaContact});
   }
   if(d.directDamage>0){
    hostHits[d.victim]={time:absoluteSeconds,damage:d.directDamage,element:d.element};

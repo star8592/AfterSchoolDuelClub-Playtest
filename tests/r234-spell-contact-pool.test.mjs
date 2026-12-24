@@ -76,3 +76,19 @@ test('pool stays bounded and evicts old effects with disposal',()=>{
  fx.dispose();
  assert.equal(fx.stats.poolSize,0);
 });
+
+
+test('compact contact retains elemental identity with fewer draw objects for area hits',()=>{
+ const fx=createSpellContactFX(THREE,scene);
+ const signature=SPELL_SIGNATURES.K04;
+ assert.equal(fx.play(signature,{x:0,y:0,z:0},0,{kind:'unit',compact:false}),true);
+ assert.equal(fx.play(signature,{x:1,y:0,z:0},0,{kind:'unit',compact:true}),true);
+ const root=scene.children.at(-1);
+ const detailed=root.children.find(x=>x.name?.includes('K04')&&x.position.x===0);
+ const compact=root.children.find(x=>x.name?.includes('K04')&&x.position.x===1);
+ assert.ok(detailed&&compact);
+ assert.ok(detailed.children.length>compact.children.length);
+ assert.equal(compact.children.length,3);
+ assert.ok(compact.children.every(x=>x.material&&x.material.color));
+ fx.dispose();
+});

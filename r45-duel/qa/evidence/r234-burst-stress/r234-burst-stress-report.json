@@ -612,8 +612,8 @@
         },
         "render": {
           "frame": 217,
-          "calls": 143,
-          "triangles": 6082,
+          "calls": 37,
+          "triangles": 2138,
           "points": 272,
           "lines": 9
         }
@@ -729,20 +729,20 @@
         },
         "frameMs": {
           "p50": 6.099999999999909,
-          "p95": 6.199999999999818,
-          "max": 12.200000000000045
+          "p95": 6.2000000000000455,
+          "max": 6.2000000000000455
         },
         "renderMs": {
-          "p50": 0.19999999925494194,
-          "p95": 2.100000001490116,
-          "max": 2.300000000745058,
-          "firstFrameMs": 2.900000000372529
+          "p50": 0.2000000011175871,
+          "p95": 2,
+          "max": 2.200000001117587,
+          "firstFrameMs": 3
         },
         "maxDrawCalls": 289,
         "finalDrawCalls": 0,
         "geometryCount": 24,
         "textureCount": 0,
-        "realisticOneSpellFiveTargetsOneSummonDrawCalls": 165,
+        "realisticOneSpellFiveTargetsOneSummonDrawCalls": 57,
         "postDisposeMemory": {
           "geometries": 0,
           "textures": 0
@@ -751,8 +751,8 @@
     },
     {
       "pass": true,
-      "label": "one real spell plus five target contacts and one summon stays within 220 draw calls",
-      "detail": 165
+      "label": "one real spell plus five compact area contacts and one summon stays within 120 draw calls",
+      "detail": 57
     },
     {
       "pass": true,
@@ -769,8 +769,8 @@
       "label": "GPU browser frame interval P95 below 33.4ms",
       "detail": {
         "p50": 6.099999999999909,
-        "p95": 6.199999999999818,
-        "max": 12.200000000000045
+        "p95": 6.2000000000000455,
+        "max": 6.2000000000000455
       }
     },
     {
@@ -1250,8 +1250,8 @@
       },
       "render": {
         "frame": 217,
-        "calls": 143,
-        "triangles": 6082,
+        "calls": 37,
+        "triangles": 2138,
         "points": 272,
         "lines": 9
       }
@@ -1266,20 +1266,20 @@
       },
       "frameMs": {
         "p50": 6.099999999999909,
-        "p95": 6.199999999999818,
-        "max": 12.200000000000045
+        "p95": 6.2000000000000455,
+        "max": 6.2000000000000455
       },
       "renderMs": {
-        "p50": 0.19999999925494194,
-        "p95": 2.100000001490116,
-        "max": 2.300000000745058,
-        "firstFrameMs": 2.900000000372529
+        "p50": 0.2000000011175871,
+        "p95": 2,
+        "max": 2.200000001117587,
+        "firstFrameMs": 3
       },
       "maxDrawCalls": 289,
       "finalDrawCalls": 0,
       "geometryCount": 24,
       "textureCount": 0,
-      "realisticOneSpellFiveTargetsOneSummonDrawCalls": 165,
+      "realisticOneSpellFiveTargetsOneSummonDrawCalls": 57,
       "postDisposeMemory": {
         "geometries": 0,
         "textures": 0

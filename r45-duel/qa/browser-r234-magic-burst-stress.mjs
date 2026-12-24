@@ -88,7 +88,7 @@ try{
   const contact2=createSpellContactFX(THREE,scene,{flashBus:bus2});
   const elemental2=createElementalVfx(THREE,scene,{flashBus:bus2});
   magic2.play({type:'ASDC_R81_SPELL_RESULT',card:'K04',effect:CARDS.find(c=>c.id==='K04').effect,side:'player',serial:9001,damage:0,directDamage:0},0);
-  for(const id of ['K04','K05','K06','S03','S04'])contact2.play(SPELL_SIGNATURES[id],{x:5,y:.5,z:0},0,{kind:'unit'});
+  for(const id of ['K04','K05','K06','S03','S04'])contact2.play(SPELL_SIGNATURES[id],{x:5,y:.5,z:0},0,{kind:'unit',compact:true});
   elemental2.playCard({id:'E01',kind:BY_ID.E01.kind,side:'ai'},0);
   renderer.render(scene,camera);const realisticDrawCalls=renderer.info.render.calls;
   magic2.update(.05);contact2.update(.05);elemental2.update(.05);bus2.update();renderer.render(scene,camera);
@@ -109,7 +109,7 @@ try{
  check(result.final.magic.active===0&&result.final.contact.active===0&&result.final.elemental.active===0,'all effects inactive after teardown',result.final);
  check(result.realisticPools.magic.played===1&&result.realisticPools.contact.spawned===5&&result.realisticPools.summon.played===1,'realistic gameplay scenario uses one spell, five hits and one summoned unit',result.realisticPools);
  check(result.perf.maxDrawCalls<=430,'46+46+8 synthetic simultaneous stress remains bounded',result.perf);
- check(result.perf.realisticOneSpellFiveTargetsOneSummonDrawCalls<=220,'one real spell plus five target contacts and one summon stays within 220 draw calls',result.perf.realisticOneSpellFiveTargetsOneSummonDrawCalls);
+ check(result.perf.realisticOneSpellFiveTargetsOneSummonDrawCalls<=120,'one real spell plus five compact area contacts and one summon stays within 120 draw calls',result.perf.realisticOneSpellFiveTargetsOneSummonDrawCalls);
  check(result.perf.drawByLayer.magic>0&&result.perf.drawByLayer.contact>0&&result.perf.drawByLayer.summon>0,'per-layer draw-call attribution captured',result.perf.drawByLayer);
  check(result.perf.frameMs.p95<33.4,'GPU browser frame interval P95 below 33.4ms',result.perf.frameMs);
  check(result.perf.postDisposeMemory.geometries===0&&result.perf.postDisposeMemory.textures===0,'all GPU geometries and textures released after teardown',result.perf.postDisposeMemory);
