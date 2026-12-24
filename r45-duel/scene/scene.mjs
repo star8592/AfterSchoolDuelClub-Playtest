@@ -41,6 +41,7 @@ import {createArenaLifeWorld} from './arena-life-world.mjs';
 import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs';
 import {createRenderBudget} from './r207-render-budget.mjs?v=r207.1';
 import {characterMeshCastsShadow} from './r234-shadow-budget.mjs?v=r234.8';
+import {createGpuTimer} from './r234-gpu-timer.mjs?v=r234.10';
 import {createFlashBus} from './r207-flash-bus.mjs?v=r207.1';
 import {batchHostHairIndices} from './r207-hair-index-batching.mjs?v=r207.1';
 let r207FlashBus=null;
@@ -92,7 +93,7 @@ window.__ASDC_PERF_METRICS={sampleFrames:0,frameP50Ms:null,frameP95Ms:null,
 const PHASES={idle:'人物就位',approach:'双方接近',windup:'蓄力',strike:'我方攻击',
  counter:'对方反击',retreat:'双方回位',settled:'本次交锋完成'};
 const DURATION=6.45;
-let renderer,scene,camera,clock,actors=[],time=0,playing=false,mode='demo';
+let renderer,scene,camera,clock,actors=[],time=0,playing=false,mode='demo',gpuTimer=null;
 // Separate, continuously visible native VRM duelists; the E01/G01 summon
 // bodies remain independently owned by SummonPresence in the arena.
 let duelistHosts=[],hostSourceActors=[];
@@ -311,6 +312,7 @@ function checkIncoming(payload){
 function makeScene(){
  scene=new THREE.Scene();scene.background=new THREE.Color('#192b42');scene.fog=new THREE.Fog('#192b42',17,49);
  renderer=new THREE.WebGLRenderer({canvas:$('battle-canvas'),alpha:false,antialias:true,powerPreference:'high-performance'});
+ gpuTimer=createGpuTimer(renderer.getContext());
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  // R124: cache the last directional shadow between scheduled updates; the
@@ -861,6 +863,7 @@ function play(payload){
 function loop(){
  requestAnimationFrame(loop);
  if(!renderer||!ready)return;
+ gpuTimer?.poll();
  const frameNow=performance.now();
  if(perfLastFrameAt){
   perfFrameMs[perfFrameCount%PERF_WINDOW]=Math.min(1000,frameNow-perfLastFrameAt);
@@ -1043,7 +1046,8 @@ function loop(){
    shadowAccumulator%=period;shadowPassRequests++;
   }
  }
- renderer.render(scene,camera);
+ const timedGpuFrame=gpuTimer?.begin()??false;
+ try{renderer.render(scene,camera);}finally{if(timedGpuFrame)gpuTimer.end();}
  // Exactly one full-arena render; no portrait inset or second GPU pass.
  const currentDraws=renderer.info.render.calls;
  heroLens.visible=false;heroLens.side=null;heroLens.phase='idle';
@@ -1067,7 +1071,8 @@ function loop(){
    triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,
    geometries:renderer.info.memory.geometries,
    shaderPrograms:renderer.info.programs?.length??null,
-   presentationClock:presentationClock.stats,renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),spellLighting:r207FlashBus?.stats,
+   presentationClock:presentationClock.stats,renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),
+   gpuTimer:gpuTimer?.stats??{supported:false},spellLighting:r207FlashBus?.stats,
    hostHairBatch:duelistHosts.map(h=>({id:h.id,...h.hairBatch})),
    summonHairBatch:actors.map(a=>({id:a.id,...a.hairBatch})),
    vfx:{magic:magicArsenal?.stats,contact:spellContactFX?.stats,

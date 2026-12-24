@@ -44,6 +44,10 @@
     },
     {
       "pass": true,
+      "label": "desktop asynchronous GPU timer-query samples available"
+    },
+    {
+      "pass": true,
       "label": "desktop host-only 3D inset avoids duplicate stadium rendering, no JS/HTTP errors"
     },
     {
@@ -88,6 +92,10 @@
     },
     {
       "pass": true,
+      "label": "portrait asynchronous GPU timer-query samples available"
+    },
+    {
+      "pass": true,
       "label": "portrait host-only 3D inset avoids duplicate stadium rendering, no JS/HTTP errors"
     }
   ],
@@ -97,7 +105,7 @@
       "width": 1440,
       "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
       "perf": {
-        "readyMs": 3016,
+        "readyMs": 2889,
         "load": {
           "transport": {
             "active": 0,
@@ -108,22 +116,34 @@
             "failed": 0
           },
           "modelsVerified": 16,
-          "modelReadyMs": 1596,
-          "firstFrameReadyMs": 2500,
+          "modelReadyMs": 1529,
+          "firstFrameReadyMs": 2382,
           "downloadedBytes": 62927124,
           "knownTotalBytes": 62927124
         },
+        "gpuTimer": {
+          "supported": true,
+          "samples": 120,
+          "p50Ms": 0.789,
+          "p95Ms": 0.843,
+          "pending": 1,
+          "active": false,
+          "completed": 613,
+          "disjoint": 0,
+          "dropped": 0,
+          "failed": 0
+        },
         "idle": {
-          "frames": 199,
+          "frames": 202,
           "p50Ms": 6.1,
           "p95Ms": 6.1,
           "over33ms": 0
         },
         "fight": {
-          "frames": 458,
+          "frames": 483,
           "p50Ms": 6.1,
           "p95Ms": 6.2,
-          "over33ms": 3
+          "over33ms": 2
         },
         "maxDrawCalls": 529
       },
@@ -203,7 +223,7 @@
       "width": 430,
       "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
       "perf": {
-        "readyMs": 2972,
+        "readyMs": 2787,
         "load": {
           "transport": {
             "active": 0,
@@ -214,22 +234,34 @@
             "failed": 0
           },
           "modelsVerified": 16,
-          "modelReadyMs": 1681,
-          "firstFrameReadyMs": 2537,
+          "modelReadyMs": 1533,
+          "firstFrameReadyMs": 2385,
           "downloadedBytes": 62927124,
           "knownTotalBytes": 62927124
         },
+        "gpuTimer": {
+          "supported": true,
+          "samples": 120,
+          "p50Ms": 0.545,
+          "p95Ms": 0.6,
+          "pending": 2,
+          "active": false,
+          "completed": 633,
+          "disjoint": 0,
+          "dropped": 0,
+          "failed": 0
+        },
         "idle": {
-          "frames": 100,
-          "p50Ms": 12.1,
-          "p95Ms": 18.1,
+          "frames": 201,
+          "p50Ms": 6.1,
+          "p95Ms": 6.1,
           "over33ms": 0
         },
         "fight": {
-          "frames": 438,
+          "frames": 490,
           "p50Ms": 6.1,
           "p95Ms": 6.2,
-          "over33ms": 2
+          "over33ms": 1
         },
         "maxDrawCalls": 512
       },

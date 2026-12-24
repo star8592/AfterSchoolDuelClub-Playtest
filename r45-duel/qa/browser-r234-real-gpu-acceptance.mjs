@@ -77,6 +77,7 @@ try{
     events:window.__r45QA.events.filter(e=>e.type==='card_play'&&e.card==='K01'),
     hit:q.hostHits.ai,fx:q.spellContactFX,magic:q.magicArsenal,contacts:q.r121ContactReceipts,
     voices:window.__r45QA.audio?.voiceVariantHistory||[],probe:w.__r124Probe,
+    gpuTimer:w.__ASDC_PERF_METRICS?.gpuTimer??null,
     load:w.__ASDC_LOAD_METRICS||null};
   });
   check(state.hp.ai===19&&state.events.length===1&&state.events[0].spellOutcome?.directDamage===1,
@@ -91,12 +92,15 @@ try{
    view+' no obstructive camera inset + actual painted card + source finger grasp',state.probe);
   check(state.voices.some(x=>x.id==='HOST_AI'&&x.kind==='hurt'),
    view+' actor hurt voice triggered by rules',state.voices);
+  check(state.gpuTimer?.supported===true&&state.gpuTimer.samples>0&&
+   Number.isFinite(state.gpuTimer.p50Ms)&&Number.isFinite(state.gpuTimer.p95Ms),
+   view+' asynchronous GPU timer-query samples available',state.gpuTimer);
   // Preserve the single-wide-arena composition and stay below the old inset peak (~1211).
   // Frame-time P95 is observed rather than hard-gated (CI GPUs vary).
   check(state.probe.maxDraw<1050&&errors.length===0,
    view+' host-only 3D inset avoids duplicate stadium rendering, no JS/HTTP errors',
    {draw:state.probe.maxDraw,errors});
-  const perf={readyMs,load:state.load,
+  const perf={readyMs,load:state.load,gpuTimer:state.gpuTimer,
    idle:{frames:state.probe.idle.length,p50Ms:pctl(state.probe.idle,.5),
     p95Ms:pctl(state.probe.idle,.95),over33ms:state.probe.idle.filter(x=>x>33.3).length},
    fight:{frames:state.probe.fight.length,p50Ms:pctl(state.probe.fight,.5),

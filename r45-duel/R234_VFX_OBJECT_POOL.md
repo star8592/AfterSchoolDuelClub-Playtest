@@ -180,3 +180,29 @@ Evidence: `qa/evidence/r234-burst-stress/r234-burst-stress-report.json` and
 - The 43.75% figure is the mathematical maximum sprite-area reduction at the
   cap, not a measured whole-frame GPU-time improvement. GPU timer-query and
   physical mobile profiling remain outstanding.
+
+## R234.10 — asynchronous GPU timer-query instrumentation (2026-12-24)
+
+- Added WebGL2 `EXT_disjoint_timer_query_webgl2` instrumentation around the
+  single full-arena `renderer.render` call. Queries are polled asynchronously;
+  the render loop never waits for a result and caps outstanding queries at 6.
+- Disjoint samples are discarded; unsupported contexts fail closed. Reports
+  p50/p95 GPU render time, completed sample count, pending queries, disjoint,
+  dropped and failed counts through `window.__ASDC_PERF_METRICS.gpuTimer`.
+- Added fake-WebGL regression tests for asynchronous completion, query bounds,
+  disjoint invalidation, cleanup and unsupported contexts.
+- `node --test tests/*.test.mjs`: 25/25 passed; scene syntax and diff checks
+  passed.
+- Real RTX 5070 Ti browser acceptance: 24/24 checks passed. Desktop GPU
+  render p50/p95 0.789/0.843 ms (120-sample window, 613 completed queries,
+  zero disjoint/dropped/failed); portrait viewport p50/p95 0.545/0.600 ms
+  (120-sample window, 633 completed queries, zero disjoint/dropped/failed).
+- CPU-visible frame interval fight P95 remained 6.2 ms desktop and 6.2 ms
+  portrait. These are RTX desktop observations, not phone performance claims.
+- Burst stress: 15/15 passed; all 46 spells, 46 contacts and 8 summon variants
+  exercised twice; no rule mutations; teardown returned geometry/texture
+  counts to zero.
+- GPU timer measures the WebGL renderer command interval, not browser
+  compositing, CPU animation, asset decode, or display presentation latency.
+  The next slice must profile CPU actor/skeleton updates separately and obtain
+  physical Android/iPhone results before any release decision.
