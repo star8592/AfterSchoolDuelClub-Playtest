@@ -112,20 +112,28 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     });
     return new THREE.Points(geo,mat);
   }
-  function bolt(parent,col,seed){
-    const count=9,positions=new Float32Array(count*3);
+  function boltBundle(parent,col,seed){
+    // Three animated branches share one LineSegments draw call.
+    const branches=3,steps=9,positions=new Float32Array(branches*(steps-1)*2*3);
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
-    const line=new THREE.Line(geo,new THREE.LineBasicMaterial({
+    const line=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({
       color:col,transparent:true,opacity:1,depthWrite:false,blending:blend
     }));
     parent.add(line);
     const update=(t)=>{
-      for(let i=0;i<count;i++){
-        const u=i/(count-1),jitter=(hash(i+Math.floor(t*21)*11,seed)-.5)*.28;
-        positions[3*i]=u*1.7-0.85;
-        positions[3*i+1]=1.8-u*1.03+(i===0||i===count-1?0:jitter);
-        positions[3*i+2]=.15+Math.sin(u*11+t*4)*.17;
+      let cursor=0;
+      for(let branch=0;branch<branches;branch++){
+        const angle=branch*Math.PI*2/branches;
+        for(let i=0;i<steps-1;i++)for(let endpoint=0;endpoint<2;endpoint++){
+          const k=i+endpoint,u=k/(steps-1);
+          const jitter=(hash(k+Math.floor(t*21)*11,seed+branch*17)-.5)*.28;
+          const x=u*1.7-.85,z=.15+Math.sin(u*11+t*4+branch)*.17;
+          const c=Math.cos(angle),sn=Math.sin(angle);
+          positions[cursor++]=x*c-z*sn;
+          positions[cursor++]=1.8-u*1.03+(k===0||k===steps-1?0:jitter);
+          positions[cursor++]=x*sn+z*c;
+        }
       }
       geo.attributes.position.needsUpdate=true;
     };
@@ -176,24 +184,27 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     vortex.position.set(0,1.12,-.40);
     vortex.visible=kind==='portal';
     group.add(vortex);
-    const shards=[];
+    // Seven independently animated/tinted crystal shards, one GPU draw.
+    const shardMaterial=makeMat(0xffffff,.8);
+    const shards=new THREE.InstancedMesh(shardGeo,shardMaterial,7);
+    shards.name='R234_R79_Batched_Elemental_Shards';
+    shards.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const shardDummy=new THREE.Object3D();
     for(let i=0;i<7;i++){
       const a=i*Math.PI*2/7;
-      const mesh=new THREE.Mesh(shardGeo,makeMat(palette[i%3],.8));
-      mesh.position.set(Math.cos(a)*.75,.42,Math.sin(a)*.75);
-      mesh.rotation.y=a;group.add(mesh);shards.push(mesh);
+      shardDummy.position.set(Math.cos(a)*.75,.42,Math.sin(a)*.75);
+      shardDummy.rotation.set(0,a,0);shardDummy.scale.setScalar(1);
+      shardDummy.updateMatrix();shards.setMatrixAt(i,shardDummy.matrix);
+      shards.setColorAt(i,new THREE.Color(palette[i%3]));
     }
-    const bolts=[];
-    for(let i=0;i<3;i++){
-      const b=bolt(group,palette[i%3],17+11*i+cardId.charCodeAt(0));
-      bolts.push(b);
-    }
+    shards.instanceMatrix.needsUpdate=true;group.add(shards);
+    const bolts=boltBundle(group,palette[0],17+cardId.charCodeAt(0));
     group.traverse(o=>{
       o.userData.r234BaseTransform={position:o.position.clone(),rotation:o.rotation.clone(),
         scale:o.scale.clone(),visible:o.visible,opacity:o.material?.opacity};
     });
     active.push({kind,element,group,created:now,duration:reducedMotion?.72:DURATIONS[kind],
-      core,burst,vortex,shards,bolts,poolKey});
+      core,burst,vortex,shards,shardDummy,bolts,poolKey});
     played++;
     while(active.length>MAX_ACTIVE)retire(active.shift());
     return true;
@@ -233,25 +244,26 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
       a.burst.material.uniforms.uTime.value=now;
       a.burst.material.uniforms.uAlpha.value=.9*strength;
       a.burst.rotation.y=now*.35;
-      for(let k=0;k<a.shards.length;k++){
-        const shard=a.shards[k];
-        const isShard=a.kind==='crystal'||a.kind==='meteor'||a.kind==='tidal';
-        shard.visible=isShard;
-        if(isShard){
-          const rise=smooth((t-.13)/.45);
-          shard.position.y=.42+rise*(a.kind==='crystal'?.92:.46);
-          shard.scale.setScalar((.2+.9*rise)*fade);
-          shard.material.opacity=.8*strength;
+      const isShard=a.kind==='crystal'||a.kind==='meteor'||a.kind==='tidal';
+      a.shards.visible=isShard;
+      if(isShard){
+        const rise=smooth((t-.13)/.45);
+        for(let k=0;k<7;k++){
+          const angle=k*Math.PI*2/7,radial=.75+.12*rise;
+          a.shardDummy.position.set(Math.cos(angle)*radial,
+            .42+rise*(a.kind==='crystal'?.92:.46),Math.sin(angle)*radial);
+          a.shardDummy.rotation.set(t*(k%2?1:-1)*1.8,angle+t*1.2,0);
+          a.shardDummy.scale.setScalar((.2+.9*rise)*fade);
+          a.shardDummy.updateMatrix();a.shards.setMatrixAt(k,a.shardDummy.matrix);
         }
+        a.shards.instanceMatrix.needsUpdate=true;
+        a.shards.material.opacity=.8*strength;
       }
-      a.bolts.forEach((b,j)=>{
-        b.line.visible=a.kind==='lightning'||a.kind==='aurora';
-        if(b.line.visible){
-          b.update(now+j*.2);
-          b.line.rotation.y=j*2*Math.PI/3;
-          b.line.material.opacity=(.45+.45*Math.sin(now*20+j)) *strength;
-        }
-      });
+      a.bolts.line.visible=a.kind==='lightning'||a.kind==='aurora';
+      if(a.bolts.line.visible){
+        a.bolts.update(now);
+        a.bolts.line.material.opacity=(.45+.45*Math.sin(now*20))*strength;
+      }
     }
     sharedLight.intensity=4.5*peak;
     if(brightest){

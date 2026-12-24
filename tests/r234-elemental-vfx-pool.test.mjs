@@ -65,3 +65,20 @@ test('elemental cast pool remains capped and evicts overflow',()=>{
  fx.dispose();
  assert.equal(fx.stats.poolSize,0);
 });
+
+test('R79 elemental shards and three lightning branches each use one batched draw object',()=>{
+ const scene=new THREE.Scene(),fx=createElementalVfx(THREE,scene);
+ for(const id of ['E05','T06','G05']){
+  assert.equal(fx.playCard({id,side:'player',kind:'spell'},0),true);
+  const group=fx.root.children.find(x=>x.name.startsWith('R79_'));
+  assert.ok(group);
+  const instanced=group.children.filter(x=>x.isInstancedMesh);
+  assert.equal(instanced.length,1,'seven elemental shards are one InstancedMesh');
+  assert.equal(instanced[0].count,7);
+  const lines=group.children.filter(x=>x.isLineSegments);
+  assert.equal(lines.length,1,'all three animated bolt branches share one LineSegments');
+  assert.equal(lines[0].geometry.attributes.position.count,48);
+  fx.update(.7);fx.update(3);
+ }
+ fx.dispose();
+});

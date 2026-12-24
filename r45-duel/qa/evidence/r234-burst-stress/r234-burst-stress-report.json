@@ -724,8 +724,8 @@
         "drawByLayer": {
           "magic": 27,
           "contact": 32,
-          "summon": 147,
-          "combined": 206
+          "summon": 49,
+          "combined": 108
         },
         "frameMs": {
           "p50": 6.099999999999909,
@@ -734,15 +734,15 @@
         },
         "renderMs": {
           "p50": 0.19999999925494194,
-          "p95": 0.7999999988824129,
-          "max": 1.099999999627471,
-          "firstFrameMs": 1.700000001117587
+          "p95": 0.599999999627471,
+          "max": 0.7999999988824129,
+          "firstFrameMs": 1.599999999627471
         },
         "maxDrawCalls": 73,
         "finalDrawCalls": 0,
-        "geometryCount": 24,
+        "geometryCount": 14,
         "textureCount": 0,
-        "realisticOneSpellFiveTargetsOneSummonDrawCalls": 37,
+        "realisticOneSpellFiveTargetsOneSummonDrawCalls": 23,
         "postDisposeMemory": {
           "geometries": 0,
           "textures": 0
@@ -752,7 +752,7 @@
     {
       "pass": true,
       "label": "one real spell plus five compact area contacts and one summon stays within 120 draw calls",
-      "detail": 37
+      "detail": 23
     },
     {
       "pass": true,
@@ -760,8 +760,8 @@
       "detail": {
         "magic": 27,
         "contact": 32,
-        "summon": 147,
-        "combined": 206
+        "summon": 49,
+        "combined": 108
       }
     },
     {
@@ -1261,8 +1261,8 @@
       "drawByLayer": {
         "magic": 27,
         "contact": 32,
-        "summon": 147,
-        "combined": 206
+        "summon": 49,
+        "combined": 108
       },
       "frameMs": {
         "p50": 6.099999999999909,
@@ -1271,15 +1271,15 @@
       },
       "renderMs": {
         "p50": 0.19999999925494194,
-        "p95": 0.7999999988824129,
-        "max": 1.099999999627471,
-        "firstFrameMs": 1.700000001117587
+        "p95": 0.599999999627471,
+        "max": 0.7999999988824129,
+        "firstFrameMs": 1.599999999627471
       },
       "maxDrawCalls": 73,
       "finalDrawCalls": 0,
-      "geometryCount": 24,
+      "geometryCount": 14,
       "textureCount": 0,
-      "realisticOneSpellFiveTargetsOneSummonDrawCalls": 37,
+      "realisticOneSpellFiveTargetsOneSummonDrawCalls": 23,
       "postDisposeMemory": {
         "geometries": 0,
         "textures": 0

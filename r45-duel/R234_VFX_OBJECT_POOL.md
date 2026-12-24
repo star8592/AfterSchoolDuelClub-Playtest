@@ -110,3 +110,28 @@ then a representative one-spell / five-target-contacts / one-summon scenario.
 
 Evidence: `qa/evidence/r234-burst-stress/r234-burst-stress-report.json` and
 `combined-burst.png`. This does not replace physical Android/iPhone testing.
+
+
+## R234.7 — legacy elemental cast draw batching (2026-12-24)
+
+- Seven per-card crystal meshes now share one `InstancedMesh`, preserving
+  per-instance palette colors, individual transforms and rise/fade animation.
+- Three independently animated lightning/aurora branches now share one
+  `LineSegments` geometry/material and one draw call.
+- No spell identity, timing, target, voice, or game-rule behavior changed.
+- Regression coverage asserts the seven-shard and three-branch batching shape.
+- `node --test tests/*.test.mjs`: 18/18 passed; scene module syntax checks and
+  `git diff --check` passed.
+- RTX 5070 Ti real-WebGL burst: 15/15 checks passed; 46 spells, 46 contacts,
+  and 8 summon variants exercised; no browser errors or rule mutations.
+- Stress scene attribution: summon/legacy layer reduced from 147 to 49 draw
+  calls; combined extreme-overlap scene reduced from 206 to 108 calls; after
+  animation updates the peak remains 73 calls. Representative one-spell,
+  five-target, one-summon scenario reduced from 37 to 23 calls.
+- Warm 210-frame interval p50/p95: 6.1/6.1 ms; render CPU p50/p95:
+  0.2/0.6 ms. Geometry and texture counts returned to zero after teardown.
+- Real browser acceptance: 22/22 checks passed on desktop and portrait;
+  fight frame interval P95 6.2 ms in both views; 0 asset transport failures,
+  0 retries, 0 browser errors.
+- Physical Android/iPhone and lower-end device profiling remain outstanding;
+  this is not a mobile performance claim and does not authorize release.
