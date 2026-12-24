@@ -20,12 +20,14 @@ function restoreDisposal(){
 test('elemental cast reuses exact card resources after expiry and restores side anchor',()=>{
  trackDisposal();
  const scene=new THREE.Scene(),fx=createElementalVfx(THREE,scene);
- const card={id:'E05',side:'player',kind:'spell'};
+ const card={id:'E01',side:'player',kind:'unit'};
  assert.equal(fx.playCard(card,0),true);
  assert.equal(fx.stats.poolMisses,1);
  const first=fx.root.children.find(x=>x.name.startsWith('R79_'));
  assert.ok(first);
  assert.equal(first.position.x,-1.75);
+ fx.update(.5);
+ assert.ok(first.children.find(x=>x.isPoints).material.uniforms.uAlpha.value>0);
  fx.update(3);
  assert.equal(fx.stats.active,0);
  assert.equal(fx.stats.poolSize,1);
@@ -36,6 +38,10 @@ test('elemental cast reuses exact card resources after expiry and restores side 
  assert.equal(fx.stats.poolMisses,1);
  assert.equal(fx.root.children.find(x=>x.name.startsWith('R79_')),first);
  assert.equal(first.position.x,1.75);
+ assert.equal(first.children.find(x=>x.isPoints).material.uniforms.uAlpha.value,0);
+ assert.equal(first.children.find(x=>x.isPoints).material.uniforms.uTime.value,0);
+ assert.equal(first.children.find(x=>x.isMesh&&x.material.uniforms?.uOpacity).material.uniforms.uOpacity.value,0);
+ assert.equal(first.children.find(x=>x.isMesh&&x.material.uniforms?.uTime).material.uniforms.uTime.value,0);
  assert.equal(fx.stats.active,1);
  fx.dispose();
  assert.equal(fx.stats.poolSize,0);

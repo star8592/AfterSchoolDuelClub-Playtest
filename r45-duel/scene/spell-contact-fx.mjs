@@ -153,8 +153,9 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
    cached.group.visible=true;root.add(cached.group);
    cached.started=now;cached.duration=reducedMotion?.46:
     signature.element==='ice'||signature.element==='time'?1.02:.82;
-   cached.target=kind;active.push(cached);poolHits++;spawned++;peak=Math.max(peak,active.length);
+   cached.target=kind;active.push(cached);poolHits++;spawned++;
    while(active.length>MAX)disposeOne(active.shift());
+   peak=Math.max(peak,active.length);
    return true;
   }
   poolMisses++;
@@ -193,8 +194,9 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
   const duration=reducedMotion?.46:signature.element==='ice'||signature.element==='time'?1.02:.82;
   active.push({group,parts,element:signature.element,started:now,duration,
    id:signature.id,target:kind,poolKey});
-  spawned++;peak=Math.max(peak,active.length);
+  spawned++;
   while(active.length>MAX)disposeOne(active.shift());
+  peak=Math.max(peak,active.length);
   return true;
  }
  function disposeOne(fx){

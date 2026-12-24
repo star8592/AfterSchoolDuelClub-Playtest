@@ -145,6 +145,12 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
         o.position.copy(base.position);o.rotation.copy(base.rotation);
         o.scale.copy(base.scale);o.visible=base.visible;
         if(o.material&&Number.isFinite(base.opacity))o.material.opacity=base.opacity;
+        const uniforms=o.material?.uniforms;
+        if(uniforms){
+          if(uniforms.uTime)uniforms.uTime.value=0;
+          if(uniforms.uAlpha)uniforms.uAlpha.value=0;
+          if(uniforms.uOpacity)uniforms.uOpacity.value=0;
+        }
       });
       a.group.position.set(cameraCenters[side],0,0);
       a.group.visible=true;root.add(a.group);

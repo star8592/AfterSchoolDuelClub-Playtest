@@ -1,0 +1,1382 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "pass": true,
+      "label": "real RTX 5070 Ti WebGL renderer",
+      "detail": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)"
+    },
+    {
+      "pass": true,
+      "label": "all three layers loaded full stress catalog",
+      "detail": {
+        "spells": 46,
+        "contacts": 46,
+        "legacy": 8
+      }
+    },
+    {
+      "pass": true,
+      "label": "all 200 first/second-wave casts accepted",
+      "detail": {
+        "magic": true,
+        "contact": true,
+        "legacy": true,
+        "secondMagic": true,
+        "secondContact": true,
+        "secondLegacy": true
+      }
+    },
+    {
+      "pass": true,
+      "label": "first 46+46+8 wave expires cleanly",
+      "detail": {
+        "magic": {
+          "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+          "playableSpellCoverage": 46,
+          "motifCount": 32,
+          "played": 46,
+          "expired": 46,
+          "rejected": 0,
+          "active": 0,
+          "activeMotifs": [],
+          "poolSize": 4,
+          "poolHits": 0,
+          "poolMisses": 46,
+          "poolEvictions": 42,
+          "lastBySide": {
+            "player": "X07",
+            "ai": "X08"
+          },
+          "maxActive": 4,
+          "peakMeshes": 28,
+          "totalMeshes": 146,
+          "sharedDynamicLights": 0,
+          "cinematicSwarm": {
+            "capacity": 4,
+            "particlesPerEffect": 144,
+            "drawCallsPerActiveEffect": 1,
+            "active": 0,
+            "emitted": 14,
+            "released": 14,
+            "skipped": 0
+          },
+          "electricArc": {
+            "capacity": 4,
+            "branches": 6,
+            "segments": 24,
+            "active": 0,
+            "emitted": 2,
+            "released": 2,
+            "skipped": 0,
+            "lastAnchor": {
+              "serial": 26,
+              "source": [
+                5.55,
+                1.15,
+                -0.18
+              ],
+              "target": [
+                -1.72,
+                1.15,
+                -0.18
+              ],
+              "targetUid": null,
+              "targetUids": [],
+              "progress": 0
+            },
+            "tracked": 0,
+            "drawCallsPerActiveEffect": 1
+          },
+          "elementalSurfaces": {
+            "capacity": 4,
+            "triangles": 1728,
+            "drawCallsPerActiveEffect": 1,
+            "active": 0,
+            "emitted": 4,
+            "released": 4,
+            "skipped": 0
+          },
+          "ruleMutations": 0
+        },
+        "contact": {
+          "elements": 15,
+          "spawned": 46,
+          "expired": 46,
+          "rejected": 0,
+          "active": 0,
+          "peak": 8,
+          "activeElements": [],
+          "poolSize": 8,
+          "poolHits": 0,
+          "poolMisses": 46,
+          "poolEvictions": 38,
+          "sharedDynamicLights": 0,
+          "ruleMutations": 0
+        },
+        "elemental": {
+          "layer": "R79_ORIGINAL_ELEMENTAL_VFX",
+          "played": 8,
+          "expired": 8,
+          "active": 0,
+          "activeTypes": [],
+          "poolSize": 7,
+          "poolHits": 0,
+          "poolMisses": 8,
+          "poolEvictions": 1,
+          "sharedDynamicLights": 0,
+          "usesGameRuleMutation": false
+        }
+      }
+    },
+    {
+      "pass": true,
+      "label": "second wave reuses cached card/effect groups",
+      "detail": {
+        "magic": {
+          "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+          "playableSpellCoverage": 46,
+          "motifCount": 32,
+          "played": 92,
+          "expired": 88,
+          "rejected": 0,
+          "active": 4,
+          "activeMotifs": [
+            "runes",
+            "crystal",
+            "meteor",
+            "aurora"
+          ],
+          "poolSize": 4,
+          "poolHits": 4,
+          "poolMisses": 88,
+          "poolEvictions": 80,
+          "lastBySide": {
+            "player": "E06",
+            "ai": "E05"
+          },
+          "maxActive": 4,
+          "peakMeshes": 28,
+          "totalMeshes": 283,
+          "sharedDynamicLights": 0,
+          "cinematicSwarm": {
+            "capacity": 4,
+            "particlesPerEffect": 144,
+            "drawCallsPerActiveEffect": 1,
+            "active": 0,
+            "emitted": 28,
+            "released": 28,
+            "skipped": 0
+          },
+          "electricArc": {
+            "capacity": 4,
+            "branches": 6,
+            "segments": 24,
+            "active": 0,
+            "emitted": 4,
+            "released": 4,
+            "skipped": 0,
+            "lastAnchor": {
+              "serial": 87,
+              "source": [
+                -5.55,
+                1.15,
+                -0.18
+              ],
+              "target": [
+                1.72,
+                1.15,
+                -0.18
+              ],
+              "targetUid": null,
+              "targetUids": [],
+              "progress": 0
+            },
+            "tracked": 0,
+            "drawCallsPerActiveEffect": 1
+          },
+          "elementalSurfaces": {
+            "capacity": 4,
+            "triangles": 1728,
+            "drawCallsPerActiveEffect": 1,
+            "active": 0,
+            "emitted": 8,
+            "released": 8,
+            "skipped": 0
+          },
+          "ruleMutations": 0
+        },
+        "contact": {
+          "elements": 15,
+          "spawned": 92,
+          "expired": 84,
+          "rejected": 0,
+          "active": 8,
+          "peak": 8,
+          "activeElements": [
+            "light",
+            "absurd",
+            "electric",
+            "water",
+            "mind",
+            "metal",
+            "fire",
+            "light"
+          ],
+          "poolSize": 8,
+          "poolHits": 8,
+          "poolMisses": 84,
+          "poolEvictions": 68,
+          "sharedDynamicLights": 0,
+          "ruleMutations": 0
+        },
+        "elemental": {
+          "layer": "R79_ORIGINAL_ELEMENTAL_VFX",
+          "played": 16,
+          "expired": 9,
+          "active": 7,
+          "activeTypes": [
+            "portal",
+            "portal",
+            "portal",
+            "portal",
+            "portal",
+            "portal",
+            "portal"
+          ],
+          "poolSize": 1,
+          "poolHits": 7,
+          "poolMisses": 9,
+          "poolEvictions": 1,
+          "sharedDynamicLights": 0,
+          "usesGameRuleMutation": false
+        }
+      }
+    },
+    {
+      "pass": true,
+      "label": "all inactive pools remain within hard caps",
+      "detail": {
+        "magic": {
+          "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+          "playableSpellCoverage": 46,
+          "motifCount": 32,
+          "played": 92,
+          "expired": 88,
+          "rejected": 0,
+          "active": 4,
+          "activeMotifs": [
+            "runes",
+            "crystal",
+            "meteor",
+            "aurora"
+          ],
+          "poolSize": 4,
+          "poolHits": 4,
+          "poolMisses": 88,
+          "poolEvictions": 80,
+          "lastBySide": {
+            "player": "E06",
+            "ai": "E05"
+          },
+          "maxActive": 4,
+          "peakMeshes": 28,
+          "totalMeshes": 283,
+          "sharedDynamicLights": 0,
+          "cinematicSwarm": {
+            "capacity": 4,
+            "particlesPerEffect": 144,
+            "drawCallsPerActiveEffect": 1,
+            "active": 0,
+            "emitted": 28,
+            "released": 28,
+            "skipped": 0
+          },
+          "electricArc": {
+            "capacity": 4,
+            "branches": 6,
+            "segments": 24,
+            "active": 0,
+            "emitted": 4,
+            "released": 4,
+            "skipped": 0,
+            "lastAnchor": {
+              "serial": 87,
+              "source": [
+                -5.55,
+                1.15,
+                -0.18
+              ],
+              "target": [
+                1.72,
+                1.15,
+                -0.18
+              ],
+              "targetUid": null,
+              "targetUids": [],
+              "progress": 0
+            },
+            "tracked": 0,
+            "drawCallsPerActiveEffect": 1
+          },
+          "elementalSurfaces": {
+            "capacity": 4,
+            "triangles": 1728,
+            "drawCallsPerActiveEffect": 1,
+            "active": 0,
+            "emitted": 8,
+            "released": 8,
+            "skipped": 0
+          },
+          "ruleMutations": 0
+        },
+        "contact": {
+          "elements": 15,
+          "spawned": 92,
+          "expired": 84,
+          "rejected": 0,
+          "active": 8,
+          "peak": 8,
+          "activeElements": [
+            "light",
+            "absurd",
+            "electric",
+            "water",
+            "mind",
+            "metal",
+            "fire",
+            "light"
+          ],
+          "poolSize": 8,
+          "poolHits": 8,
+          "poolMisses": 84,
+          "poolEvictions": 68,
+          "sharedDynamicLights": 0,
+          "ruleMutations": 0
+        },
+        "elemental": {
+          "layer": "R79_ORIGINAL_ELEMENTAL_VFX",
+          "played": 16,
+          "expired": 9,
+          "active": 7,
+          "activeTypes": [
+            "portal",
+            "portal",
+            "portal",
+            "portal",
+            "portal",
+            "portal",
+            "portal"
+          ],
+          "poolSize": 1,
+          "poolHits": 7,
+          "poolMisses": 9,
+          "poolEvictions": 1,
+          "sharedDynamicLights": 0,
+          "usesGameRuleMutation": false
+        }
+      }
+    },
+    {
+      "pass": true,
+      "label": "overflow resources are evicted rather than retained unbounded",
+      "detail": {
+        "magic": {
+          "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+          "playableSpellCoverage": 46,
+          "motifCount": 32,
+          "played": 92,
+          "expired": 88,
+          "rejected": 0,
+          "active": 4,
+          "activeMotifs": [
+            "runes",
+            "crystal",
+            "meteor",
+            "aurora"
+          ],
+          "poolSize": 4,
+          "poolHits": 4,
+          "poolMisses": 88,
+          "poolEvictions": 80,
+          "lastBySide": {
+            "player": "E06",
+            "ai": "E05"
+          },
+          "maxActive": 4,
+          "peakMeshes": 28,
+          "totalMeshes": 283,
+          "sharedDynamicLights": 0,
+          "cinematicSwarm": {
+            "capacity": 4,
+            "particlesPerEffect": 144,
+            "drawCallsPerActiveEffect": 1,
+            "active": 0,
+            "emitted": 28,
+            "released": 28,
+            "skipped": 0
+          },
+          "electricArc": {
+            "capacity": 4,
+            "branches": 6,
+            "segments": 24,
+            "active": 0,
+            "emitted": 4,
+            "released": 4,
+            "skipped": 0,
+            "lastAnchor": {
+              "serial": 87,
+              "source": [
+                -5.55,
+                1.15,
+                -0.18
+              ],
+              "target": [
+                1.72,
+                1.15,
+                -0.18
+              ],
+              "targetUid": null,
+              "targetUids": [],
+              "progress": 0
+            },
+            "tracked": 0,
+            "drawCallsPerActiveEffect": 1
+          },
+          "elementalSurfaces": {
+            "capacity": 4,
+            "triangles": 1728,
+            "drawCallsPerActiveEffect": 1,
+            "active": 0,
+            "emitted": 8,
+            "released": 8,
+            "skipped": 0
+          },
+          "ruleMutations": 0
+        },
+        "contact": {
+          "elements": 15,
+          "spawned": 92,
+          "expired": 84,
+          "rejected": 0,
+          "active": 8,
+          "peak": 8,
+          "activeElements": [
+            "light",
+            "absurd",
+            "electric",
+            "water",
+            "mind",
+            "metal",
+            "fire",
+            "light"
+          ],
+          "poolSize": 8,
+          "poolHits": 8,
+          "poolMisses": 84,
+          "poolEvictions": 68,
+          "sharedDynamicLights": 0,
+          "ruleMutations": 0
+        },
+        "elemental": {
+          "layer": "R79_ORIGINAL_ELEMENTAL_VFX",
+          "played": 16,
+          "expired": 9,
+          "active": 7,
+          "activeTypes": [
+            "portal",
+            "portal",
+            "portal",
+            "portal",
+            "portal",
+            "portal",
+            "portal"
+          ],
+          "poolSize": 1,
+          "poolHits": 7,
+          "poolMisses": 9,
+          "poolEvictions": 1,
+          "sharedDynamicLights": 0,
+          "usesGameRuleMutation": false
+        }
+      }
+    },
+    {
+      "pass": true,
+      "label": "all effects inactive after teardown",
+      "detail": {
+        "magic": {
+          "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+          "playableSpellCoverage": 46,
+          "motifCount": 32,
+          "played": 92,
+          "expired": 92,
+          "rejected": 0,
+          "active": 0,
+          "activeMotifs": [],
+          "poolSize": 4,
+          "poolHits": 4,
+          "poolMisses": 88,
+          "poolEvictions": 84,
+          "lastBySide": {
+            "player": "E06",
+            "ai": "E05"
+          },
+          "maxActive": 4,
+          "peakMeshes": 28,
+          "totalMeshes": 283,
+          "sharedDynamicLights": 0,
+          "cinematicSwarm": {
+            "capacity": 4,
+            "particlesPerEffect": 144,
+            "drawCallsPerActiveEffect": 1,
+            "active": 0,
+            "emitted": 28,
+            "released": 28,
+            "skipped": 0
+          },
+          "electricArc": {
+            "capacity": 4,
+            "branches": 6,
+            "segments": 24,
+            "active": 0,
+            "emitted": 4,
+            "released": 4,
+            "skipped": 0,
+            "lastAnchor": {
+              "serial": 87,
+              "source": [
+                -5.55,
+                1.15,
+                -0.18
+              ],
+              "target": [
+                1.72,
+                1.15,
+                -0.18
+              ],
+              "targetUid": null,
+              "targetUids": [],
+              "progress": 0
+            },
+            "tracked": 0,
+            "drawCallsPerActiveEffect": 1
+          },
+          "elementalSurfaces": {
+            "capacity": 4,
+            "triangles": 1728,
+            "drawCallsPerActiveEffect": 1,
+            "active": 0,
+            "emitted": 8,
+            "released": 8,
+            "skipped": 0
+          },
+          "ruleMutations": 0
+        },
+        "contact": {
+          "elements": 15,
+          "spawned": 92,
+          "expired": 92,
+          "rejected": 0,
+          "active": 0,
+          "peak": 8,
+          "activeElements": [],
+          "poolSize": 8,
+          "poolHits": 8,
+          "poolMisses": 84,
+          "poolEvictions": 76,
+          "sharedDynamicLights": 0,
+          "ruleMutations": 0
+        },
+        "elemental": {
+          "layer": "R79_ORIGINAL_ELEMENTAL_VFX",
+          "played": 16,
+          "expired": 16,
+          "active": 0,
+          "activeTypes": [],
+          "poolSize": 7,
+          "poolHits": 7,
+          "poolMisses": 9,
+          "poolEvictions": 2,
+          "sharedDynamicLights": 0,
+          "usesGameRuleMutation": false
+        },
+        "bus": {
+          "physicalLights": 1,
+          "channels": 3,
+          "activeIntensity": 0
+        },
+        "memory": {
+          "geometries": 0,
+          "textures": 0
+        },
+        "render": {
+          "frame": 217,
+          "calls": 143,
+          "triangles": 6082,
+          "points": 272,
+          "lines": 9
+        }
+      }
+    },
+    {
+      "pass": true,
+      "label": "realistic gameplay scenario uses one spell, five hits and one summoned unit",
+      "detail": {
+        "magic": {
+          "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+          "playableSpellCoverage": 46,
+          "motifCount": 32,
+          "played": 1,
+          "expired": 0,
+          "rejected": 0,
+          "active": 1,
+          "activeMotifs": [
+            "chili"
+          ],
+          "poolSize": 0,
+          "poolHits": 0,
+          "poolMisses": 1,
+          "poolEvictions": 0,
+          "lastBySide": {
+            "player": "K04",
+            "ai": null
+          },
+          "maxActive": 4,
+          "peakMeshes": 0,
+          "totalMeshes": 0,
+          "sharedDynamicLights": 0,
+          "cinematicSwarm": {
+            "capacity": 4,
+            "particlesPerEffect": 144,
+            "drawCallsPerActiveEffect": 1,
+            "active": 1,
+            "emitted": 1,
+            "released": 0,
+            "skipped": 0
+          },
+          "electricArc": {
+            "capacity": 4,
+            "branches": 6,
+            "segments": 24,
+            "active": 0,
+            "emitted": 0,
+            "released": 0,
+            "skipped": 0,
+            "lastAnchor": null,
+            "tracked": 0,
+            "drawCallsPerActiveEffect": 1
+          },
+          "elementalSurfaces": {
+            "capacity": 4,
+            "triangles": 1728,
+            "drawCallsPerActiveEffect": 1,
+            "active": 1,
+            "emitted": 1,
+            "released": 0,
+            "skipped": 0
+          },
+          "ruleMutations": 0
+        },
+        "contact": {
+          "elements": 15,
+          "spawned": 5,
+          "expired": 0,
+          "rejected": 0,
+          "active": 5,
+          "peak": 5,
+          "activeElements": [
+            "fire",
+            "ice",
+            "earth",
+            "wind",
+            "electric"
+          ],
+          "poolSize": 0,
+          "poolHits": 0,
+          "poolMisses": 5,
+          "poolEvictions": 0,
+          "sharedDynamicLights": 0,
+          "ruleMutations": 0
+        },
+        "summon": {
+          "layer": "R79_ORIGINAL_ELEMENTAL_VFX",
+          "played": 1,
+          "expired": 0,
+          "active": 1,
+          "activeTypes": [
+            "portal"
+          ],
+          "poolSize": 0,
+          "poolHits": 0,
+          "poolMisses": 1,
+          "poolEvictions": 0,
+          "sharedDynamicLights": 0,
+          "usesGameRuleMutation": false
+        }
+      }
+    },
+    {
+      "pass": true,
+      "label": "46+46+8 synthetic simultaneous stress remains bounded",
+      "detail": {
+        "frames": 210,
+        "drawByLayer": {
+          "magic": 27,
+          "contact": 248,
+          "summon": 147,
+          "combined": 422
+        },
+        "frameMs": {
+          "p50": 6.099999999999909,
+          "p95": 6.199999999999818,
+          "max": 12.200000000000045
+        },
+        "renderMs": {
+          "p50": 0.19999999925494194,
+          "p95": 2.100000001490116,
+          "max": 2.300000000745058,
+          "firstFrameMs": 2.900000000372529
+        },
+        "maxDrawCalls": 289,
+        "finalDrawCalls": 0,
+        "geometryCount": 24,
+        "textureCount": 0,
+        "realisticOneSpellFiveTargetsOneSummonDrawCalls": 165,
+        "postDisposeMemory": {
+          "geometries": 0,
+          "textures": 0
+        }
+      }
+    },
+    {
+      "pass": true,
+      "label": "one real spell plus five target contacts and one summon stays within 220 draw calls",
+      "detail": 165
+    },
+    {
+      "pass": true,
+      "label": "per-layer draw-call attribution captured",
+      "detail": {
+        "magic": 27,
+        "contact": 248,
+        "summon": 147,
+        "combined": 422
+      }
+    },
+    {
+      "pass": true,
+      "label": "GPU browser frame interval P95 below 33.4ms",
+      "detail": {
+        "p50": 6.099999999999909,
+        "p95": 6.199999999999818,
+        "max": 12.200000000000045
+      }
+    },
+    {
+      "pass": true,
+      "label": "all GPU geometries and textures released after teardown",
+      "detail": {
+        "geometries": 0,
+        "textures": 0
+      }
+    },
+    {
+      "pass": true,
+      "label": "no browser or HTTP errors",
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
+  "stress": {
+    "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
+    "coverage": {
+      "spells": 46,
+      "contacts": 46,
+      "legacy": 8
+    },
+    "accepted": {
+      "magic": true,
+      "contact": true,
+      "legacy": true,
+      "secondMagic": true,
+      "secondContact": true,
+      "secondLegacy": true
+    },
+    "first": {
+      "magic": {
+        "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+        "playableSpellCoverage": 46,
+        "motifCount": 32,
+        "played": 46,
+        "expired": 42,
+        "rejected": 0,
+        "active": 4,
+        "activeMotifs": [
+          "cosmic",
+          "echo",
+          "eraser",
+          "portal"
+        ],
+        "poolSize": 4,
+        "poolHits": 0,
+        "poolMisses": 46,
+        "poolEvictions": 38,
+        "lastBySide": {
+          "player": "X07",
+          "ai": "X08"
+        },
+        "maxActive": 4,
+        "peakMeshes": 28,
+        "totalMeshes": 146,
+        "sharedDynamicLights": 0,
+        "cinematicSwarm": {
+          "capacity": 4,
+          "particlesPerEffect": 144,
+          "drawCallsPerActiveEffect": 1,
+          "active": 1,
+          "emitted": 14,
+          "released": 13,
+          "skipped": 0
+        },
+        "electricArc": {
+          "capacity": 4,
+          "branches": 6,
+          "segments": 24,
+          "active": 0,
+          "emitted": 2,
+          "released": 2,
+          "skipped": 0,
+          "lastAnchor": {
+            "serial": 26,
+            "source": [
+              5.55,
+              1.15,
+              -0.18
+            ],
+            "target": [
+              -1.72,
+              1.15,
+              -0.18
+            ],
+            "targetUid": null,
+            "targetUids": [],
+            "progress": 0
+          },
+          "tracked": 0,
+          "drawCallsPerActiveEffect": 1
+        },
+        "elementalSurfaces": {
+          "capacity": 4,
+          "triangles": 1728,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 4,
+          "released": 4,
+          "skipped": 0
+        },
+        "ruleMutations": 0
+      },
+      "contact": {
+        "elements": 15,
+        "spawned": 46,
+        "expired": 38,
+        "rejected": 0,
+        "active": 8,
+        "peak": 8,
+        "activeElements": [
+          "time",
+          "space",
+          "fire",
+          "mind",
+          "space",
+          "sound",
+          "time",
+          "space"
+        ],
+        "poolSize": 8,
+        "poolHits": 0,
+        "poolMisses": 46,
+        "poolEvictions": 30,
+        "sharedDynamicLights": 0,
+        "ruleMutations": 0
+      },
+      "elemental": {
+        "layer": "R79_ORIGINAL_ELEMENTAL_VFX",
+        "played": 8,
+        "expired": 1,
+        "active": 7,
+        "activeTypes": [
+          "portal",
+          "portal",
+          "portal",
+          "portal",
+          "portal",
+          "portal",
+          "portal"
+        ],
+        "poolSize": 1,
+        "poolHits": 0,
+        "poolMisses": 8,
+        "poolEvictions": 0,
+        "sharedDynamicLights": 0,
+        "usesGameRuleMutation": false
+      }
+    },
+    "afterFirst": {
+      "magic": {
+        "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+        "playableSpellCoverage": 46,
+        "motifCount": 32,
+        "played": 46,
+        "expired": 46,
+        "rejected": 0,
+        "active": 0,
+        "activeMotifs": [],
+        "poolSize": 4,
+        "poolHits": 0,
+        "poolMisses": 46,
+        "poolEvictions": 42,
+        "lastBySide": {
+          "player": "X07",
+          "ai": "X08"
+        },
+        "maxActive": 4,
+        "peakMeshes": 28,
+        "totalMeshes": 146,
+        "sharedDynamicLights": 0,
+        "cinematicSwarm": {
+          "capacity": 4,
+          "particlesPerEffect": 144,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 14,
+          "released": 14,
+          "skipped": 0
+        },
+        "electricArc": {
+          "capacity": 4,
+          "branches": 6,
+          "segments": 24,
+          "active": 0,
+          "emitted": 2,
+          "released": 2,
+          "skipped": 0,
+          "lastAnchor": {
+            "serial": 26,
+            "source": [
+              5.55,
+              1.15,
+              -0.18
+            ],
+            "target": [
+              -1.72,
+              1.15,
+              -0.18
+            ],
+            "targetUid": null,
+            "targetUids": [],
+            "progress": 0
+          },
+          "tracked": 0,
+          "drawCallsPerActiveEffect": 1
+        },
+        "elementalSurfaces": {
+          "capacity": 4,
+          "triangles": 1728,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 4,
+          "released": 4,
+          "skipped": 0
+        },
+        "ruleMutations": 0
+      },
+      "contact": {
+        "elements": 15,
+        "spawned": 46,
+        "expired": 46,
+        "rejected": 0,
+        "active": 0,
+        "peak": 8,
+        "activeElements": [],
+        "poolSize": 8,
+        "poolHits": 0,
+        "poolMisses": 46,
+        "poolEvictions": 38,
+        "sharedDynamicLights": 0,
+        "ruleMutations": 0
+      },
+      "elemental": {
+        "layer": "R79_ORIGINAL_ELEMENTAL_VFX",
+        "played": 8,
+        "expired": 8,
+        "active": 0,
+        "activeTypes": [],
+        "poolSize": 7,
+        "poolHits": 0,
+        "poolMisses": 8,
+        "poolEvictions": 1,
+        "sharedDynamicLights": 0,
+        "usesGameRuleMutation": false
+      }
+    },
+    "second": {
+      "magic": {
+        "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+        "playableSpellCoverage": 46,
+        "motifCount": 32,
+        "played": 92,
+        "expired": 88,
+        "rejected": 0,
+        "active": 4,
+        "activeMotifs": [
+          "runes",
+          "crystal",
+          "meteor",
+          "aurora"
+        ],
+        "poolSize": 4,
+        "poolHits": 4,
+        "poolMisses": 88,
+        "poolEvictions": 80,
+        "lastBySide": {
+          "player": "E06",
+          "ai": "E05"
+        },
+        "maxActive": 4,
+        "peakMeshes": 28,
+        "totalMeshes": 283,
+        "sharedDynamicLights": 0,
+        "cinematicSwarm": {
+          "capacity": 4,
+          "particlesPerEffect": 144,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 28,
+          "released": 28,
+          "skipped": 0
+        },
+        "electricArc": {
+          "capacity": 4,
+          "branches": 6,
+          "segments": 24,
+          "active": 0,
+          "emitted": 4,
+          "released": 4,
+          "skipped": 0,
+          "lastAnchor": {
+            "serial": 87,
+            "source": [
+              -5.55,
+              1.15,
+              -0.18
+            ],
+            "target": [
+              1.72,
+              1.15,
+              -0.18
+            ],
+            "targetUid": null,
+            "targetUids": [],
+            "progress": 0
+          },
+          "tracked": 0,
+          "drawCallsPerActiveEffect": 1
+        },
+        "elementalSurfaces": {
+          "capacity": 4,
+          "triangles": 1728,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 8,
+          "released": 8,
+          "skipped": 0
+        },
+        "ruleMutations": 0
+      },
+      "contact": {
+        "elements": 15,
+        "spawned": 92,
+        "expired": 84,
+        "rejected": 0,
+        "active": 8,
+        "peak": 8,
+        "activeElements": [
+          "light",
+          "absurd",
+          "electric",
+          "water",
+          "mind",
+          "metal",
+          "fire",
+          "light"
+        ],
+        "poolSize": 8,
+        "poolHits": 8,
+        "poolMisses": 84,
+        "poolEvictions": 68,
+        "sharedDynamicLights": 0,
+        "ruleMutations": 0
+      },
+      "elemental": {
+        "layer": "R79_ORIGINAL_ELEMENTAL_VFX",
+        "played": 16,
+        "expired": 9,
+        "active": 7,
+        "activeTypes": [
+          "portal",
+          "portal",
+          "portal",
+          "portal",
+          "portal",
+          "portal",
+          "portal"
+        ],
+        "poolSize": 1,
+        "poolHits": 7,
+        "poolMisses": 9,
+        "poolEvictions": 1,
+        "sharedDynamicLights": 0,
+        "usesGameRuleMutation": false
+      }
+    },
+    "final": {
+      "magic": {
+        "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+        "playableSpellCoverage": 46,
+        "motifCount": 32,
+        "played": 92,
+        "expired": 92,
+        "rejected": 0,
+        "active": 0,
+        "activeMotifs": [],
+        "poolSize": 4,
+        "poolHits": 4,
+        "poolMisses": 88,
+        "poolEvictions": 84,
+        "lastBySide": {
+          "player": "E06",
+          "ai": "E05"
+        },
+        "maxActive": 4,
+        "peakMeshes": 28,
+        "totalMeshes": 283,
+        "sharedDynamicLights": 0,
+        "cinematicSwarm": {
+          "capacity": 4,
+          "particlesPerEffect": 144,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 28,
+          "released": 28,
+          "skipped": 0
+        },
+        "electricArc": {
+          "capacity": 4,
+          "branches": 6,
+          "segments": 24,
+          "active": 0,
+          "emitted": 4,
+          "released": 4,
+          "skipped": 0,
+          "lastAnchor": {
+            "serial": 87,
+            "source": [
+              -5.55,
+              1.15,
+              -0.18
+            ],
+            "target": [
+              1.72,
+              1.15,
+              -0.18
+            ],
+            "targetUid": null,
+            "targetUids": [],
+            "progress": 0
+          },
+          "tracked": 0,
+          "drawCallsPerActiveEffect": 1
+        },
+        "elementalSurfaces": {
+          "capacity": 4,
+          "triangles": 1728,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 8,
+          "released": 8,
+          "skipped": 0
+        },
+        "ruleMutations": 0
+      },
+      "contact": {
+        "elements": 15,
+        "spawned": 92,
+        "expired": 92,
+        "rejected": 0,
+        "active": 0,
+        "peak": 8,
+        "activeElements": [],
+        "poolSize": 8,
+        "poolHits": 8,
+        "poolMisses": 84,
+        "poolEvictions": 76,
+        "sharedDynamicLights": 0,
+        "ruleMutations": 0
+      },
+      "elemental": {
+        "layer": "R79_ORIGINAL_ELEMENTAL_VFX",
+        "played": 16,
+        "expired": 16,
+        "active": 0,
+        "activeTypes": [],
+        "poolSize": 7,
+        "poolHits": 7,
+        "poolMisses": 9,
+        "poolEvictions": 2,
+        "sharedDynamicLights": 0,
+        "usesGameRuleMutation": false
+      },
+      "bus": {
+        "physicalLights": 1,
+        "channels": 3,
+        "activeIntensity": 0
+      },
+      "memory": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "render": {
+        "frame": 217,
+        "calls": 143,
+        "triangles": 6082,
+        "points": 272,
+        "lines": 9
+      }
+    },
+    "perf": {
+      "frames": 210,
+      "drawByLayer": {
+        "magic": 27,
+        "contact": 248,
+        "summon": 147,
+        "combined": 422
+      },
+      "frameMs": {
+        "p50": 6.099999999999909,
+        "p95": 6.199999999999818,
+        "max": 12.200000000000045
+      },
+      "renderMs": {
+        "p50": 0.19999999925494194,
+        "p95": 2.100000001490116,
+        "max": 2.300000000745058,
+        "firstFrameMs": 2.900000000372529
+      },
+      "maxDrawCalls": 289,
+      "finalDrawCalls": 0,
+      "geometryCount": 24,
+      "textureCount": 0,
+      "realisticOneSpellFiveTargetsOneSummonDrawCalls": 165,
+      "postDisposeMemory": {
+        "geometries": 0,
+        "textures": 0
+      }
+    },
+    "realisticPools": {
+      "magic": {
+        "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+        "playableSpellCoverage": 46,
+        "motifCount": 32,
+        "played": 1,
+        "expired": 0,
+        "rejected": 0,
+        "active": 1,
+        "activeMotifs": [
+          "chili"
+        ],
+        "poolSize": 0,
+        "poolHits": 0,
+        "poolMisses": 1,
+        "poolEvictions": 0,
+        "lastBySide": {
+          "player": "K04",
+          "ai": null
+        },
+        "maxActive": 4,
+        "peakMeshes": 0,
+        "totalMeshes": 0,
+        "sharedDynamicLights": 0,
+        "cinematicSwarm": {
+          "capacity": 4,
+          "particlesPerEffect": 144,
+          "drawCallsPerActiveEffect": 1,
+          "active": 1,
+          "emitted": 1,
+          "released": 0,
+          "skipped": 0
+        },
+        "electricArc": {
+          "capacity": 4,
+          "branches": 6,
+          "segments": 24,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0,
+          "lastAnchor": null,
+          "tracked": 0,
+          "drawCallsPerActiveEffect": 1
+        },
+        "elementalSurfaces": {
+          "capacity": 4,
+          "triangles": 1728,
+          "drawCallsPerActiveEffect": 1,
+          "active": 1,
+          "emitted": 1,
+          "released": 0,
+          "skipped": 0
+        },
+        "ruleMutations": 0
+      },
+      "contact": {
+        "elements": 15,
+        "spawned": 5,
+        "expired": 0,
+        "rejected": 0,
+        "active": 5,
+        "peak": 5,
+        "activeElements": [
+          "fire",
+          "ice",
+          "earth",
+          "wind",
+          "electric"
+        ],
+        "poolSize": 0,
+        "poolHits": 0,
+        "poolMisses": 5,
+        "poolEvictions": 0,
+        "sharedDynamicLights": 0,
+        "ruleMutations": 0
+      },
+      "summon": {
+        "layer": "R79_ORIGINAL_ELEMENTAL_VFX",
+        "played": 1,
+        "expired": 0,
+        "active": 1,
+        "activeTypes": [
+          "portal"
+        ],
+        "poolSize": 0,
+        "poolHits": 0,
+        "poolMisses": 1,
+        "poolEvictions": 0,
+        "sharedDynamicLights": 0,
+        "usesGameRuleMutation": false
+      }
+    }
+  }
+}

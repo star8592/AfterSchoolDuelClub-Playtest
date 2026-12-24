@@ -71,3 +71,34 @@ low-end mobile performance claim. A Samsung SM-S908U1 / Android 16 was detected
 on USB, but its ADB transport disconnected while opening Chrome for device QA; no
 phone performance result is claimed. Android/iPhone physical-device profiling
 remains outstanding.
+
+## Multi-layer burst stress (2026-12-24)
+
+A separate real-WebGL stress harness ran on the RTX 5070 Ti and exercised all
+46 spell signatures, all 46 target-contact signatures, and 8 actual unit-summon
+portal variants. It ran two opposite-order waves (200 accepted events total),
+then a representative one-spell / five-target-contacts / one-summon scenario.
+
+- 15/15 stress checks passed; zero browser/module errors.
+- All three effect layers returned to zero active effects after expiry; final
+  teardown reported zero live Three.js geometries and textures.
+- Second-wave cache reuse: R111 magic 4 hits, R121 contact 8 hits, R79 summon
+  portal 7 hits. Inactive pool sizes stayed at or below 4 / 8 / 7 respectively;
+  overflow was explicitly evicted.
+- Synthetic simultaneous 46-spell + 46-contact + 8-summon render: 422 combined
+  draw calls at initial peak; after the first animation updates, measured peak
+  289 calls. This is deliberately more concurrent than ordinary turn-based play.
+- Layer attribution at initial peak: R111 magic 27 calls, R121 contacts 248,
+  R79 summon portals 147. This identifies target-contact and summon visuals as
+  the next batching/LOD optimization candidates under extreme overlap.
+- Representative gameplay upper bound (one spell + five target contacts + one
+  summon portal): 165 combined draw calls.
+- 210-frame warm run: frame interval p50 6.1 ms / p95 6.2 ms / max 12.2 ms;
+  render CPU p50 0.2 ms / p95 2.1 ms on this RTX 5070 Ti desktop browser.
+- R79 portal/shader pool reuse explicitly resets `uTime`, `uAlpha` and `uOpacity`
+  uniforms before reuse, in addition to transforms and visibility.
+- All 46/46 spell and contact signatures plus all 8 summon variants were
+  accepted; no game-rule mutations occurred.
+
+Evidence: `qa/evidence/r234-burst-stress/r234-burst-stress-report.json` and
+`combined-burst.png`. This does not replace physical Android/iPhone testing.
