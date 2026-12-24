@@ -40,6 +40,7 @@ import {createLivingCastDirector} from './living-cast-director.mjs';
 import {createArenaLifeWorld} from './arena-life-world.mjs';
 import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs';
 import {createRenderBudget} from './r207-render-budget.mjs?v=r207.1';
+import {characterMeshCastsShadow} from './r234-shadow-budget.mjs?v=r234.8';
 import {createFlashBus} from './r207-flash-bus.mjs?v=r207.1';
 import {batchHostHairIndices} from './r207-hair-index-batching.mjs?v=r207.1';
 let r207FlashBus=null;
@@ -381,14 +382,18 @@ function onResize(){
 }
 
 function indexBones(root){
- const m=new Map();let skins=0,vertices=0,bones=0;
+ const m=new Map();let skins=0,vertices=0,bones=0,shadowCasters=0,shadowSkipped=0;
  root.traverse(o=>{
   if(o.isBone){bones++;m.set(o.name,o);}
   if(o.isSkinnedMesh)skins++;
   if(o.isMesh){vertices+=o.geometry?.index?.count||o.geometry?.attributes.position?.count||0;
-   o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}
+   // Preserve skinned and large rigid silhouettes; small buttons, trims and
+   // decorative meshes receive shadows but do not cast their own shadow map.
+   o.castShadow=characterMeshCastsShadow(o);o.receiveShadow=true;o.frustumCulled=false;
+   if(o.castShadow)shadowCasters++;else shadowSkipped++;
+  }
  });
- return{m,skins,vertices,bones};
+ return{m,skins,vertices,bones,shadowCasters,shadowSkipped};
 }
 const r209BoneDelta=new THREE.Quaternion();
 const r209BoneEuler=new THREE.Euler(0,0,0,'XYZ');

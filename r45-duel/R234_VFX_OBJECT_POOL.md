@@ -135,3 +135,24 @@ Evidence: `qa/evidence/r234-burst-stress/r234-burst-stress-report.json` and
   0 retries, 0 browser errors.
 - Physical Android/iPhone and lower-end device profiling remain outstanding;
   this is not a mobile performance claim and does not authorize release.
+
+## R234.8 — character shadow caster budget (2026-12-24)
+
+- Character meshes no longer all cast shadows unconditionally. Verified
+  SkinnedMesh silhouettes always cast; rigid meshes cast only when their
+  geometry bounding-sphere radius is at least 0.28 world-model units.
+- Small rigid trims/accessories still receive shadows but are excluded from
+  the shadow-map caster list. Geometry bounds are computed once during model
+  indexing, not in the animation loop. Frustum-culling behavior is unchanged.
+- Added fail-closed tests for skinned silhouettes, large rigid body parts,
+  small ornaments, non-mesh objects and missing geometry.
+- `node --test tests/*.test.mjs`: 21/21 passed; scene syntax and diff checks
+  passed.
+- RTX 5070 Ti browser acceptance: 22/22 passed on desktop and portrait;
+  fight P95 6.2 ms in both layouts; all 16 models loaded with 0 transport
+  failures/retries and 0 browser errors.
+- Multi-layer burst stress: 15/15 passed; no gameplay rule mutation; memory
+  returned to zero geometries/textures after teardown.
+- This is a targeted reduction in shadow caster submissions, not a claimed
+  measured FPS gain. Physical mobile and visual shadow-quality review remain
+  required before release.
