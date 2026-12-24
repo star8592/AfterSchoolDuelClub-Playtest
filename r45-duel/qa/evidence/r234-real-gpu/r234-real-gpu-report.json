@@ -32,6 +32,10 @@
     },
     {
       "pass": true,
+      "label": "desktop 46-card arsenal effect retires into bounded pool"
+    },
+    {
+      "pass": true,
       "label": "desktop no obstructive camera inset + actual painted card + source finger grasp"
     },
     {
@@ -72,6 +76,10 @@
     },
     {
       "pass": true,
+      "label": "portrait 46-card arsenal effect retires into bounded pool"
+    },
+    {
+      "pass": true,
       "label": "portrait no obstructive camera inset + actual painted card + source finger grasp"
     },
     {
@@ -89,7 +97,7 @@
       "width": 1440,
       "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
       "perf": {
-        "readyMs": 2926,
+        "readyMs": 2930,
         "load": {
           "transport": {
             "active": 0,
@@ -100,8 +108,8 @@
             "failed": 0
           },
           "modelsVerified": 16,
-          "modelReadyMs": 1526,
-          "firstFrameReadyMs": 2378,
+          "modelReadyMs": 1556,
+          "firstFrameReadyMs": 2411,
           "downloadedBytes": 62927124,
           "knownTotalBytes": 62927124
         },
@@ -112,10 +120,10 @@
           "over33ms": 0
         },
         "fight": {
-          "frames": 479,
+          "frames": 481,
           "p50Ms": 6.1,
-          "p95Ms": 6.2,
-          "over33ms": 3
+          "p95Ms": 6.1,
+          "over33ms": 2
         },
         "maxDrawCalls": 553
       },
@@ -135,6 +143,59 @@
         "sharedDynamicLights": 0,
         "ruleMutations": 0
       },
+      "magicPool": {
+        "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+        "playableSpellCoverage": 46,
+        "motifCount": 32,
+        "played": 1,
+        "expired": 1,
+        "rejected": 0,
+        "active": 0,
+        "activeMotifs": [],
+        "poolSize": 1,
+        "poolHits": 0,
+        "poolMisses": 1,
+        "poolEvictions": 0,
+        "lastBySide": {
+          "player": "K01",
+          "ai": null
+        },
+        "maxActive": 4,
+        "peakMeshes": 4,
+        "totalMeshes": 3,
+        "sharedDynamicLights": 0,
+        "cinematicSwarm": {
+          "capacity": 4,
+          "particlesPerEffect": 144,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0
+        },
+        "electricArc": {
+          "capacity": 4,
+          "branches": 6,
+          "segments": 24,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0,
+          "lastAnchor": null,
+          "tracked": 0,
+          "drawCallsPerActiveEffect": 1
+        },
+        "elementalSurfaces": {
+          "capacity": 4,
+          "triangles": 1728,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0
+        },
+        "ruleMutations": 0
+      },
       "voiceEvents": 2
     },
     {
@@ -142,7 +203,7 @@
       "width": 430,
       "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
       "perf": {
-        "readyMs": 2862,
+        "readyMs": 2880,
         "load": {
           "transport": {
             "active": 0,
@@ -153,24 +214,24 @@
             "failed": 0
           },
           "modelsVerified": 16,
-          "modelReadyMs": 1595,
-          "firstFrameReadyMs": 2447,
+          "modelReadyMs": 1601,
+          "firstFrameReadyMs": 2451,
           "downloadedBytes": 62927124,
           "knownTotalBytes": 62927124
         },
         "idle": {
-          "frames": 101,
+          "frames": 201,
           "p50Ms": 6.1,
-          "p95Ms": 6.1,
+          "p95Ms": 6.2,
           "over33ms": 0
         },
         "fight": {
-          "frames": 199,
+          "frames": 494,
           "p50Ms": 6.1,
-          "p95Ms": 12.2,
-          "over33ms": 5
+          "p95Ms": 6.1,
+          "over33ms": 1
         },
-        "maxDrawCalls": 533
+        "maxDrawCalls": 532
       },
       "contacts": 1,
       "contactPool": {
@@ -186,6 +247,59 @@
         "poolMisses": 1,
         "poolEvictions": 0,
         "sharedDynamicLights": 0,
+        "ruleMutations": 0
+      },
+      "magicPool": {
+        "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+        "playableSpellCoverage": 46,
+        "motifCount": 32,
+        "played": 1,
+        "expired": 1,
+        "rejected": 0,
+        "active": 0,
+        "activeMotifs": [],
+        "poolSize": 1,
+        "poolHits": 0,
+        "poolMisses": 1,
+        "poolEvictions": 0,
+        "lastBySide": {
+          "player": "K01",
+          "ai": null
+        },
+        "maxActive": 4,
+        "peakMeshes": 4,
+        "totalMeshes": 3,
+        "sharedDynamicLights": 0,
+        "cinematicSwarm": {
+          "capacity": 4,
+          "particlesPerEffect": 144,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0
+        },
+        "electricArc": {
+          "capacity": 4,
+          "branches": 6,
+          "segments": 24,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0,
+          "lastAnchor": null,
+          "tracked": 0,
+          "drawCallsPerActiveEffect": 1
+        },
+        "elementalSurfaces": {
+          "capacity": 4,
+          "triangles": 1728,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0
+        },
         "ruleMutations": 0
       },
       "voiceEvents": 2

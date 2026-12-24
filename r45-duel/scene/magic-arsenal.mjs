@@ -45,8 +45,9 @@ const palettes={
 export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=null}={}){
  const root=new THREE.Group();
  root.name='R111_Campus_30_Magic_Motif_Arsenal';scene.add(root);
- const active=[];
- const LIMIT=4;
+ const active=[],pool=[];
+ const LIMIT=4,POOL_LIMIT=4;
+ let poolHits=0,poolMisses=0,poolEvictions=0;
  const cinematicSwarm=createCinematicSwarmFX(THREE,root,{capacity:LIMIT,reducedMotion});
  const electricArc=createElectricArcFX(THREE,root,{capacity:LIMIT,reducedMotion});
  const surfaces=createElementalSurfaces(THREE,root,{capacity:LIMIT,reducedMotion});
@@ -312,14 +313,35 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   return primary;
  }
 
+ function releaseSubEffects(a){
+  if(a.swarm)cinematicSwarm.release(a.swarm);
+  if(a.arc)electricArc.release(a.arc);
+  if(a.surface)surfaces.release(a.surface);
+  a.swarm=null;a.arc=null;a.surface=null;
+ }
  function destroy(a){
-  cinematicSwarm.release(a.swarm);electricArc.release(a.arc);surfaces.release(a.surface);
-  root.remove(a.group);
+  releaseSubEffects(a);root.remove(a.group);
   a.group.traverse(o=>{
-   o.material?.dispose?.();
+   if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];
+    materials.forEach(m=>m?.dispose?.());}
    o.geometry?.dispose?.();
   });
-  expired++;
+ }
+ function retire(a){
+  releaseSubEffects(a);root.remove(a.group);a.group.visible=false;expired++;
+  if(pool.length<POOL_LIMIT){pool.push(a);return;}
+  poolEvictions++;destroy(a);
+ }
+ function restorePooledGroup(group){
+  group.scale.set(1,1,1);group.rotation.set(0,0,0);
+  group.traverse(o=>{
+   const base=o.userData?.r234BaseTransform;if(!base)return;
+   o.position.copy(base.position);o.rotation.copy(base.rotation);
+   o.scale.copy(base.scale);o.visible=base.visible;
+   if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];
+    materials.forEach((m,i)=>{const opacity=Array.isArray(base.opacity)?base.opacity[i]:base.opacity;
+     if(Number.isFinite(opacity))m.opacity=opacity;});}
+  });
  }
  function play(message,now=0,anchors=null){
   const card=BY_ID[message?.card],motif=CARD_MAGIC_MOTIFS[message?.card];
@@ -332,8 +354,6 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   }
   const target=SPELL_CHOREOGRAPHY[card.id]?.target==='enemy'?
    (message.side==='player'?'ai':'player'):message.side;
-  const group=new THREE.Group();
-  group.name='R111_'+motif+'_'+card.id;
   // Direct HP damage ends at the actual rival podium, not an imaginary
   // centre-stage unit. Support cards without a unit target remain on the
   // caster side; the contact layer resolves actual unit UIDs separately.
@@ -342,8 +362,27 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   const selfOnly=card.id==='Q03'||(card.id==='Q06'&&!message.targetUids?.length);
   const anchorDistance=signature&&(direct||selfOnly)?5.55:1.72;
   const anchorY=anchorDistance===5.55?.45:0;
-  group.position.set((target==='player'?-1:1)*anchorDistance,anchorY,-.18);
-  if(anchors?.target&&signature)group.position.set(anchors.target.x,anchors.target.y-.7,anchors.target.z);
+  const anchor=anchors?.target&&signature?{x:anchors.target.x,y:anchors.target.y-.7,z:anchors.target.z}:
+   {x:(target==='player'?-1:1)*anchorDistance,y:anchorY,z:-.18};
+  const duration=motif==='lightning'?(anchors?.contactDelay?2.4:reducedMotion?1.15:1.92):(reducedMotion?.68:motif==='portal'||motif==='volcano'?2.15:1.52);
+  const poolKey=card.id+':'+motif;
+  const cachedIndex=pool.findIndex(a=>a.poolKey===poolKey);
+  if(cachedIndex>=0){
+   const a=pool.splice(cachedIndex,1)[0];restorePooledGroup(a.group);
+   a.group.position.set(anchor.x,anchor.y,anchor.z);a.group.visible=true;root.add(a.group);
+   a.side=message.side;a.created=now;a.duration=duration;a.phase=(message.serial%19)*.13;
+   a.swarm=null;a.arc=null;a.surface=null;
+   active.push(a);played++;lastBySide[message.side]=card.id;poolHits++;
+   peakMeshes=Math.max(peakMeshes,active.reduce((sum,x)=>sum+x.parts,0));
+   if(motif==='lightning')a.arc=electricArc.start({sourceX:anchors?.source?.x??(message.side==='player'?-1:1)*5.55,sourceY:anchors?.source?.y??anchorY+1.15,sourceZ:anchors?.source?.z??a.group.position.z,targetX:anchors?.target?.x??a.group.position.x,targetY:anchors?.target?.y??anchorY+1.15,targetZ:anchors?.target?.z??a.group.position.z,targetUid:anchors?.target?.uid??null,targets:anchors?.targets,resolve:anchors?.resolve,arrivalSec:anchors?.contactDelay,serial:message.serial});
+   a.surface=surfaces.start(motif,a.group.position,message.side==='player'?1:-1);
+   a.swarm=cinematicSwarm.start(motif,{x:a.group.position.x,y:a.group.position.y,z:a.group.position.z},a.color,{sourceX:anchors?.source?.x??(message.side==='player'?-1:1)*(direct?5.55:1.72)});
+   while(active.length>LIMIT)retire(active.shift());
+   return true;
+  }
+  poolMisses++;
+  const group=new THREE.Group();group.name='R111_'+motif+'_'+card.id;
+  group.position.set(anchor.x,anchor.y,anchor.z);
   root.add(group);
   const color=build(group,motif,card);
   // Capture spawn transforms: all animations derive from absolute elapsed
@@ -355,14 +394,16 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
     node.userData.baseScale=node.scale.clone();
    }
   }
-  const duration=motif==='lightning'?(anchors?.contactDelay?2.4:reducedMotion?1.15:1.92):(reducedMotion?.68:motif==='portal'||motif==='volcano'?2.15:1.52);
+  group.traverse(node=>{node.userData.r234BaseTransform={
+   position:node.position.clone(),rotation:node.rotation.clone(),scale:node.scale.clone(),
+   visible:node.visible,opacity:Array.isArray(node.material)?node.material.map(m=>m.opacity):node.material?.opacity
+  };});
   const entry={group,color,swarm:null,motif,id:card.id,side:message.side,
-   created:now,duration,parts:group.children.length,
-   phase:(message.serial%19)*.13};
+   created:now,duration,parts:group.children.length,phase:(message.serial%19)*.13,poolKey};
   active.push(entry);played++;lastBySide[message.side]=card.id;
   totalMeshes+=group.children.filter(x=>x.isMesh||x.isLine).length;
   peakMeshes=Math.max(peakMeshes,active.reduce((sum,x)=>sum+x.parts,0));
-  while(active.length>LIMIT)destroy(active.shift());
+  while(active.length>LIMIT)retire(active.shift());
   if(motif==='lightning')entry.arc=electricArc.start({sourceX:anchors?.source?.x??(message.side==='player'?-1:1)*5.55,sourceY:anchors?.source?.y??anchorY+1.15,sourceZ:anchors?.source?.z??group.position.z,targetX:anchors?.target?.x??group.position.x,targetY:anchors?.target?.y??anchorY+1.15,targetZ:anchors?.target?.z??group.position.z,targetUid:anchors?.target?.uid??null,targets:anchors?.targets,resolve:anchors?.resolve,arrivalSec:anchors?.contactDelay,serial:message.serial});
   entry.surface=surfaces.start(motif,group.position,message.side==='player'?1:-1);
   entry.swarm=cinematicSwarm.start(motif,
@@ -374,7 +415,7 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   let brightest=null,maxStrength=0;
   for(let i=active.length-1;i>=0;i--){
    const a=active[i],age=Math.max(0,now-a.created);
-   if(age>=a.duration){destroy(a);active.splice(i,1);continue}
+   if(age>=a.duration){active.splice(i,1);retire(a);continue}
    const t=clamp(age/a.duration),intro=ease(t/.23),fade=1-ease((t-.68)/.32);
    const strength=intro*fade;
    cinematicSwarm.update(a.swarm,age,a.duration);electricArc.update(a.arc,age,a.duration);surfaces.update(a.surface,age,a.duration);
@@ -448,14 +489,16 @@ export function createMagicArsenal(THREE,scene,{reducedMotion=false,flashBus=nul
   }
  }
  function dispose(){
-  while(active.length)destroy(active.pop());
+  while(active.length)retire(active.pop());
+  while(pool.length)destroy(pool.pop());
   cinematicSwarm.dispose();electricArc.dispose();surfaces.dispose();root.removeFromParent();
  }
  return {root,play,update,dispose,get stats(){return{
   name:'R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC',
   playableSpellCoverage:playableSpells.length,
   motifCount:MAGIC_MOTIF_COUNT,played,expired,rejected,
-  active:active.length,activeMotifs:active.map(x=>x.motif),
+  active:active.length,activeMotifs:active.map(x=>x.motif),poolSize:pool.length,
+  poolHits,poolMisses,poolEvictions,
   lastBySide:{...lastBySide},maxActive:LIMIT,peakMeshes,totalMeshes,
   sharedDynamicLights:flashBus?0:1,cinematicSwarm:cinematicSwarm.stats,electricArc:electricArc.stats,elementalSurfaces:surfaces.stats,
   ruleMutations:0

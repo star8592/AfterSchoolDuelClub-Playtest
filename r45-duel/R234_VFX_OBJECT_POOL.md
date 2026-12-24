@@ -21,6 +21,7 @@ spell silhouettes, sound, or the released R233 baseline.
   active and pooled resources.
 - Expose pool hits, misses, size and evictions in the existing VFX QA metrics.
 - Extend the same bounded reuse policy to the R79 elemental cast layer: preserve each card’s own motif and shader/material identity, reset transforms and opacity on reuse, and cap its inactive pool at 7 groups.
+- Pool the primary R111 46-card magic arsenal by exact card/motif identity, including its group geometry/materials while releasing and reacquiring the subordinate swarm, arc and surface tokens. The inactive arsenal pool is capped at 4 groups.
 
 ## Verification
 
@@ -30,6 +31,8 @@ world-space anchoring is restored, that the pool remains bounded, and that all
 resources are disposed at final teardown.
 
 `tests/r234-elemental-vfx-pool.test.mjs` uses the project’s real Three.js module to verify same-card resource reuse, player-to-AI anchor restoration, bounded eviction and final disposal.
+
+`tests/r234-magic-arsenal-pool.test.mjs` verifies that the primary 46-card arsenal reuses the exact same card scene after expiry, restores the opposite-side anchor, caps the pool at four card identities and disposes evicted resources.
 
 The existing R207 cinematic swarm VFX tests remain part of the regression set.
 
@@ -48,17 +51,18 @@ GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)`; SwiftShader runs were explicitly
 excluded from hardware claims. The final QA script asserts this exact hardware renderer
 before accepting either viewport.
 
-- 20/20 checks passed across 1440px desktop and 430px portrait viewports.
+- 22/22 checks passed across 1440px desktop and 430px portrait viewports.
 - Both views loaded and verified all 16/16 real 3D assets; 0 transport failures,
   0 retries, 0 browser errors.
-- First complete frame: 2.38 s desktop / 2.45 s portrait in this warm local run.
-- Frame interval: idle p50/p95 6.1 ms in both views; desktop fight p50 6.1 ms /
-  p95 6.2 ms; portrait fight p50 6.1 ms / p95 12.2 ms.
+- First complete frame: 2.41 s desktop / 2.45 s portrait in this warm local run.
+- Frame interval: desktop idle/fight p50/p95 6.1 ms; portrait idle p50 6.1 ms /
+  p95 6.2 ms and fight p50/p95 6.1 ms.
 - At most 553 draw calls desktop / 533 portrait; no extra camera render pass.
 - Real K01 spell: exactly one authoritative damage event, one 3D target contact,
   correct element, and actor hurt voice; the contact expired into the pool (pool size 1),
-  with no gameplay-rule mutation. Repeated-signature reuse is separately verified
-  by the Three.js-backed unit tests.
+  with no gameplay-rule mutation. Both the R111 46-card arsenal effect and target-contact
+  effect expired into their bounded pools (one retained exact-card group each); repeated-signature reuse is separately
+  verified by the Three.js-backed unit tests.
 - The no-inset wide composition remained intact in both viewports.
 
 Evidence: `qa/evidence/r234-real-gpu/` (`r234-real-gpu-report.json` and

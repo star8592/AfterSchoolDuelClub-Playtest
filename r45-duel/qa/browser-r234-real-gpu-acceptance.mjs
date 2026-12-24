@@ -10,7 +10,7 @@ const origin=(process.env.ASDC_QA_ORIGIN||'http://127.0.0.1:11424').replace(/\/$
 const dir=resolve(import.meta.dirname,'evidence/r234-real-gpu');
 mkdirSync(dir,{recursive:true});
 const report={passed:false,origin,checks:[],views:[],errors:[]};
-function check(ok,label,data){report.checks.push({pass:!!ok,label});if(!ok)throw Error(label+': '+JSON.stringify(data).slice(0,700));}
+function check(ok,label,data){report.checks.push({pass:!!ok,label});if(!ok)throw Error(label+': '+JSON.stringify(data??null).slice(0,700));}
 function pctl(xs,f){if(!xs.length)return null;const a=[...xs].sort((x,y)=>x-y);return +a[Math.floor((a.length-1)*f)].toFixed(2);}
 const browser=await chromium.launch({headless:false,executablePath:'/usr/bin/google-chrome',
  args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--enable-webgl',
@@ -75,7 +75,7 @@ try{
    w.__r124Probe.stopped=true;
    return {hp:window.__r45QA.hp,
     events:window.__r45QA.events.filter(e=>e.type==='card_play'&&e.card==='K01'),
-    hit:q.hostHits.ai,fx:q.spellContactFX,contacts:q.r121ContactReceipts,
+    hit:q.hostHits.ai,fx:q.spellContactFX,magic:q.magicArsenal,contacts:q.r121ContactReceipts,
     voices:window.__r45QA.audio?.voiceVariantHistory||[],probe:w.__r124Probe,
     load:w.__ASDC_LOAD_METRICS||null};
   });
@@ -85,6 +85,8 @@ try{
    view+' real 3D actor receives correct magic',state.hit);
   check(state.contacts===1&&state.fx.spawned>=1&&state.fx.ruleMutations===0,
    view+' contact receipt cannot double damage',state);
+  check(state.magic?.played>=1&&state.magic.expired>=1&&state.magic.poolSize>=1&&state.magic.poolEvictions===0,
+   view+' 46-card arsenal effect retires into bounded pool',state.magic);
   check(state.probe.lens===0&&state.probe.maxGrip>.7&&state.probe.painted,
    view+' no obstructive camera inset + actual painted card + source finger grasp',state.probe);
   check(state.voices.some(x=>x.id==='HOST_AI'&&x.kind==='hurt'),
@@ -102,7 +104,7 @@ try{
    maxDrawCalls:state.probe.maxDraw};
   await page.screenshot({path:resolve(dir,view+'-full-chain.png')});
   report.views.push({view,width,gpu:initial.gpu,perf,contacts:state.contacts,
-   contactPool:state.fx,voiceEvents:state.voices.length});
+   contactPool:state.fx,magicPool:state.magic,voiceEvents:state.voices.length});
   await page.close();
  }
  report.passed=true;
