@@ -9,7 +9,8 @@ const smooth=x=>{const t=clamp(x);return t*t*(3-2*t)};
 export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=null}={}){
  const root=new THREE.Group();root.name='R121_Elemental_Real_Target_Contacts';
  scene.add(root);
- const active=[];const MAX=8;
+ const active=[];const pool=[];const MAX=8,POOL_MAX=8;
+ let poolHits=0,poolMisses=0,poolEvictions=0;
  // Stable scene light: dynamic light count must not vary on every hit.
  const sharedLight=flashBus?flashBus.channel('#ffffff',reducedMotion?1.6:2.3):new THREE.PointLight('#ffffff',0,reducedMotion?1.6:2.3,2);
  sharedLight.position.y=1.14;if(!flashBus)root.add(sharedLight);
@@ -136,6 +137,27 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
      !Number.isFinite(anchor.y)||!Number.isFinite(anchor.z)){
    rejected++;return false;
   }
+  const variant=[...String(signature.signature||signature.id)].reduce(
+    (v,c)=>(v*31+c.charCodeAt(0))%997,7)%17;
+  const poolKey=[signature.element,signature.id,variant,kind,compact?1:0].join(':');
+  const cachedIndex=pool.findIndex(item=>item.poolKey===poolKey);
+  if(cachedIndex>=0){
+   const cached=pool.splice(cachedIndex,1)[0];
+   cached.group.traverse(object=>{
+    const base=object.userData.r234BaseTransform;if(!base)return;
+    object.position.copy(base.position);object.rotation.copy(base.rotation);
+    object.scale.copy(base.scale);object.visible=base.visible;
+    if(object.material&&Number.isFinite(base.opacity))object.material.opacity=base.opacity;
+   });
+   cached.group.position.set(anchor.x,anchor.y,anchor.z);
+   cached.group.visible=true;root.add(cached.group);
+   cached.started=now;cached.duration=reducedMotion?.46:
+    signature.element==='ice'||signature.element==='time'?1.02:.82;
+   cached.target=kind;active.push(cached);poolHits++;spawned++;peak=Math.max(peak,active.length);
+   while(active.length>MAX)disposeOne(active.shift());
+   return true;
+  }
+  poolMisses++;
   const group=new THREE.Group();group.name='R121_CONTACT_'+signature.element+'_'+signature.id;
   group.position.set(anchor.x,anchor.y,anchor.z);root.add(group);
   const color=element.color;const accent=new THREE.Color(color).lerp(new THREE.Color(0xffffff),.53);
@@ -146,8 +168,6 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
   if(['earth','absurd','shadow'].includes(signature.element))shape='rock';
   const count=compact?(reducedMotion?2:3):reducedMotion?5:signature.element==='electric'?11:8;
   // The stable card signature drives individualized burst phase/shape.
-  const variant=[...String(signature.signature||signature.id)].reduce(
-    (v,c)=>(v*31+c.charCodeAt(0))%997,7)%17;
   for(let i=0;i<count;i++){
    const mote=shard(group,i%2?color:accent,i,count,shape);
    mote.userData.angle+=variant*.047;
@@ -165,17 +185,24 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
     line.userData={role:'bolt',baseOpacity:.9,phase:i};parts.push(line);
    }
   }
+  group.traverse(object=>{
+   object.userData.r234BaseTransform={position:object.position.clone(),
+    rotation:object.rotation.clone(),scale:object.scale.clone(),
+    visible:object.visible,opacity:object.material?.opacity};
+  });
   const duration=reducedMotion?.46:signature.element==='ice'||signature.element==='time'?1.02:.82;
   active.push({group,parts,element:signature.element,started:now,duration,
-   id:signature.id,target:kind});
+   id:signature.id,target:kind,poolKey});
   spawned++;peak=Math.max(peak,active.length);
   while(active.length>MAX)disposeOne(active.shift());
   return true;
  }
  function disposeOne(fx){
-  fx.group.removeFromParent();
-  fx.group.traverse(o=>{o.geometry?.dispose?.();o.material?.dispose?.()});
+  fx.group.removeFromParent();fx.group.visible=false;
   expired++;
+  if(pool.length<POOL_MAX){pool.push(fx);return;}
+  poolEvictions++;
+  fx.group.traverse(o=>{o.geometry?.dispose?.();o.material?.dispose?.()});
  }
  function update(now){
   let brightest=null,peak=0;
@@ -256,9 +283,14 @@ export function createSpellContactFX(THREE,scene,{reducedMotion=false,flashBus=n
   }
  }
  function reset(){while(active.length)disposeOne(active.pop());sharedLight.intensity=0;}
- function dispose(){reset();root.removeFromParent()}
+ function dispose(){
+  reset();
+  while(pool.length){const fx=pool.pop();fx.group.traverse(o=>{o.geometry?.dispose?.();o.material?.dispose?.()});}
+  root.removeFromParent();
+ }
  return {play,update,reset,dispose,get stats(){return{
   elements:Object.keys(ELEMENTS).length,spawned,expired,rejected,active:active.length,
-  peak,activeElements:active.map(x=>x.element),sharedDynamicLights:flashBus?0:1,ruleMutations:0
+  peak,activeElements:active.map(x=>x.element),poolSize:pool.length,poolHits,poolMisses,poolEvictions,
+  sharedDynamicLights:flashBus?0:1,ruleMutations:0
  }}};
 }
