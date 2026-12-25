@@ -94,3 +94,14 @@ test('all ten cinematic motifs retain one reusable slot and stable IDs',()=>{
  assert.equal(root.children.length,1);
  fx.dispose();
 });
+
+test('particle shader bounds blended sprite footprint and rejects empty radial corners early',()=>{
+ const root=new Group();
+ const fx=createCinematicSwarmFX(THREE,root,{capacity:1,particles:24});
+ const slot=fx.start('cosmic',{x:0,y:0,z:0},'#ffffff');
+ assert.ok(slot);
+ assert.match(slot.mesh.material.vertexShader,/3\.0,24\.0/);
+ assert.match(slot.mesh.material.fragmentShader,/dot\(p,p\)>0\.245\) discard/);
+ assert.match(slot.mesh.material.fragmentShader,/papers retain their full sheet corners|vMode<2\.5/);
+ fx.dispose();
+});

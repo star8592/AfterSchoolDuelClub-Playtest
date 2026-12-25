@@ -1,0 +1,32 @@
+import{createRequire}from'node:module';
+const{chromium}=createRequire(import.meta.url)('/mnt/disk1/Code/AelOS/node_modules/playwright');
+const origin=process.env.ASDC_QA_ORIGIN||'http://127.0.0.1:11454';
+const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
+const errors=[],failed=[];
+try{
+ const page=await browser.newPage({viewport:{width:1280,height:720}});
+ page.on('pageerror',e=>errors.push(String(e)));
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ page.on('response',r=>{if(r.status()>=400)failed.push(r.status()+' '+r.url())});
+ await page.goto(origin+'/r45-duel/?qa=1&deck=classic&seed=1',{waitUntil:'domcontentloaded',timeout:30000});
+ await page.waitForFunction(()=>window.__r45QA?.sceneReady===true,null,{timeout:120000});
+ const frame=page.frames().find(f=>f.url().includes('/scene/'));
+ await frame.waitForFunction(()=>window.__r45SceneQA?.mageGuest?.state==='ready',null,{timeout:30000});
+ const idle=await frame.evaluate(()=>window.__r45SceneQA.mageGuest);
+ if(idle.skinBones!==66||idle.clips!==11||idle.state!=='ready')throw Error('original mage skeleton/clip identity changed');
+ await page.locator('#end').click({timeout:15000});
+ await page.waitForFunction(()=>__r45QA.round===2&&__r45QA.energy.player>=3,null,{timeout:45000});
+ await page.locator('#hand button[data-card-id="T06"]').click({timeout:15000});
+ await page.locator('#play').click({timeout:15000});
+ const event=await page.evaluate(()=>__r45QA.events.findLast(e=>e.card==='T06'&&e.side==='player'&&e.type==='card_play'));
+ if(!event||event.spellOutcome.unitDamage<=0)throw Error('real T06 spell resolution missing');
+ await frame.waitForFunction(serial=>{const s=window.__r45SceneQA.mageGuest;return s?.sides?.player?.played===1&&s.sides.player.active===serial&&s.visible},event.serial,{timeout:30000});
+ const active=await frame.evaluate(()=>window.__r45SceneQA.mageGuest);
+ if(active.skinBones!==66||active.clips!==11||active.last?.targetUid!=='U3')throw Error('source mage acting/target anchor failed');
+ await page.screenshot({path:'r45-duel/qa/evidence/r234-character-acting/techartist-mage-cast.jpg',type:'jpeg',quality:78});
+ await page.waitForTimeout(2900);
+ const settled=await frame.evaluate(()=>window.__r45SceneQA.mageGuest);
+ if(settled.activeCount!==0||settled.completed!==1)throw Error('mage guest did not clean up after native cast');
+ if(errors.length||failed.length)throw Error('browser errors/resources: '+JSON.stringify({errors,failed}));
+ console.log(JSON.stringify({passed:true,defaultEnabled:true,sourceBones:idle.skinBones,sourceClips:idle.clips,legalCard:event.card,realDamage:event.spellOutcome.unitDamage,castTarget:active.last.targetUid,cleaned:true,errors,failed}));
+}finally{await browser.close()}

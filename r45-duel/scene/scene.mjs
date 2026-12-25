@@ -1,5 +1,5 @@
 import {createPresentationClock} from './r233-presentation-clock.mjs?v=r233.1';
-import {createMageGuest} from './r226-mage-guest.mjs?v=r231.3';
+import {createMageGuest} from './r226-mage-guest.mjs?v=r234.1';
 import {loadEmbeddedModel,modelTransport} from './r223-model-transport.mjs?v=r223.1';
 /**
  * R45 verified card-identity fighter and one-stadium renderer.
@@ -35,11 +35,14 @@ import {createCardHolograms} from './card-holograms.mjs?v=r233.1';
 import {createHandPlayCards} from './hand-play-cards.mjs';
 import {createSummonPresence} from './summon-presence.mjs?v=r232.1';
 import {faceOpponentYaw} from './summon-orientation.mjs';
-import {preloadSummonModels} from './summon-models.mjs?v=r223.1';
+import {preloadSummonModels} from './summon-models.mjs?v=r234.14';
 import {createLivingCastDirector} from './living-cast-director.mjs';
 import {createArenaLifeWorld} from './arena-life-world.mjs';
 import {createR145RealSourceActionCamera} from './r145-source-action-camera.mjs';
 import {createRenderBudget} from './r207-render-budget.mjs?v=r207.1';
+import {characterMeshCastsShadow} from './r234-shadow-budget.mjs?v=r234.8';
+import {createGpuTimer} from './r234-gpu-timer.mjs?v=r234.10';
+import {createCpuProfiler} from './r234-cpu-profiler.mjs?v=r234.11';
 import {createFlashBus} from './r207-flash-bus.mjs?v=r207.1';
 import {batchHostHairIndices} from './r207-hair-index-batching.mjs?v=r207.1';
 let r207FlashBus=null;
@@ -91,7 +94,8 @@ window.__ASDC_PERF_METRICS={sampleFrames:0,frameP50Ms:null,frameP95Ms:null,
 const PHASES={idle:'人物就位',approach:'双方接近',windup:'蓄力',strike:'我方攻击',
  counter:'对方反击',retreat:'双方回位',settled:'本次交锋完成'};
 const DURATION=6.45;
-let renderer,scene,camera,clock,actors=[],time=0,playing=false,mode='demo';
+let renderer,scene,camera,clock,actors=[],time=0,playing=false,mode='demo',gpuTimer=null;
+const r234Cpu=createCpuProfiler({windowSize:240,enabled:true});
 // Separate, continuously visible native VRM duelists; the E01/G01 summon
 // bodies remain independently owned by SummonPresence in the arena.
 let duelistHosts=[],hostSourceActors=[];
@@ -131,7 +135,7 @@ let heroLens={side:null,phase:'idle',frames:0,visible:false,
 let heroResult={winner:null,started:-100};
 
 let lastTime=0,frames=0,actionFrames=0,impactFrames=0,drawCount=0,renderInfo=null;
-let currentPayload=null,activePhase='idle',ready=false,hadContact=false;
+let currentPayload=null,activePhase='idle',ready=false,renderLoopActive=false,hadContact=false;
 const r145ActionLens=createR145RealSourceActionCamera(THREE);
 // R147 incident hotfix: R145 closeups hid the target's real hit reaction.
 // Safest default is ALWAYS the R104 shared frontal court camera. Previous
@@ -310,6 +314,7 @@ function checkIncoming(payload){
 function makeScene(){
  scene=new THREE.Scene();scene.background=new THREE.Color('#192b42');scene.fog=new THREE.Fog('#192b42',17,49);
  renderer=new THREE.WebGLRenderer({canvas:$('battle-canvas'),alpha:false,antialias:true,powerPreference:'high-performance'});
+ gpuTimer=createGpuTimer(renderer.getContext());
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  // R124: cache the last directional shadow between scheduled updates; the
@@ -381,14 +386,18 @@ function onResize(){
 }
 
 function indexBones(root){
- const m=new Map();let skins=0,vertices=0,bones=0;
+ const m=new Map();let skins=0,vertices=0,bones=0,shadowCasters=0,shadowSkipped=0;
  root.traverse(o=>{
   if(o.isBone){bones++;m.set(o.name,o);}
   if(o.isSkinnedMesh)skins++;
   if(o.isMesh){vertices+=o.geometry?.index?.count||o.geometry?.attributes.position?.count||0;
-   o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}
+   // Preserve skinned and large rigid silhouettes; small buttons, trims and
+   // decorative meshes receive shadows but do not cast their own shadow map.
+   o.castShadow=characterMeshCastsShadow(o);o.receiveShadow=true;o.frustumCulled=false;
+   if(o.castShadow)shadowCasters++;else shadowSkipped++;
+  }
  });
- return{m,skins,vertices,bones};
+ return{m,skins,vertices,bones,shadowCasters,shadowSkipped};
 }
 const r209BoneDelta=new THREE.Quaternion();
 const r209BoneEuler=new THREE.Euler(0,0,0,'XYZ');
@@ -855,7 +864,8 @@ function play(payload){
 }
 function loop(){
  requestAnimationFrame(loop);
- if(!renderer||!ready)return;
+ if(!renderer||!renderLoopActive)return;
+ gpuTimer?.poll();
  const frameNow=performance.now();
  if(perfLastFrameAt){
   perfFrameMs[perfFrameCount%PERF_WINDOW]=Math.min(1000,frameNow-perfLastFrameAt);
@@ -902,9 +912,13 @@ function loop(){
   const d=pending.descriptor;
   const targets=d.unitDamage>0?
    summonPresence?.spellWorldAnchors?.(d.victim,d.targetUids)||[]:[];
+  // Area spells can hit up to five units at once. Preserve the full authored
+  // contact on single targets; use the dedicated compact silhouette for
+  // multi-target bursts so one spell does not multiply 20+ meshes per victim.
+  const compactAreaContact=pending.nativeVisual||targets.length>2;
   if(d.unitDamage>0&&d.targetUids.length){
    summonPresence?.reactToSpell?.(d.victim,d.targetUids,absoluteSeconds,d.element);
-   for(const t of targets)spellContactFX?.play(d,t,absoluteSeconds,{kind:'unit',compact:pending.nativeVisual});
+   for(const t of targets)spellContactFX?.play(d,t,absoluteSeconds,{kind:'unit',compact:compactAreaContact});
   }
   if(d.directDamage>0){
    hostHits[d.victim]={time:absoluteSeconds,damage:d.directDamage,element:d.element};
@@ -959,17 +973,17 @@ function loop(){
   });
  }
  arenaLife.tick(absoluteSeconds,{quiet:playing});
- actors.forEach(a=>reactActor(a,t,absoluteSeconds));
- updateDuelistHosts(absoluteSeconds);
+ r234Cpu.measure('host-and-summon-actor-reactions',()=>actors.forEach(a=>reactActor(a,t,absoluteSeconds)));
+ r234Cpu.measure('duelist-host-pose-and-face',()=>updateDuelistHosts(absoluteSeconds));
  duelEffects?.update({absoluteSec:absoluteSeconds,fightTime:t,playing,
    visible:actors.map(a=>a.pivot.visible),
    reducedMotion:reduced});
  podiumCards?.update(absoluteSeconds,playing,camera.aspect<.95);
  handCards?.update(absoluteSeconds,camera);
- summonPresence?.update(absoluteSeconds,camera,{cinematic:playing});
+ r234Cpu.measure('summon-presence-and-board-actors',()=>summonPresence?.update(absoluteSeconds,camera,{cinematic:playing}));
  // Resolve moving spell anchors after the current frame has posed the actors.
- mageGuest?.update(absoluteSeconds);
- magicArsenal?.update(absoluteSeconds);
+ r234Cpu.measure('mage-guest-pose',()=>mageGuest?.update(absoluteSeconds));
+ r234Cpu.measure('magic-arsenal-animation',()=>magicArsenal?.update(absoluteSeconds));
  r207FlashBus?.update();
  // Deliberate single slow push-in during actual contact. No shake or
  // random camera jitter. Stays inside the same view and card layout.
@@ -992,13 +1006,22 @@ function loop(){
  // Keep the old high camera behind explicit ?r104Camera=old rollback only.
  const height=legacyCamera?(narrow?7.65:Math.max(8.35,distance*.66)):
   CAMERA_LOOK_AT.y+distance*(narrow?FRONT_PITCH_PORTRAIT:FRONT_PITCH_DESKTOP);
- camera.position.set(Math.sin(angle)*distance+Math.cos(angle)*arc,
-  height+push*.055,CAMERA_LOOK_AT.z+Math.cos(angle)*distance-Math.sin(angle)*arc);
+ const qaActor=R131_IS_QA()&&r131QaCloseup?
+  summonPresence?.getStudyActorWorldPosition(r131QaCloseup):null;
+ let aimX=CAMERA_LOOK_AT.x,aimY=CAMERA_LOOK_AT.y+push*.07,aimZ=CAMERA_LOOK_AT.z;
+ if(qaActor){
+  // Explicit QA-only turntable: frame one real source actor for art review.
+  // The public battle camera remains permanently wide and never uses this.
+  const qaDistance=narrow?4.9:4.25,qaYaw=qaActor.yaw+r131QaAngle;
+  camera.position.set(qaActor.x+Math.sin(qaYaw)*qaDistance,
+   qaActor.y+1.55,qaActor.z+Math.cos(qaYaw)*qaDistance);
+  aimX=qaActor.x;aimY=qaActor.y+1.05;aimZ=qaActor.z;
+ }else{
+  camera.position.set(Math.sin(angle)*distance+Math.cos(angle)*arc,
+   height+push*.055,CAMERA_LOOK_AT.z+Math.cos(angle)*distance-Math.sin(angle)*arc);
+ }
  choreographyQA.cameraOrbit=Number(arc.toFixed(4));
  choreographyQA.maxOrbit=Math.max(choreographyQA.maxOrbit,Math.abs(arc));
- // Original R124 hero framing stays intact outside this brief front-view
- // audience shot; restore the original camera mathematically every frame.
- let aimX=CAMERA_LOOK_AT.x,aimY=CAMERA_LOOK_AT.y+push*.07,aimZ=CAMERA_LOOK_AT.z;
  r123ShotWeight=0;
  // Do not apply the R145 action camera under any URL or action.
  r145LastShot=null;
@@ -1034,7 +1057,8 @@ function loop(){
    shadowAccumulator%=period;shadowPassRequests++;
   }
  }
- renderer.render(scene,camera);
+ const timedGpuFrame=gpuTimer?.begin()??false;
+ try{renderer.render(scene,camera);}finally{if(timedGpuFrame)gpuTimer.end();}
  // Exactly one full-arena render; no portrait inset or second GPU pass.
  const currentDraws=renderer.info.render.calls;
  heroLens.visible=false;heroLens.side=null;heroLens.phase='idle';
@@ -1058,7 +1082,8 @@ function loop(){
    triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,
    geometries:renderer.info.memory.geometries,
    shaderPrograms:renderer.info.programs?.length??null,
-   presentationClock:presentationClock.stats,renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),spellLighting:r207FlashBus?.stats,
+   presentationClock:presentationClock.stats,renderBudget:r207Budget.stats,pixelRatio:renderer.getPixelRatio(),
+   gpuTimer:gpuTimer?.stats??{supported:false},cpuProfiler:r234Cpu.snapshot(),spellLighting:r207FlashBus?.stats,
    hostHairBatch:duelistHosts.map(h=>({id:h.id,...h.hairBatch})),
    summonHairBatch:actors.map(a=>({id:a.id,...a.hairBatch})),
    vfx:{magic:magicArsenal?.stats,contact:spellContactFX?.stats,
@@ -1328,6 +1353,8 @@ function exposeQA(){
    r131QaAngle=degrees*Math.PI/180;return true;
   },
   get studyCloseup(){return r131QaCloseup},
+  get studyCameraMode(){return R131_IS_QA()&&r131QaCloseup?'qa_actor_turntable':'production_wide'},
+  studyActorAnatomy(id){return R131_IS_QA()?summonPresence?.getStudyActorAnatomy(id)||null:null},
   get ready(){return ready},
   get shownCards(){return structuredClone(shownCards)},
   get summonPresence(){return summonPresence?.inspect(camera)||null},
@@ -1447,7 +1474,7 @@ function updateTransferProgress(url,event){
  transferPaintPending=true;
  requestAnimationFrame(()=>{
   transferPaintPending=false;
-  if(ready||loadedRealResources===TOTAL_REAL_ASSETS)return;
+  if(loadedRealResources===TOTAL_REAL_ASSETS)return;
   const element=$('load-download');
   const current=window.__ASDC_LOAD_METRICS.downloadedBytes;
   if(element)element.textContent='已接收 '+(current/1048576).toFixed(1)+' MiB 模型数据';
@@ -1457,7 +1484,7 @@ let loadedRealResources=0;
 const loadedResourceIds=new Set();
 // A slow connection is a recoverable state, never fake a completed arena.
 const slowLoadTimer=setTimeout(()=>{
- if(ready||$('loading')?.dataset.error==='true')return;
+ if(loadedRealResources===TOTAL_REAL_ASSETS||$('loading')?.dataset.error==='true')return;
  const hint=$('load-slow');
  if(hint)hint.hidden=false;
 },12000);
@@ -1482,10 +1509,7 @@ try{
  // Run the four priority VRMs alongside a bounded GLB pipeline. The old
  // sequence waited for VRM group A, then VRM group B, then all 12 summons.
  // Full readiness is still gated on every actual model, not a synthetic %.
- const connection=navigator.connection;
- const slowNetwork=connection?.saveData||/2g/.test(connection?.effectiveType||'');
- const glbConcurrency=slowNetwork?2:matchMedia('(pointer:coarse)').matches?3:4;
- const [loadedActors,loadedHosts,loadedSummons]=await Promise.all([
+ const [loadedActors,loadedHosts]=await Promise.all([
   Promise.all(MODEL_SPECS.map(async(spec,idx)=>{
    const actor=await loadActor(spec,idx,updateTransferProgress);
    verifiedModelLoaded('VRM:'+spec.id);
@@ -1495,28 +1519,54 @@ try{
    const actor=await loadActor(spec,idx,updateTransferProgress);
    verifiedModelLoaded('HOST:'+spec.source);
    return actor;
-  })),
-  preloadSummonModels(THREE,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),{
-   concurrency:glbConcurrency,
-   onLoaded:({id})=>verifiedModelLoaded('GLB:'+id),
-   onTransfer:updateTransferProgress
-  })
+  }))
  ]);
  actors=loadedActors;
  hostSourceActors=loadedHosts;
- summonModels=loadedSummons;
  source3DAssetsVerified=actors[0].source==='Shino-original-CC0.vrm'&&
   actors[1].source==='Fumiriya-original-CC0.vrm'&&actors[0].boneCount>=140&&actors[1].boneCount>=100;
  if(!source3DAssetsVerified)throw Error('R22 original VRM identity gate failed');
- // Source actor identity, face bindings and source bounds were verified
- // before batching; future VRM clones inherit the exact combined indices.
+ // Priority stage: show the real arena and both original duelists before
+ // decoding the twelve summoned GLBs. No proxy actors or synthetic progress.
  if(r207SummonHair)for(const actor of actors)actor.hairBatch=batchHostHairIndices(THREE,actor.model);
  makeDuelistHosts();
  handCards?.attach(duelistHosts);
+ const stageTextNode=$('load-step');
+ if(stageTextNode)stageTextNode.textContent='双方决斗者已就位，正在准备召唤角色';
+ $('load-explain').textContent='真实体育馆与双方人物已渲染，召唤角色正在后台加载…';
+ const firstPaintStarted=performance.now();
+ let firstPaintFrames=0;
+ do {
+  await new Promise(resolve=>requestAnimationFrame(()=>{
+   renderer.render(scene,camera);
+   resolve();
+  }));
+  firstPaintFrames++;
+ } while((performance.now()-firstPaintStarted<(PARAMS.has('qa')||navigator.webdriver?850:320)||firstPaintFrames<7)&&firstPaintFrames<95);
+ window.__ASDC_LOAD_METRICS.firstFrameReadyMs=Math.round(performance.now()-loadingStartedAt);
+ window.__ASDC_LOAD_METRICS.priorityStageReadyMs=window.__ASDC_LOAD_METRICS.firstFrameReadyMs;
+ $('loading').classList.add('priority-ready');
+ renderLoopActive=true;
+ broadcastCamera();
+ requestAnimationFrame(loop);
+ // Secondary stage: bounded GLB concurrency starts only after the priority
+ // scene has painted. The final gameplay-ready signal remains gated on all 12.
+ const connection=navigator.connection;
+ const slowNetwork=connection?.saveData||/2g/.test(connection?.effectiveType||'');
+ const glbConcurrency=slowNetwork?2:matchMedia('(pointer:coarse)').matches?3:4;
+ summonModels=await preloadSummonModels(THREE,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),{
+  concurrency:glbConcurrency,
+  onLoaded:({id})=>verifiedModelLoaded('GLB:'+id),
+  onTransfer:updateTransferProgress
+ });
  if(loadedRealResources!==TOTAL_REAL_ASSETS||summonModels.size!==12)
   throw Error('R101 genuine asset readiness gate: '+loadedRealResources+'/'+TOTAL_REAL_ASSETS);
  stadiumEvidence?.mountAudience?.(summonModels);
  bleacherProps?.mount?.([0,1,2,3].map(index=>stadiumEvidence?.spectatorAnchor?.(index)));
+ window.__ASDC_LOAD_METRICS.modelReadyMs=Math.round(performance.now()-loadingStartedAt);
+ clearTimeout(slowLoadTimer);
+ const slowHintOnReady=$('load-slow');
+ if(slowHintOnReady)slowHintOnReady.hidden=true;
  summonPresence=createSummonPresence(THREE,scene,{
   actors,prototypes:summonModels,lifeWorld:arenaLife,
   onCombatImpact:(event)=>{
@@ -1527,37 +1577,19 @@ try{
     effect:type,damage:event.damage});
   }
  });
- // Do not signal scene readiness before Chrome actually paints the first
- // GL frame. The old timing leaked an all-white first-frame compositor image.
+ ready=true;
+ // All 12 summon GLBs are now validated; only now expose gameplay readiness.
  stageText('idle','12 种三维召唤实体与体育馆已载入 · 待命');
- window.__ASDC_LOAD_METRICS.modelReadyMs=Math.round(performance.now()-loadingStartedAt);
  const download=$('load-download');
  if(download)download.textContent='所有角色已下载，正在完成三维场景渲染';
- const paintStage=$('load-step');
- if(paintStage)paintStage.textContent='正在点亮正式比赛场地';
- $('load-explain').textContent='所有真实模型已验证，正在渲染首次完整比赛画面…';
  exposeQA();
- const warmupStarted=performance.now();
- let warmupFrames=0;
- // Headless Vulkan's first visible compositor image can remain white for
- // ~400-600ms even though GL has rendered. Keep the in-scene loading cover
- // until the presentation surface has had time to acquire painted frames.
- do {
-  await new Promise(resolve=>requestAnimationFrame(()=>{
-   renderer.render(scene,camera);
-   resolve();
-  }));
-  warmupFrames++;
- } while((performance.now()-warmupStarted<(PARAMS.has('qa')||navigator.webdriver?850:320)||warmupFrames<7)&&warmupFrames<95);
- window.__ASDC_LOAD_METRICS.firstFrameReadyMs=Math.round(performance.now()-loadingStartedAt);
- clearTimeout(slowLoadTimer);
- const slowHintOnReady=$('load-slow');
- if(slowHintOnReady)slowHintOnReady.hidden=true;
- $('loading').hidden=true;
- ready=true;
- let mageOptIn=PARAMS.get('r226Mage')==='1';
- try{mageOptIn ||=new URLSearchParams(window.parent.location.search).get('r226Mage')==='1'}catch{}
- if(mageOptIn)mageGuest=createMageGuest(THREE,scene,{reducedMotion:reduced});
+ // R234 art-direction correction: use the already-authored Techartist mage
+ // by default. She is loaded once after the arena's first frame and remains
+ // hidden until a mapped magic card is actually cast. Explicit ?r226Mage=off
+ // remains available as a rollback/performance diagnostic.
+ let mageSetting=PARAMS.get('r226Mage');
+ try{mageSetting ||=new URLSearchParams(window.parent.location.search).get('r226Mage')}catch{}
+ if(mageSetting!=='off')mageGuest=createMageGuest(THREE,scene,{reducedMotion:reduced});
  reply('ASDC_R45_SCENE_READY',{originalVRMRigs:actors.length,independentHostVRMRigs:hostSourceActors.length,
   loadedSummonGlbs:summonModels.size,unit3dKinds:14,finalArtApproved:false});
  broadcastCamera();
@@ -1569,6 +1601,9 @@ try{
  // action instead of leaving the player stuck with an unclickable error.
  clearTimeout(slowLoadTimer);
  const loading=$('loading');
+ renderLoopActive=false;ready=false;
+ loading.classList.remove('priority-ready');
+ loading.hidden=false;
  const slowHint=$('load-slow');
  if(slowHint)slowHint.hidden=true;
  loading.dataset.error='true';

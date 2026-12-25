@@ -8,14 +8,14 @@ import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
 import {r125VersionedAssetURL} from '../r125-asset-urls.mjs';
 import {createR126MusicTeacherClips,R126_TEACHER_ACTION_NAMES} from './r126-music-teacher-native-acting.mjs';
 import {createR127OwlSourceFeathers} from './r127-owl-source-feather-motion.mjs?v=r209.1';
-import {createR128PhilSourceFullBody,repairR128PhilSourceHierarchy} from './r128-source-lower-body.mjs';
-import {createR130SpecialFullBody,prepareR130SourceLegs} from './r130-special-source-legs.mjs';
+import {createR128PhilSourceFullBody,repairR128PhilSourceHierarchy} from './r128-source-lower-body.mjs?v=r234.12';
+import {createR130SpecialFullBody,prepareR130SourceLegs} from './r130-special-source-legs.mjs?v=r234.12';
 import {repairR131TrueSourceArms} from './r131-real-source-upper-arms.mjs';
 import {repairR143OriginalTorsoHierarchy} from './r143-source-trunk-bind.mjs';
 import {createR144GenuineRexPelvis} from './r144-rex-real-pelvis.mjs';
 import {createR134JayClips,createR134JaySequencer} from './r134-jay-source-stage.mjs';
-import {createR135PairClips,createR135PairSequencer} from './r135-source-pair-acting.mjs';
-import {createR136SourceClips,createR136EnsembleSequencer} from './r136-source-ensemble.mjs';
+import {createR135PairClips,createR135PairSequencer} from './r135-source-pair-acting.mjs?v=r234.12';
+import {createR136SourceClips,createR136EnsembleSequencer} from './r136-source-ensemble.mjs?v=r234.12';
 import {createR140OriginalFaceActing} from './r140-source-face-acting.mjs';
 // R85: improved R60 photo-paper model and five native clips are the default.
 // Exact older R57 remains available with ?e02Study=r57 for immediate rollback.
@@ -173,6 +173,17 @@ export const R146_SEVEN_SOURCE_CAST=(()=>{
  const read=key=>local.has(key)?local.get(key):parent?.get(key);
  return read('r147ArtLab')==='on'&&read('r146Cast')==='on';
 })();
+// R234: Snow's R132 export dropped its main head shell because source
+// materials were OBJECT-linked and the glTF exporter read empty DATA slots.
+// This full-head repair is available only in the explicit QA Art Lab.
+export const R234_MATERIAL_SAFE_G02=(()=>{
+ const local=new URLSearchParams(location.search);
+ const parent=(()=>{try{return window.parent!==window?
+  new URLSearchParams(window.parent.location.search):null;}catch{return null;}})();
+ const read=key=>local.has(key)?local.get(key):parent?.get(key);
+ const qa=read('qa')==='1';
+ return qa&&R146_SEVEN_SOURCE_CAST&&read('r234MaterialSafe')==='on';
+})();
 export const R144_REX_PELVIS_ASSET='T04-Rex-Skinned-R144-WeightedPelvis-PILOT.glb';
 // Independent opt-in (never changes the R97 default). Requires R135 Rex.
 export const R144_REX_PELVIS=(()=>{
@@ -325,6 +336,8 @@ export async function preloadSummonModels(THREE,loader,{onLoaded,onTransfer,conc
    id==='M02'&&r99ChefOld?'M02-CafeteriaAunt-CartoonR76.glb':
    id==='T02'&&isT02DuoStudy?
    'T02-CanteenAunt-LivingMenu-Duo-STUDY.glb':
+   id==='G02'&&R234_MATERIAL_SAFE_G02?
+    'G02-Snow-Skinned-R234-MaterialSafe-PILOT.glb':
    R119_STUDY_IDS.has(id)?(
     R132_BAKED_STUDY&&Object.hasOwn(R132_BAKED_SOURCE_FILES,id)?
      R132_BAKED_SOURCE_FILES[id]:
@@ -586,7 +599,9 @@ export function instantiateSummon(THREE,template){
   template.selectedFile==='E04-Phil-Skinned-R131-BakedRest-PILOT.glb';
  const r144RexSource=template.id==='T04'&&
   template.selectedFile===R144_REX_PELVIS_ASSET;
- const r132SourceBaked=r144RexSource||
+ const r234MaterialSafeSource=template.id==='G02'&&R234_MATERIAL_SAFE_G02&&
+  template.selectedFile==='G02-Snow-Skinned-R234-MaterialSafe-PILOT.glb';
+ const r132SourceBaked=r144RexSource||r234MaterialSafeSource||
   (Object.hasOwn(R132_BAKED_SOURCE_FILES,template.id)&&
    template.selectedFile===R132_BAKED_SOURCE_FILES[template.id]);
  const r134Jay=template.id==='G03'&&r132SourceBaked&&R134_JAY_STAGE;

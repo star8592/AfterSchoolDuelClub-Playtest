@@ -1,0 +1,441 @@
+{
+  "passed": true,
+  "origin": "http://127.0.0.1:11454",
+  "checks": [
+    {
+      "pass": true,
+      "label": "desktop actual RTX 5070 Ti WebGL renderer"
+    },
+    {
+      "pass": true,
+      "label": "desktop real two-host skeleton/fingers"
+    },
+    {
+      "pass": true,
+      "label": "desktop ready elemental system and engine baseline"
+    },
+    {
+      "pass": true,
+      "label": "desktop real K01 available on player hand"
+    },
+    {
+      "pass": true,
+      "label": "desktop single real K01 rule damage"
+    },
+    {
+      "pass": true,
+      "label": "desktop real 3D actor receives correct magic"
+    },
+    {
+      "pass": true,
+      "label": "desktop contact receipt cannot double damage"
+    },
+    {
+      "pass": true,
+      "label": "desktop 46-card arsenal effect retires into bounded pool"
+    },
+    {
+      "pass": true,
+      "label": "desktop no obstructive camera inset + actual painted card + source finger grasp"
+    },
+    {
+      "pass": true,
+      "label": "desktop actor hurt voice triggered by rules"
+    },
+    {
+      "pass": true,
+      "label": "desktop asynchronous GPU timer-query samples available"
+    },
+    {
+      "pass": true,
+      "label": "desktop CPU actor/board/effect section timings available"
+    },
+    {
+      "pass": true,
+      "label": "desktop host-only 3D inset avoids duplicate stadium rendering, no JS/HTTP errors"
+    },
+    {
+      "pass": true,
+      "label": "portrait actual RTX 5070 Ti WebGL renderer"
+    },
+    {
+      "pass": true,
+      "label": "portrait real two-host skeleton/fingers"
+    },
+    {
+      "pass": true,
+      "label": "portrait ready elemental system and engine baseline"
+    },
+    {
+      "pass": true,
+      "label": "portrait real K01 available on player hand"
+    },
+    {
+      "pass": true,
+      "label": "portrait single real K01 rule damage"
+    },
+    {
+      "pass": true,
+      "label": "portrait real 3D actor receives correct magic"
+    },
+    {
+      "pass": true,
+      "label": "portrait contact receipt cannot double damage"
+    },
+    {
+      "pass": true,
+      "label": "portrait 46-card arsenal effect retires into bounded pool"
+    },
+    {
+      "pass": true,
+      "label": "portrait no obstructive camera inset + actual painted card + source finger grasp"
+    },
+    {
+      "pass": true,
+      "label": "portrait actor hurt voice triggered by rules"
+    },
+    {
+      "pass": true,
+      "label": "portrait asynchronous GPU timer-query samples available"
+    },
+    {
+      "pass": true,
+      "label": "portrait CPU actor/board/effect section timings available"
+    },
+    {
+      "pass": true,
+      "label": "portrait host-only 3D inset avoids duplicate stadium rendering, no JS/HTTP errors"
+    }
+  ],
+  "views": [
+    {
+      "view": "desktop",
+      "width": 1440,
+      "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
+      "perf": {
+        "readyMs": 2943,
+        "load": {
+          "transport": {
+            "active": 0,
+            "peak": 5,
+            "queued": 0,
+            "retries": 0,
+            "completed": 16,
+            "failed": 0
+          },
+          "modelsVerified": 16,
+          "modelReadyMs": 1591,
+          "firstFrameReadyMs": 2443,
+          "downloadedBytes": 62927124,
+          "knownTotalBytes": 62927124
+        },
+        "gpuTimer": {
+          "supported": true,
+          "samples": 120,
+          "p50Ms": 0.785,
+          "p95Ms": 0.82,
+          "pending": 2,
+          "active": false,
+          "completed": 604,
+          "disjoint": 0,
+          "dropped": 0,
+          "failed": 0
+        },
+        "cpuProfiler": {
+          "enabled": true,
+          "totalCalls": 3040,
+          "sections": {
+            "host-and-summon-actor-reactions": {
+              "samples": 240,
+              "calls": 608,
+              "p50Ms": 0,
+              "p95Ms": 0.1,
+              "maxMs": 0.3,
+              "meanMs": 0.028
+            },
+            "duelist-host-pose-and-face": {
+              "samples": 240,
+              "calls": 608,
+              "p50Ms": 0.2,
+              "p95Ms": 0.3,
+              "maxMs": 1.9,
+              "meanMs": 0.186
+            },
+            "summon-presence-and-board-actors": {
+              "samples": 240,
+              "calls": 608,
+              "p50Ms": 0,
+              "p95Ms": 0,
+              "maxMs": 0.6,
+              "meanMs": 0.004
+            },
+            "mage-guest-pose": {
+              "samples": 240,
+              "calls": 608,
+              "p50Ms": 0,
+              "p95Ms": 0,
+              "maxMs": 0,
+              "meanMs": 0
+            },
+            "magic-arsenal-animation": {
+              "samples": 240,
+              "calls": 608,
+              "p50Ms": 0,
+              "p95Ms": 0.1,
+              "maxMs": 0.2,
+              "meanMs": 0.008
+            }
+          }
+        },
+        "idle": {
+          "frames": 200,
+          "p50Ms": 6.1,
+          "p95Ms": 6.1,
+          "over33ms": 0
+        },
+        "fight": {
+          "frames": 480,
+          "p50Ms": 6.1,
+          "p95Ms": 6.1,
+          "over33ms": 2
+        },
+        "maxDrawCalls": 529
+      },
+      "contacts": 1,
+      "contactPool": {
+        "elements": 15,
+        "spawned": 1,
+        "expired": 1,
+        "rejected": 0,
+        "active": 0,
+        "peak": 1,
+        "activeElements": [],
+        "poolSize": 1,
+        "poolHits": 0,
+        "poolMisses": 1,
+        "poolEvictions": 0,
+        "sharedDynamicLights": 0,
+        "ruleMutations": 0
+      },
+      "magicPool": {
+        "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+        "playableSpellCoverage": 46,
+        "motifCount": 32,
+        "played": 1,
+        "expired": 1,
+        "rejected": 0,
+        "active": 0,
+        "activeMotifs": [],
+        "poolSize": 1,
+        "poolHits": 0,
+        "poolMisses": 1,
+        "poolEvictions": 0,
+        "lastBySide": {
+          "player": "K01",
+          "ai": null
+        },
+        "maxActive": 4,
+        "peakMeshes": 4,
+        "totalMeshes": 3,
+        "sharedDynamicLights": 0,
+        "cinematicSwarm": {
+          "capacity": 4,
+          "particlesPerEffect": 144,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0
+        },
+        "electricArc": {
+          "capacity": 4,
+          "branches": 6,
+          "segments": 24,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0,
+          "lastAnchor": null,
+          "tracked": 0,
+          "drawCallsPerActiveEffect": 1
+        },
+        "elementalSurfaces": {
+          "capacity": 4,
+          "triangles": 1728,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0
+        },
+        "ruleMutations": 0
+      },
+      "voiceEvents": 2
+    },
+    {
+      "view": "portrait",
+      "width": 430,
+      "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2, OpenGL 4.5.0)",
+      "perf": {
+        "readyMs": 2833,
+        "load": {
+          "transport": {
+            "active": 0,
+            "peak": 5,
+            "queued": 0,
+            "retries": 0,
+            "completed": 16,
+            "failed": 0
+          },
+          "modelsVerified": 16,
+          "modelReadyMs": 1582,
+          "firstFrameReadyMs": 2433,
+          "downloadedBytes": 62927124,
+          "knownTotalBytes": 62927124
+        },
+        "gpuTimer": {
+          "supported": true,
+          "samples": 120,
+          "p50Ms": 0.512,
+          "p95Ms": 0.8,
+          "pending": 1,
+          "active": false,
+          "completed": 636,
+          "disjoint": 0,
+          "dropped": 0,
+          "failed": 0
+        },
+        "cpuProfiler": {
+          "enabled": true,
+          "totalCalls": 3190,
+          "sections": {
+            "host-and-summon-actor-reactions": {
+              "samples": 240,
+              "calls": 638,
+              "p50Ms": 0,
+              "p95Ms": 0.1,
+              "maxMs": 0.1,
+              "meanMs": 0.023
+            },
+            "duelist-host-pose-and-face": {
+              "samples": 240,
+              "calls": 638,
+              "p50Ms": 0.2,
+              "p95Ms": 0.3,
+              "maxMs": 1.5,
+              "meanMs": 0.182
+            },
+            "summon-presence-and-board-actors": {
+              "samples": 240,
+              "calls": 638,
+              "p50Ms": 0,
+              "p95Ms": 0,
+              "maxMs": 0.4,
+              "meanMs": 0.004
+            },
+            "mage-guest-pose": {
+              "samples": 240,
+              "calls": 638,
+              "p50Ms": 0,
+              "p95Ms": 0,
+              "maxMs": 0.1,
+              "meanMs": 0
+            },
+            "magic-arsenal-animation": {
+              "samples": 240,
+              "calls": 638,
+              "p50Ms": 0,
+              "p95Ms": 0,
+              "maxMs": 0.2,
+              "meanMs": 0.005
+            }
+          }
+        },
+        "idle": {
+          "frames": 200,
+          "p50Ms": 6.1,
+          "p95Ms": 6.1,
+          "over33ms": 0
+        },
+        "fight": {
+          "frames": 492,
+          "p50Ms": 6.1,
+          "p95Ms": 6.1,
+          "over33ms": 1
+        },
+        "maxDrawCalls": 512
+      },
+      "contacts": 1,
+      "contactPool": {
+        "elements": 15,
+        "spawned": 1,
+        "expired": 1,
+        "rejected": 0,
+        "active": 0,
+        "peak": 1,
+        "activeElements": [],
+        "poolSize": 1,
+        "poolHits": 0,
+        "poolMisses": 1,
+        "poolEvictions": 0,
+        "sharedDynamicLights": 0,
+        "ruleMutations": 0
+      },
+      "magicPool": {
+        "name": "R111_ORIGINAL_WEBGL2_CAMPUS_MAGIC",
+        "playableSpellCoverage": 46,
+        "motifCount": 32,
+        "played": 1,
+        "expired": 1,
+        "rejected": 0,
+        "active": 0,
+        "activeMotifs": [],
+        "poolSize": 1,
+        "poolHits": 0,
+        "poolMisses": 1,
+        "poolEvictions": 0,
+        "lastBySide": {
+          "player": "K01",
+          "ai": null
+        },
+        "maxActive": 4,
+        "peakMeshes": 4,
+        "totalMeshes": 3,
+        "sharedDynamicLights": 0,
+        "cinematicSwarm": {
+          "capacity": 4,
+          "particlesPerEffect": 144,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0
+        },
+        "electricArc": {
+          "capacity": 4,
+          "branches": 6,
+          "segments": 24,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0,
+          "lastAnchor": null,
+          "tracked": 0,
+          "drawCallsPerActiveEffect": 1
+        },
+        "elementalSurfaces": {
+          "capacity": 4,
+          "triangles": 1728,
+          "drawCallsPerActiveEffect": 1,
+          "active": 0,
+          "emitted": 0,
+          "released": 0,
+          "skipped": 0
+        },
+        "ruleMutations": 0
+      },
+      "voiceEvents": 2
+    }
+  ],
+  "errors": []
+}

@@ -27,7 +27,7 @@ const PROFILE=Object.freeze({
   }
  },
  G02:{
-  name:'blackboard-thinker-spell',duration:6.4,speed:.87,
+  name:'blackboard-thinker-spell',duration:6.4,speed:.87,idleGain:1.28,
   leg:1,
   bones:{spine:'DEF-Spine',chest:'DEF-Chest',neck:'DEF-Neck',head:'DEF-Head',
    left:'DEF-UpperArm_1.L',right:'DEF-UpperArm_1.R',
@@ -58,7 +58,7 @@ const PROFILE=Object.freeze({
   }
  },
  T03:{
-  name:'rapid-handoff-courier',duration:4.3,speed:1.22,leg:1,
+  name:'rapid-handoff-courier',duration:4.3,speed:1.22,idleGain:1.32,leg:1,
   bones:{spine:'DEF-Spine1',chest:'DEF-Spine3',neck:'DEF-Neck',head:'DEF-Head',
    left:'DEF-Upperarm1.L',right:'DEF-Upperarm1.R',
    elbowL:'DEF-Forearm1.L',elbowR:'DEF-Forearm1.R'},
@@ -103,7 +103,7 @@ export function createR136SourceClips(THREE,instance,original,id){
     // dead-straight source rest pose on every idle sine crossing.
     const basePose=UPPER.has(role)?(id==='G02'?.45:id==='T03'?.26:0):0;
     const a=state==='Idle'?peaks[index]*(
-      basePose+Math.sin(ph-.45)*.77+Math.sin(ph*2+index*.39)*.23):
+      basePose+Math.sin(ph-.45)*.77+Math.sin(ph*2+index*.39)*.23)*(p.idleGain||1):
       state==='Walk'?peaks[index]*Math.sin(t*4*Math.PI):
       peaks[index]*envelope[i];
     const q=rest.clone().multiply(new THREE.Quaternion().setFromAxisAngle(axes,a));

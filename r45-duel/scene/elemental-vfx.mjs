@@ -32,7 +32,9 @@ export function presetForCard(item) {
 export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=null}={}) {
   const root=new THREE.Group();root.name='R79_Original_Elemental_Cast_Events';
   scene.add(root);
-  const active=[];
+  const active=[],pool=[];
+  const MAX_ACTIVE=7,MAX_POOL=7;
+  let poolHits=0,poolMisses=0,poolEvictions=0;
   const sharedLight=flashBus?flashBus.channel('#ffffff',3.6):new THREE.PointLight('#ffffff',0,3.6,2);
   sharedLight.position.set(0,1.33,0);if(!flashBus)root.add(sharedLight);
   let played=0,expired=0;
@@ -110,20 +112,28 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     });
     return new THREE.Points(geo,mat);
   }
-  function bolt(parent,col,seed){
-    const count=9,positions=new Float32Array(count*3);
+  function boltBundle(parent,col,seed){
+    // Three animated branches share one LineSegments draw call.
+    const branches=3,steps=9,positions=new Float32Array(branches*(steps-1)*2*3);
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
-    const line=new THREE.Line(geo,new THREE.LineBasicMaterial({
+    const line=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({
       color:col,transparent:true,opacity:1,depthWrite:false,blending:blend
     }));
     parent.add(line);
     const update=(t)=>{
-      for(let i=0;i<count;i++){
-        const u=i/(count-1),jitter=(hash(i+Math.floor(t*21)*11,seed)-.5)*.28;
-        positions[3*i]=u*1.7-0.85;
-        positions[3*i+1]=1.8-u*1.03+(i===0||i===count-1?0:jitter);
-        positions[3*i+2]=.15+Math.sin(u*11+t*4)*.17;
+      let cursor=0;
+      for(let branch=0;branch<branches;branch++){
+        const angle=branch*Math.PI*2/branches;
+        for(let i=0;i<steps-1;i++)for(let endpoint=0;endpoint<2;endpoint++){
+          const k=i+endpoint,u=k/(steps-1);
+          const jitter=(hash(k+Math.floor(t*21)*11,seed+branch*17)-.5)*.28;
+          const x=u*1.7-.85,z=.15+Math.sin(u*11+t*4+branch)*.17;
+          const c=Math.cos(angle),sn=Math.sin(angle);
+          positions[cursor++]=x*c-z*sn;
+          positions[cursor++]=1.8-u*1.03+(k===0||k===steps-1?0:jitter);
+          positions[cursor++]=x*sn+z*c;
+        }
       }
       geo.attributes.position.needsUpdate=true;
     };
@@ -134,6 +144,30 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     const preset=presetForCard(item);if(!preset)return false;
     const {kind,element,side,cardId}=preset;
     const palette=COLORS[element];
+    const poolKey=kind+':'+cardId;
+    const cachedIndex=pool.findIndex(a=>a.poolKey===poolKey);
+    if(cachedIndex>=0){
+      const a=pool.splice(cachedIndex,1)[0];
+      a.group.traverse(o=>{
+        const base=o.userData.r234BaseTransform;if(!base)return;
+        o.position.copy(base.position);o.rotation.copy(base.rotation);
+        o.scale.copy(base.scale);o.visible=base.visible;
+        if(o.material&&Number.isFinite(base.opacity))o.material.opacity=base.opacity;
+        const uniforms=o.material?.uniforms;
+        if(uniforms){
+          if(uniforms.uTime)uniforms.uTime.value=0;
+          if(uniforms.uAlpha)uniforms.uAlpha.value=0;
+          if(uniforms.uOpacity)uniforms.uOpacity.value=0;
+        }
+      });
+      a.group.position.set(cameraCenters[side],0,0);
+      a.group.visible=true;root.add(a.group);
+      a.created=now;a.duration=reducedMotion?.72:DURATIONS[kind];
+      active.push(a);poolHits++;played++;
+      while(active.length>MAX_ACTIVE)retire(active.shift());
+      return true;
+    }
+    poolMisses++;
     const group=new THREE.Group();group.name='R79_'+kind+'_'+cardId;
     group.position.set(cameraCenters[side],0,0);
     root.add(group);
@@ -150,28 +184,33 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     vortex.position.set(0,1.12,-.40);
     vortex.visible=kind==='portal';
     group.add(vortex);
-    const shards=[];
+    // Seven independently animated/tinted crystal shards, one GPU draw.
+    const shardMaterial=makeMat(0xffffff,.8);
+    const shards=new THREE.InstancedMesh(shardGeo,shardMaterial,7);
+    shards.name='R234_R79_Batched_Elemental_Shards';
+    shards.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const shardDummy=new THREE.Object3D();
     for(let i=0;i<7;i++){
       const a=i*Math.PI*2/7;
-      const mesh=new THREE.Mesh(shardGeo,makeMat(palette[i%3],.8));
-      mesh.position.set(Math.cos(a)*.75,.42,Math.sin(a)*.75);
-      mesh.rotation.y=a;group.add(mesh);shards.push(mesh);
+      shardDummy.position.set(Math.cos(a)*.75,.42,Math.sin(a)*.75);
+      shardDummy.rotation.set(0,a,0);shardDummy.scale.setScalar(1);
+      shardDummy.updateMatrix();shards.setMatrixAt(i,shardDummy.matrix);
+      shards.setColorAt(i,new THREE.Color(palette[i%3]));
     }
-    const bolts=[];
-    for(let i=0;i<3;i++){
-      const b=bolt(group,palette[i%3],17+11*i+cardId.charCodeAt(0));
-      bolts.push(b);
-    }
+    shards.instanceMatrix.needsUpdate=true;group.add(shards);
+    const bolts=boltBundle(group,palette[0],17+cardId.charCodeAt(0));
+    group.traverse(o=>{
+      o.userData.r234BaseTransform={position:o.position.clone(),rotation:o.rotation.clone(),
+        scale:o.scale.clone(),visible:o.visible,opacity:o.material?.opacity};
+    });
     active.push({kind,element,group,created:now,duration:reducedMotion?.72:DURATIONS[kind],
-      core,burst,vortex,shards,bolts});
+      core,burst,vortex,shards,shardDummy,bolts,poolKey});
     played++;
-    while(active.length>7){destroy(active.shift());expired++;}
+    while(active.length>MAX_ACTIVE)retire(active.shift());
     return true;
   }
   function destroy(a){
-    root.remove(a.group);
-    a.group.traverse(o=>{
-      // Shared geometry (torus, shard, ring, orb) is disposed once in dispose().
+    root.remove(a.group);a.group.traverse(o=>{
       if(o.material){
         if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());
         else o.material.dispose();
@@ -179,11 +218,16 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
       if(o.isPoints||o.isLine)o.geometry.dispose();
     });
   }
+  function retire(a){
+    root.remove(a.group);a.group.visible=false;expired++;
+    if(pool.length<MAX_POOL){pool.push(a);return;}
+    poolEvictions++;destroy(a);
+  }
   function update(now){
     let brightest=null,peak=0;
     for(let i=active.length-1;i>=0;i--){
       const a=active[i],age=Math.max(0,now-a.created);
-      if(age>=a.duration){destroy(a);active.splice(i,1);expired++;continue;}
+      if(age>=a.duration){active.splice(i,1);retire(a);continue;}
       const t=clamp(age/a.duration),inEase=smooth(age/.24),
         fade=1-smooth((t-.70)/.30),strength=inEase*fade;
       if(strength>peak){peak=strength;brightest=a;}
@@ -200,25 +244,26 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
       a.burst.material.uniforms.uTime.value=now;
       a.burst.material.uniforms.uAlpha.value=.9*strength;
       a.burst.rotation.y=now*.35;
-      for(let k=0;k<a.shards.length;k++){
-        const shard=a.shards[k];
-        const isShard=a.kind==='crystal'||a.kind==='meteor'||a.kind==='tidal';
-        shard.visible=isShard;
-        if(isShard){
-          const rise=smooth((t-.13)/.45);
-          shard.position.y=.42+rise*(a.kind==='crystal'?.92:.46);
-          shard.scale.setScalar((.2+.9*rise)*fade);
-          shard.material.opacity=.8*strength;
+      const isShard=a.kind==='crystal'||a.kind==='meteor'||a.kind==='tidal';
+      a.shards.visible=isShard;
+      if(isShard){
+        const rise=smooth((t-.13)/.45);
+        for(let k=0;k<7;k++){
+          const angle=k*Math.PI*2/7,radial=.75+.12*rise;
+          a.shardDummy.position.set(Math.cos(angle)*radial,
+            .42+rise*(a.kind==='crystal'?.92:.46),Math.sin(angle)*radial);
+          a.shardDummy.rotation.set(t*(k%2?1:-1)*1.8,angle+t*1.2,0);
+          a.shardDummy.scale.setScalar((.2+.9*rise)*fade);
+          a.shardDummy.updateMatrix();a.shards.setMatrixAt(k,a.shardDummy.matrix);
         }
+        a.shards.instanceMatrix.needsUpdate=true;
+        a.shards.material.opacity=.8*strength;
       }
-      a.bolts.forEach((b,j)=>{
-        b.line.visible=a.kind==='lightning'||a.kind==='aurora';
-        if(b.line.visible){
-          b.update(now+j*.2);
-          b.line.rotation.y=j*2*Math.PI/3;
-          b.line.material.opacity=(.45+.45*Math.sin(now*20+j)) *strength;
-        }
-      });
+      a.bolts.line.visible=a.kind==='lightning'||a.kind==='aurora';
+      if(a.bolts.line.visible){
+        a.bolts.update(now);
+        a.bolts.line.material.opacity=(.45+.45*Math.sin(now*20))*strength;
+      }
     }
     sharedLight.intensity=4.5*peak;
     if(brightest){
@@ -227,13 +272,15 @@ export function createElementalVfx(THREE,scene,{reducedMotion=false,flashBus=nul
     }
   }
   function dispose(){
-    while(active.length)destroy(active.pop());
+    while(active.length)retire(active.pop());
+    while(pool.length)destroy(pool.pop());
     [shardGeo,orbGeo,vortexGeo,runeGeo].forEach(g=>g.dispose());
     scene.remove(root);
   }
   return {root,playCard,update,dispose,
     get stats(){return {layer:'R79_ORIGINAL_ELEMENTAL_VFX',played,expired,
-      active:active.length,activeTypes:active.map(x=>x.kind),
+      active:active.length,activeTypes:active.map(x=>x.kind),poolSize:pool.length,
+      poolHits,poolMisses,poolEvictions,
       sharedDynamicLights:flashBus?0:1,usesGameRuleMutation:false};}
   };
 }

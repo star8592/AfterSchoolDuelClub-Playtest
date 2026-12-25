@@ -1,0 +1,2135 @@
+{
+  "passed": true,
+  "actors": [
+    {
+      "actor": "E03",
+      "source": "E03",
+      "bones": {
+        "DEF-Spine": {
+          "name": "DEF-Spine",
+          "x": -1.7629,
+          "y": 1.0588,
+          "z": 0,
+          "parent": "RIG-Ellie"
+        },
+        "DEF-Chest": {
+          "name": "DEF-Chest",
+          "x": -1.7524,
+          "y": 1.3433,
+          "z": 0,
+          "parent": "DEF-Spine"
+        },
+        "DEF-Neck": {
+          "name": "DEF-Neck",
+          "x": -1.7576,
+          "y": 1.4917,
+          "z": 0.0002,
+          "parent": "DEF-Chest"
+        },
+        "DEF-Head": {
+          "name": "DEF-Head",
+          "x": -1.7549,
+          "y": 1.6026,
+          "z": 0.0003,
+          "parent": "DEF-Neck"
+        },
+        "DEF-Shoulder.L": {
+          "name": "DEF-ShoulderL",
+          "x": -1.7421,
+          "y": 1.4484,
+          "z": -0.0197,
+          "parent": "DEF-Chest"
+        },
+        "DEF-Shoulder.R": {
+          "name": "DEF-ShoulderR",
+          "x": -1.7421,
+          "y": 1.4483,
+          "z": 0.02,
+          "parent": "DEF-Chest"
+        }
+      },
+      "nodes": [
+        {
+          "name": "GEO-ellie_head",
+          "type": "Group",
+          "parent": "RIG-Ellie",
+          "children": 4,
+          "x": -1.7616,
+          "y": 0.0111,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-ellie_head",
+          "type": "skinnedMesh",
+          "parent": "GEO-ellie_head",
+          "children": 0,
+          "x": -1.7616,
+          "y": 0.0111,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-ellie_head_1",
+          "type": "skinnedMesh",
+          "parent": "GEO-ellie_head",
+          "children": 0,
+          "x": -1.7616,
+          "y": 0.0111,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-ellie_head_2",
+          "type": "skinnedMesh",
+          "parent": "GEO-ellie_head",
+          "children": 0,
+          "x": -1.7616,
+          "y": 0.0111,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-ellie_head_3",
+          "type": "skinnedMesh",
+          "parent": "GEO-ellie_head",
+          "children": 0,
+          "x": -1.7616,
+          "y": 0.0111,
+          "z": 0
+        },
+        {
+          "name": "DEF-HeadSide1L",
+          "type": "Bone",
+          "parent": "RIG-Ellie",
+          "children": 0,
+          "x": -1.7035,
+          "y": 1.7547,
+          "z": -0.1885
+        },
+        {
+          "name": "DEF-HeadSide1R",
+          "type": "Bone",
+          "parent": "RIG-Ellie",
+          "children": 0,
+          "x": -1.7035,
+          "y": 1.7547,
+          "z": 0.1885
+        },
+        {
+          "name": "DEF-Head_Top",
+          "type": "Bone",
+          "parent": "RIG-Ellie",
+          "children": 52,
+          "x": -1.7602,
+          "y": 1.7259,
+          "z": 0
+        },
+        {
+          "name": "DEF-ForeheadRing",
+          "type": "Bone",
+          "parent": "DEF-Head_Top",
+          "children": 0,
+          "x": -1.6127,
+          "y": 1.9374,
+          "z": -0.0004
+        },
+        {
+          "name": "DEF-ForeheadRing1L",
+          "type": "Bone",
+          "parent": "DEF-Head_Top",
+          "children": 0,
+          "x": -1.6188,
+          "y": 1.9377,
+          "z": -0.0526
+        },
+        {
+          "name": "DEF-ForeheadRing1R",
+          "type": "Bone",
+          "parent": "DEF-Head_Top",
+          "children": 0,
+          "x": -1.6188,
+          "y": 1.9377,
+          "z": 0.0526
+        },
+        {
+          "name": "DEF-ForeheadRing2L",
+          "type": "Bone",
+          "parent": "DEF-Head_Top",
+          "children": 0,
+          "x": -1.6522,
+          "y": 1.9142,
+          "z": -0.1446
+        },
+        {
+          "name": "DEF-ForeheadRing2R",
+          "type": "Bone",
+          "parent": "DEF-Head_Top",
+          "children": 0,
+          "x": -1.6522,
+          "y": 1.9142,
+          "z": 0.1446
+        },
+        {
+          "name": "DEF-ForeheadRing3L",
+          "type": "Bone",
+          "parent": "DEF-Head_Top",
+          "children": 0,
+          "x": -1.6626,
+          "y": 1.8169,
+          "z": -0.1819
+        },
+        {
+          "name": "DEF-ForeheadRing3R",
+          "type": "Bone",
+          "parent": "DEF-Head_Top",
+          "children": 0,
+          "x": -1.6627,
+          "y": 1.817,
+          "z": 0.1819
+        },
+        {
+          "name": "DEF-HeadSide2L",
+          "type": "Bone",
+          "parent": "DEF-Head_Top",
+          "children": 0,
+          "x": -1.7036,
+          "y": 1.8242,
+          "z": -0.1892
+        },
+        {
+          "name": "DEF-HeadSide2R",
+          "type": "Bone",
+          "parent": "DEF-Head_Top",
+          "children": 0,
+          "x": -1.7036,
+          "y": 1.8242,
+          "z": 0.1892
+        },
+        {
+          "name": "DEF-Chest",
+          "type": "Bone",
+          "parent": "DEF-Spine",
+          "children": 3,
+          "x": -1.7524,
+          "y": 1.3433,
+          "z": 0
+        },
+        {
+          "name": "DEF-Neck",
+          "type": "Bone",
+          "parent": "DEF-Chest",
+          "children": 1,
+          "x": -1.7576,
+          "y": 1.4917,
+          "z": 0.0002
+        },
+        {
+          "name": "DEF-Head",
+          "type": "Bone",
+          "parent": "DEF-Neck",
+          "children": 20,
+          "x": -1.7549,
+          "y": 1.6026,
+          "z": 0.0003
+        },
+        {
+          "name": "DEF-Head_Bottom",
+          "type": "Bone",
+          "parent": "DEF-Head",
+          "children": 0,
+          "x": -1.7671,
+          "y": 1.8041,
+          "z": 0.0005
+        }
+      ],
+      "meshes": [
+        {
+          "name": "GEO-ellie_body",
+          "type": "skinned",
+          "parent": "RIG-Ellie",
+          "minY": 0.4084,
+          "maxY": 1.3018,
+          "height": 0.8934,
+          "vertices": 2501
+        },
+        {
+          "name": "Data_GEO-ellie_head",
+          "type": "skinned",
+          "parent": "GEO-ellie_head",
+          "minY": 1.4558,
+          "maxY": 1.9728,
+          "height": 0.517,
+          "vertices": 1330
+        },
+        {
+          "name": "Data_GEO-ellie_head_1",
+          "type": "skinned",
+          "parent": "GEO-ellie_head",
+          "minY": 1.6962,
+          "maxY": 1.706,
+          "height": 0.0098,
+          "vertices": 96
+        },
+        {
+          "name": "Data_GEO-ellie_head_2",
+          "type": "skinned",
+          "parent": "GEO-ellie_head",
+          "minY": 1.6427,
+          "maxY": 1.7471,
+          "height": 0.1044,
+          "vertices": 293
+        },
+        {
+          "name": "Data_GEO-ellie_head_3",
+          "type": "skinned",
+          "parent": "GEO-ellie_head",
+          "minY": 1.6483,
+          "maxY": 2.0397,
+          "height": 0.3914,
+          "vertices": 210
+        }
+      ]
+    },
+    {
+      "actor": "E04",
+      "source": "E04",
+      "bones": {
+        "DEF-Spine": {
+          "name": "DEF-Spine",
+          "x": -1.824,
+          "y": 0.5483,
+          "z": 0,
+          "parent": "RIG-Phil"
+        },
+        "DEF-Chest": {
+          "name": "DEF-Chest",
+          "x": -1.8318,
+          "y": 1.3209,
+          "z": 0,
+          "parent": "DEF-Spine"
+        },
+        "DEF-Head": {
+          "name": "DEF-Head",
+          "x": -1.8472,
+          "y": 1.6024,
+          "z": -0.0006,
+          "parent": "DEF-Chest"
+        },
+        "DEF-Shoulder.L": {
+          "name": "DEF-ShoulderL",
+          "x": -1.8446,
+          "y": 1.4153,
+          "z": -0.0785,
+          "parent": "DEF-Chest"
+        },
+        "DEF-Shoulder.R": {
+          "name": "DEF-ShoulderR",
+          "x": -1.8446,
+          "y": 1.4156,
+          "z": 0.078,
+          "parent": "DEF-Chest"
+        }
+      },
+      "nodes": [
+        {
+          "name": "GEO-phil_head",
+          "type": "Group",
+          "parent": "RIG-Phil",
+          "children": 2,
+          "x": -1.8205,
+          "y": 0.0134,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-phil_head",
+          "type": "skinnedMesh",
+          "parent": "GEO-phil_head",
+          "children": 0,
+          "x": -1.8205,
+          "y": 0.0134,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-phil_head_1",
+          "type": "skinnedMesh",
+          "parent": "GEO-phil_head",
+          "children": 0,
+          "x": -1.8205,
+          "y": 0.0134,
+          "z": 0
+        },
+        {
+          "name": "DEF-ForeheadRing4L",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.7808,
+          "y": 1.907,
+          "z": -0.1528
+        },
+        {
+          "name": "DEF-ForeheadRing4R",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.7808,
+          "y": 1.907,
+          "z": 0.1528
+        },
+        {
+          "name": "DEF-HeadSide1L",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.8082,
+          "y": 1.6801,
+          "z": -0.218
+        },
+        {
+          "name": "DEF-HeadSide1R",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.8082,
+          "y": 1.6801,
+          "z": 0.218
+        },
+        {
+          "name": "DEF-ForeheadRing",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.7179,
+          "y": 2.0308,
+          "z": -0.0003
+        },
+        {
+          "name": "DEF-ForeheadRing1L",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.7227,
+          "y": 2.0308,
+          "z": -0.038
+        },
+        {
+          "name": "DEF-ForeheadRing1R",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.7227,
+          "y": 2.0308,
+          "z": 0.038
+        },
+        {
+          "name": "DEF-ForeheadRing2L",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.7364,
+          "y": 2.011,
+          "z": -0.0828
+        },
+        {
+          "name": "DEF-ForeheadRing2R",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.7364,
+          "y": 2.011,
+          "z": 0.0828
+        },
+        {
+          "name": "DEF-ForeheadRing3L",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.7378,
+          "y": 1.9612,
+          "z": -0.112
+        },
+        {
+          "name": "DEF-ForeheadRing3R",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.7378,
+          "y": 1.9612,
+          "z": 0.112
+        },
+        {
+          "name": "DEF-HeadSide2L",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.7977,
+          "y": 1.8061,
+          "z": -0.1909
+        },
+        {
+          "name": "DEF-HeadSide2R",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.7977,
+          "y": 1.8061,
+          "z": 0.1909
+        },
+        {
+          "name": "DEF-Head_Top",
+          "type": "Bone",
+          "parent": "RIG-Phil",
+          "children": 0,
+          "x": -1.8055,
+          "y": 1.8688,
+          "z": 0
+        },
+        {
+          "name": "DEF-Chest",
+          "type": "Bone",
+          "parent": "DEF-Spine",
+          "children": 3,
+          "x": -1.8318,
+          "y": 1.3209,
+          "z": 0
+        },
+        {
+          "name": "DEF-Head",
+          "type": "Bone",
+          "parent": "DEF-Chest",
+          "children": 0,
+          "x": -1.8472,
+          "y": 1.6024,
+          "z": -0.0006
+        }
+      ],
+      "meshes": [
+        {
+          "name": "GEO-phil_body",
+          "type": "skinned",
+          "parent": "RIG-Phil",
+          "minY": 0.0251,
+          "maxY": 0.9357,
+          "height": 0.9106,
+          "vertices": 2014
+        },
+        {
+          "name": "Data_GEO-phil_head",
+          "type": "skinned",
+          "parent": "GEO-phil_head",
+          "minY": 1.5179,
+          "maxY": 2.0934,
+          "height": 0.5754,
+          "vertices": 1542
+        },
+        {
+          "name": "Data_GEO-phil_head_1",
+          "type": "skinned",
+          "parent": "GEO-phil_head",
+          "minY": 1.6169,
+          "maxY": 1.8722,
+          "height": 0.2553,
+          "vertices": 368
+        }
+      ]
+    },
+    {
+      "actor": "G02",
+      "source": "G02",
+      "bones": {
+        "DEF-Head": {
+          "name": "DEF-Head",
+          "x": -1.7725,
+          "y": 2.057,
+          "z": 0,
+          "parent": "RIG-Snow"
+        },
+        "DEF-Neck": {
+          "name": "DEF-Neck",
+          "x": -1.7901,
+          "y": 1.8812,
+          "z": 0,
+          "parent": "RIG-Snow"
+        },
+        "DEF-Shoulder.L": {
+          "name": "DEF-ShoulderL",
+          "x": -1.7823,
+          "y": 1.8071,
+          "z": -0.0618,
+          "parent": "RIG-Snow"
+        },
+        "DEF-Shoulder.R": {
+          "name": "DEF-ShoulderR",
+          "x": -1.7823,
+          "y": 1.8071,
+          "z": 0.0618,
+          "parent": "RIG-Snow"
+        },
+        "DEF-Spine": {
+          "name": "DEF-Spine",
+          "x": -1.7734,
+          "y": 1.2043,
+          "z": 0,
+          "parent": "RIG-Snow"
+        },
+        "DEF-Chest": {
+          "name": "DEF-Chest",
+          "x": -1.724,
+          "y": 1.5544,
+          "z": 0,
+          "parent": "DEF-RibCage"
+        }
+      },
+      "nodes": [
+        {
+          "name": "GEO-snow-head",
+          "type": "Group",
+          "parent": "RIG-Snow",
+          "children": 2,
+          "x": -1.787,
+          "y": 0.0232,
+          "z": 0
+        },
+        {
+          "name": "GEO-snow-head_1",
+          "type": "skinnedMesh",
+          "parent": "GEO-snow-head",
+          "children": 0,
+          "x": -1.787,
+          "y": 0.0232,
+          "z": 0
+        },
+        {
+          "name": "GEO-snow-head_2",
+          "type": "skinnedMesh",
+          "parent": "GEO-snow-head",
+          "children": 0,
+          "x": -1.787,
+          "y": 0.0232,
+          "z": 0
+        },
+        {
+          "name": "DEF-Forehead1_3L",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6009,
+          "y": 2.2985,
+          "z": -0.0399
+        },
+        {
+          "name": "DEF-Forehead1_3R",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6009,
+          "y": 2.2985,
+          "z": 0.0399
+        },
+        {
+          "name": "DEF-Forehead2_3L",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6157,
+          "y": 2.2999,
+          "z": -0.069
+        },
+        {
+          "name": "DEF-Forehead2_3R",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6157,
+          "y": 2.2999,
+          "z": 0.069
+        },
+        {
+          "name": "DEF-Forehead3_3L",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6329,
+          "y": 2.2989,
+          "z": -0.0925
+        },
+        {
+          "name": "DEF-Forehead3_3R",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6329,
+          "y": 2.2989,
+          "z": 0.0925
+        },
+        {
+          "name": "DEF-Forehead_Center3",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.5936,
+          "y": 2.2965,
+          "z": 0
+        },
+        {
+          "name": "DEF-Forehead1_1L",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.582,
+          "y": 2.2427,
+          "z": -0.0305
+        },
+        {
+          "name": "DEF-Forehead1_1R",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.582,
+          "y": 2.2427,
+          "z": 0.0305
+        },
+        {
+          "name": "DEF-Forehead1_2L",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.59,
+          "y": 2.2667,
+          "z": -0.0351
+        },
+        {
+          "name": "DEF-Forehead1_2R",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.59,
+          "y": 2.2667,
+          "z": 0.0351
+        },
+        {
+          "name": "DEF-Forehead2_1L",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.5933,
+          "y": 2.2458,
+          "z": -0.063
+        },
+        {
+          "name": "DEF-Forehead2_1R",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.5933,
+          "y": 2.2458,
+          "z": 0.063
+        },
+        {
+          "name": "DEF-Forehead2_2L",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6013,
+          "y": 2.268,
+          "z": -0.066
+        },
+        {
+          "name": "DEF-Forehead2_2R",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6013,
+          "y": 2.268,
+          "z": 0.066
+        },
+        {
+          "name": "DEF-Forehead3_1L",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6078,
+          "y": 2.2446,
+          "z": -0.0912
+        },
+        {
+          "name": "DEF-Forehead3_1R",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6078,
+          "y": 2.2446,
+          "z": 0.0912
+        },
+        {
+          "name": "DEF-Forehead3_2L",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6172,
+          "y": 2.2659,
+          "z": -0.0927
+        },
+        {
+          "name": "DEF-Forehead3_2R",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.6172,
+          "y": 2.2659,
+          "z": 0.0927
+        },
+        {
+          "name": "DEF-Forehead_Center1",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.5792,
+          "y": 2.2423,
+          "z": 0
+        },
+        {
+          "name": "DEF-Forehead_Center2",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.5863,
+          "y": 2.2651,
+          "z": 0
+        },
+        {
+          "name": "DEF-Head",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.7725,
+          "y": 2.057,
+          "z": 0
+        },
+        {
+          "name": "DEF-Neck",
+          "type": "Bone",
+          "parent": "RIG-Snow",
+          "children": 0,
+          "x": -1.7901,
+          "y": 1.8812,
+          "z": 0
+        },
+        {
+          "name": "DEF-Chest",
+          "type": "Bone",
+          "parent": "DEF-RibCage",
+          "children": 0,
+          "x": -1.724,
+          "y": 1.5544,
+          "z": 0
+        }
+      ],
+      "meshes": [
+        {
+          "name": "GEO-snow-body_1",
+          "type": "skinned",
+          "parent": "GEO-snow-body",
+          "minY": 1.797,
+          "maxY": 2.3962,
+          "height": 0.5993,
+          "vertices": 325
+        },
+        {
+          "name": "GEO-snow-body_2",
+          "type": "skinned",
+          "parent": "GEO-snow-body",
+          "minY": 0.0066,
+          "maxY": 1.9225,
+          "height": 1.9159,
+          "vertices": 3234
+        },
+        {
+          "name": "GEO-snow-body_3",
+          "type": "skinned",
+          "parent": "GEO-snow-body",
+          "minY": 0.9061,
+          "maxY": 1.2171,
+          "height": 0.3111,
+          "vertices": 3116
+        },
+        {
+          "name": "GEO-snow-head_1",
+          "type": "skinned",
+          "parent": "GEO-snow-head",
+          "minY": 1.798,
+          "maxY": 2.3681,
+          "height": 0.57,
+          "vertices": 3997
+        },
+        {
+          "name": "GEO-snow-head_2",
+          "type": "skinned",
+          "parent": "GEO-snow-head",
+          "minY": 1.8946,
+          "maxY": 1.9257,
+          "height": 0.0311,
+          "vertices": 36
+        }
+      ]
+    },
+    {
+      "actor": "G03",
+      "source": "G03",
+      "bones": {
+        "DEF-Spine": {
+          "name": "DEF-Spine",
+          "x": -1.8098,
+          "y": 0.762,
+          "z": 0,
+          "parent": "RIG-jay"
+        },
+        "DEF-Chest": {
+          "name": "DEF-Chest",
+          "x": -1.8022,
+          "y": 1.0984,
+          "z": 0.0042,
+          "parent": "DEF-Spine"
+        },
+        "DEF-Neck": {
+          "name": "DEF-Neck",
+          "x": -1.8116,
+          "y": 1.1985,
+          "z": 0.0048,
+          "parent": "DEF-Chest"
+        },
+        "DEF-Head": {
+          "name": "DEF-Head",
+          "x": -1.8194,
+          "y": 1.2956,
+          "z": 0.0054,
+          "parent": "DEF-Neck"
+        },
+        "DEF-Shoulder.L": {
+          "name": "DEF-ShoulderL",
+          "x": -1.7923,
+          "y": 1.1572,
+          "z": -0.0075,
+          "parent": "DEF-Chest"
+        },
+        "DEF-Shoulder.R": {
+          "name": "DEF-ShoulderR",
+          "x": -1.7924,
+          "y": 1.157,
+          "z": 0.0167,
+          "parent": "DEF-Chest"
+        }
+      },
+      "nodes": [
+        {
+          "name": "GEO-jay_head",
+          "type": "Group",
+          "parent": "RIG-jay",
+          "children": 2,
+          "x": -1.8049,
+          "y": 0.0064,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-jay_head",
+          "type": "skinnedMesh",
+          "parent": "GEO-jay_head",
+          "children": 0,
+          "x": -1.8049,
+          "y": 0.0064,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-jay_head_1",
+          "type": "skinnedMesh",
+          "parent": "GEO-jay_head",
+          "children": 0,
+          "x": -1.8049,
+          "y": 0.0064,
+          "z": 0
+        },
+        {
+          "name": "GEO-jay_jacket_zipper_pull_neck",
+          "type": "skinnedMesh",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8049,
+          "y": 0.0064,
+          "z": 0
+        },
+        {
+          "name": "DEF-ForeheadRing4L",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8021,
+          "y": 1.65,
+          "z": -0.0994
+        },
+        {
+          "name": "DEF-ForeheadRing4R",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8021,
+          "y": 1.65,
+          "z": 0.0994
+        },
+        {
+          "name": "DEF-Head_Back1",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8564,
+          "y": 1.3403,
+          "z": 0.0005
+        },
+        {
+          "name": "DEF-Head_Back2",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8614,
+          "y": 1.3703,
+          "z": 0.0005
+        },
+        {
+          "name": "DEF-Head_Back3",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8666,
+          "y": 1.4061,
+          "z": 0.0005
+        },
+        {
+          "name": "DEF-Head_Back4",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8727,
+          "y": 1.4456,
+          "z": 0.0005
+        },
+        {
+          "name": "DEF-HeadSide0L",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8231,
+          "y": 1.3403,
+          "z": -0.0548
+        },
+        {
+          "name": "DEF-HeadSide0R",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8231,
+          "y": 1.3403,
+          "z": 0.0548
+        },
+        {
+          "name": "DEF-HeadSide1L",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8259,
+          "y": 1.3704,
+          "z": -0.0586
+        },
+        {
+          "name": "DEF-HeadSide1R",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8259,
+          "y": 1.3704,
+          "z": 0.0587
+        },
+        {
+          "name": "DEF-HeadSide2L",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8324,
+          "y": 1.4457,
+          "z": -0.0668
+        },
+        {
+          "name": "DEF-HeadSide2R",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8324,
+          "y": 1.4457,
+          "z": 0.0668
+        },
+        {
+          "name": "DEF-ForeheadRing",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.7073,
+          "y": 1.7405,
+          "z": 0
+        },
+        {
+          "name": "DEF-ForeheadRing1L",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.7188,
+          "y": 1.7384,
+          "z": -0.0562
+        },
+        {
+          "name": "DEF-ForeheadRing1R",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.7188,
+          "y": 1.7384,
+          "z": 0.0563
+        },
+        {
+          "name": "DEF-ForeheadRing2L",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.754,
+          "y": 1.7245,
+          "z": -0.0942
+        },
+        {
+          "name": "DEF-ForeheadRing2R",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.754,
+          "y": 1.7245,
+          "z": 0.0942
+        },
+        {
+          "name": "DEF-ForeheadRing3L",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.7893,
+          "y": 1.7044,
+          "z": -0.1036
+        },
+        {
+          "name": "DEF-ForeheadRing3R",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.7893,
+          "y": 1.7044,
+          "z": 0.1036
+        },
+        {
+          "name": "DEF-Head_Top",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.8066,
+          "y": 1.4359,
+          "z": 0
+        },
+        {
+          "name": "DEF-Chest",
+          "type": "Bone",
+          "parent": "DEF-Spine",
+          "children": 3,
+          "x": -1.8022,
+          "y": 1.0984,
+          "z": 0.0042
+        },
+        {
+          "name": "DEF-Neck",
+          "type": "Bone",
+          "parent": "DEF-Chest",
+          "children": 1,
+          "x": -1.8116,
+          "y": 1.1985,
+          "z": 0.0048
+        },
+        {
+          "name": "DEF-Head",
+          "type": "Bone",
+          "parent": "DEF-Neck",
+          "children": 0,
+          "x": -1.8194,
+          "y": 1.2956,
+          "z": 0.0054
+        },
+        {
+          "name": "DEF-Zipper_Neck_Base",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.7344,
+          "y": 1.2803,
+          "z": 0.0003
+        },
+        {
+          "name": "DEF-Zipper_Neck",
+          "type": "Bone",
+          "parent": "RIG-jay",
+          "children": 0,
+          "x": -1.7264,
+          "y": 1.2801,
+          "z": 0
+        }
+      ],
+      "meshes": [
+        {
+          "name": "GEO-jay_body",
+          "type": "skinned",
+          "parent": "RIG-jay",
+          "minY": 0.1411,
+          "maxY": 0.8124,
+          "height": 0.6713,
+          "vertices": 2262
+        },
+        {
+          "name": "Data_GEO-jay_head",
+          "type": "skinned",
+          "parent": "GEO-jay_head",
+          "minY": 1.2569,
+          "maxY": 1.8799,
+          "height": 0.623,
+          "vertices": 1603
+        },
+        {
+          "name": "Data_GEO-jay_head_1",
+          "type": "skinned",
+          "parent": "GEO-jay_head",
+          "minY": 1.3345,
+          "maxY": 1.4632,
+          "height": 0.1287,
+          "vertices": 326
+        },
+        {
+          "name": "GEO-jay_jacket_zipper_pull_neck",
+          "type": "skinned",
+          "parent": "RIG-jay",
+          "minY": 1.2346,
+          "maxY": 1.2915,
+          "height": 0.0569,
+          "vertices": 589
+        }
+      ]
+    },
+    {
+      "actor": "G04",
+      "source": "G04",
+      "bones": {
+        "DEF-Spine": {
+          "name": "DEF-Spine",
+          "x": -1.7854,
+          "y": 1.0188,
+          "z": 0,
+          "parent": "RIG-Victoria"
+        },
+        "DEF-Chest": {
+          "name": "DEF-Chest",
+          "x": -1.7515,
+          "y": 1.4224,
+          "z": 0,
+          "parent": "DEF-Spine"
+        },
+        "DEF-Neck": {
+          "name": "DEF-Neck",
+          "x": -1.7813,
+          "y": 1.5445,
+          "z": -0.0008,
+          "parent": "DEF-Chest"
+        },
+        "DEF-Head": {
+          "name": "DEF-Head",
+          "x": -1.7755,
+          "y": 1.6777,
+          "z": -0.0016,
+          "parent": "DEF-Neck"
+        },
+        "DEF-Shoulder.L": {
+          "name": "DEF-ShoulderL",
+          "x": -1.7658,
+          "y": 1.4649,
+          "z": -0.041,
+          "parent": "DEF-Chest"
+        },
+        "DEF-Shoulder.R": {
+          "name": "DEF-ShoulderR",
+          "x": -1.7659,
+          "y": 1.4654,
+          "z": 0.0405,
+          "parent": "DEF-Chest"
+        }
+      },
+      "nodes": [
+        {
+          "name": "GEO-victoria_necklaces",
+          "type": "Group",
+          "parent": "RIG-Victoria",
+          "children": 2,
+          "x": -1.7812,
+          "y": -0.0045,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-victoria_necklaces",
+          "type": "skinnedMesh",
+          "parent": "GEO-victoria_necklaces",
+          "children": 0,
+          "x": -1.7812,
+          "y": -0.0045,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-victoria_necklaces_1",
+          "type": "skinnedMesh",
+          "parent": "GEO-victoria_necklaces",
+          "children": 0,
+          "x": -1.7812,
+          "y": -0.0045,
+          "z": 0
+        },
+        {
+          "name": "DEF-HeadSide1L",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.712,
+          "y": 1.7893,
+          "z": -0.1454
+        },
+        {
+          "name": "DEF-HeadSide1R",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.712,
+          "y": 1.7893,
+          "z": 0.1454
+        },
+        {
+          "name": "DEF-ForeheadRing",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6396,
+          "y": 1.9906,
+          "z": 0.0001
+        },
+        {
+          "name": "DEF-ForeheadRing1L",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6513,
+          "y": 1.9864,
+          "z": -0.0635
+        },
+        {
+          "name": "DEF-ForeheadRing1R",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6513,
+          "y": 1.9864,
+          "z": 0.0635
+        },
+        {
+          "name": "DEF-ForeheadRing2L",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6879,
+          "y": 1.9344,
+          "z": -0.1253
+        },
+        {
+          "name": "DEF-ForeheadRing2R",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6879,
+          "y": 1.9344,
+          "z": 0.1253
+        },
+        {
+          "name": "DEF-HeadSide2L",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6879,
+          "y": 1.8754,
+          "z": -0.1389
+        },
+        {
+          "name": "DEF-HeadSide2R",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6879,
+          "y": 1.8754,
+          "z": 0.1389
+        },
+        {
+          "name": "DEF-Necklace8",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.8185,
+          "y": 1.5858,
+          "z": -0.0003
+        },
+        {
+          "name": "DEF-Head_Top",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.7625,
+          "y": 1.8124,
+          "z": 0
+        },
+        {
+          "name": "DEF-Chest",
+          "type": "Bone",
+          "parent": "DEF-Spine",
+          "children": 3,
+          "x": -1.7515,
+          "y": 1.4224,
+          "z": 0
+        },
+        {
+          "name": "DEF-Neck",
+          "type": "Bone",
+          "parent": "DEF-Chest",
+          "children": 1,
+          "x": -1.7813,
+          "y": 1.5445,
+          "z": -0.0008
+        },
+        {
+          "name": "DEF-Head",
+          "type": "Bone",
+          "parent": "DEF-Neck",
+          "children": 0,
+          "x": -1.7755,
+          "y": 1.6777,
+          "z": -0.0016
+        },
+        {
+          "name": "DEF-Necklace1",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.745,
+          "y": 1.5587,
+          "z": -0.0784
+        },
+        {
+          "name": "DEF-Necklace2",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6779,
+          "y": 1.466,
+          "z": -0.0974
+        },
+        {
+          "name": "DEF-Necklace3",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6359,
+          "y": 1.3589,
+          "z": -0.0619
+        },
+        {
+          "name": "DEF-Necklace4",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6291,
+          "y": 1.3201,
+          "z": -0.0014
+        },
+        {
+          "name": "DEF-Necklace5",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6359,
+          "y": 1.3589,
+          "z": 0.0619
+        },
+        {
+          "name": "DEF-Necklace6",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.6779,
+          "y": 1.466,
+          "z": 0.0974
+        },
+        {
+          "name": "DEF-Necklace7",
+          "type": "Bone",
+          "parent": "RIG-Victoria",
+          "children": 0,
+          "x": -1.745,
+          "y": 1.5587,
+          "z": 0.0784
+        }
+      ],
+      "meshes": [
+        {
+          "name": "GEO-victoria_body_legs",
+          "type": "skinned",
+          "parent": "RIG-Victoria",
+          "minY": 0.1532,
+          "maxY": 0.9391,
+          "height": 0.7859,
+          "vertices": 918
+        },
+        {
+          "name": "Data_GEO-victoria_body_upper",
+          "type": "skinned",
+          "parent": "GEO-victoria_body_upper",
+          "minY": 0.7671,
+          "maxY": 1.9632,
+          "height": 1.1961,
+          "vertices": 4862
+        },
+        {
+          "name": "Data_GEO-victoria_body_upper_1",
+          "type": "skinned",
+          "parent": "GEO-victoria_body_upper",
+          "minY": 1.6839,
+          "maxY": 2.0753,
+          "height": 0.3915,
+          "vertices": 654
+        },
+        {
+          "name": "Data_GEO-victoria_body_upper_2",
+          "type": "skinned",
+          "parent": "GEO-victoria_body_upper",
+          "minY": 1.7609,
+          "maxY": 1.7876,
+          "height": 0.0266,
+          "vertices": 226
+        },
+        {
+          "name": "Data_GEO-victoria_body_upper_3",
+          "type": "skinned",
+          "parent": "GEO-victoria_body_upper",
+          "minY": 1.8461,
+          "maxY": 1.9164,
+          "height": 0.0703,
+          "vertices": 354
+        },
+        {
+          "name": "Data_GEO-victoria_body_upper_4",
+          "type": "skinned",
+          "parent": "GEO-victoria_body_upper",
+          "minY": 1.6799,
+          "maxY": 1.8386,
+          "height": 0.1587,
+          "vertices": 396
+        },
+        {
+          "name": "Data_GEO-victoria_necklaces",
+          "type": "skinned",
+          "parent": "GEO-victoria_necklaces",
+          "minY": 1.3168,
+          "maxY": 1.5915,
+          "height": 0.2747,
+          "vertices": 3339
+        },
+        {
+          "name": "Data_GEO-victoria_necklaces_1",
+          "type": "skinned",
+          "parent": "GEO-victoria_necklaces",
+          "minY": 1.2818,
+          "maxY": 1.6113,
+          "height": 0.3295,
+          "vertices": 2385
+        }
+      ]
+    },
+    {
+      "actor": "T03",
+      "source": "T03",
+      "bones": {
+        "DEF-Head": {
+          "name": "DEF-Head",
+          "x": -1.5259,
+          "y": 1.7605,
+          "z": 0,
+          "parent": "RIG-rain"
+        },
+        "DEF-Neck": {
+          "name": "DEF-Neck",
+          "x": -1.6764,
+          "y": 1.5987,
+          "z": -0.0015,
+          "parent": "DEF-Spine3"
+        }
+      },
+      "nodes": [
+        {
+          "name": "GEO-rain-head",
+          "type": "skinnedMesh",
+          "parent": "RIG-rain",
+          "children": 0,
+          "x": -1.5465,
+          "y": 0.0043,
+          "z": 0
+        },
+        {
+          "name": "DEF-Forehead_1_2L",
+          "type": "Bone",
+          "parent": "RIG-rain",
+          "children": 1,
+          "x": -1.4271,
+          "y": 1.9182,
+          "z": -0.117
+        },
+        {
+          "name": "DEF-Forehead_1_2R",
+          "type": "Bone",
+          "parent": "RIG-rain",
+          "children": 1,
+          "x": -1.4271,
+          "y": 1.9182,
+          "z": 0.117
+        },
+        {
+          "name": "DEF-Forehead_2M",
+          "type": "Bone",
+          "parent": "RIG-rain",
+          "children": 0,
+          "x": -1.3584,
+          "y": 1.9521,
+          "z": 0
+        },
+        {
+          "name": "DEF-Forehead_2_2L",
+          "type": "Bone",
+          "parent": "RIG-rain",
+          "children": 0,
+          "x": -1.3943,
+          "y": 1.9484,
+          "z": -0.0996
+        },
+        {
+          "name": "DEF-Forehead_2_2R",
+          "type": "Bone",
+          "parent": "RIG-rain",
+          "children": 0,
+          "x": -1.3943,
+          "y": 1.9484,
+          "z": 0.0996
+        },
+        {
+          "name": "DEF-Forehead_3_2L",
+          "type": "Bone",
+          "parent": "RIG-rain",
+          "children": 0,
+          "x": -1.3674,
+          "y": 1.9539,
+          "z": -0.056
+        },
+        {
+          "name": "DEF-Forehead_3_2R",
+          "type": "Bone",
+          "parent": "RIG-rain",
+          "children": 0,
+          "x": -1.3674,
+          "y": 1.9539,
+          "z": 0.056
+        },
+        {
+          "name": "DEF-Forehead_4_2L",
+          "type": "Bone",
+          "parent": "RIG-rain",
+          "children": 0,
+          "x": -1.3592,
+          "y": 1.9508,
+          "z": -0.0251
+        },
+        {
+          "name": "DEF-Forehead_4_2R",
+          "type": "Bone",
+          "parent": "RIG-rain",
+          "children": 0,
+          "x": -1.3592,
+          "y": 1.9508,
+          "z": 0.0251
+        },
+        {
+          "name": "DEF-Head",
+          "type": "Bone",
+          "parent": "RIG-rain",
+          "children": 3,
+          "x": -1.5259,
+          "y": 1.7605,
+          "z": 0
+        },
+        {
+          "name": "LTC-Head_Main",
+          "type": "Bone",
+          "parent": "DEF-Head",
+          "children": 0,
+          "x": -1.5157,
+          "y": 1.8348,
+          "z": 0
+        },
+        {
+          "name": "MSTR-Head_Lower",
+          "type": "Bone",
+          "parent": "DEF-Head",
+          "children": 1,
+          "x": -1.418,
+          "y": 1.821,
+          "z": 0
+        },
+        {
+          "name": "MSTR-Head_Upper",
+          "type": "Bone",
+          "parent": "DEF-Head",
+          "children": 115,
+          "x": -1.4195,
+          "y": 1.8399,
+          "z": 0
+        },
+        {
+          "name": "DEF-Forehead_1M",
+          "type": "Bone",
+          "parent": "MSTR-Head_Upper",
+          "children": 0,
+          "x": -1.3944,
+          "y": 2.0018,
+          "z": 0
+        },
+        {
+          "name": "DEF-Forehead_1_1L",
+          "type": "Bone",
+          "parent": "MSTR-Head_Upper",
+          "children": 0,
+          "x": -1.4615,
+          "y": 1.9556,
+          "z": -0.1207
+        },
+        {
+          "name": "DEF-Forehead_1_1R",
+          "type": "Bone",
+          "parent": "MSTR-Head_Upper",
+          "children": 0,
+          "x": -1.4615,
+          "y": 1.9556,
+          "z": 0.1207
+        },
+        {
+          "name": "DEF-Forehead_2_1L",
+          "type": "Bone",
+          "parent": "MSTR-Head_Upper",
+          "children": 0,
+          "x": -1.4297,
+          "y": 1.9804,
+          "z": -0.1003
+        },
+        {
+          "name": "DEF-Forehead_2_1R",
+          "type": "Bone",
+          "parent": "MSTR-Head_Upper",
+          "children": 0,
+          "x": -1.4297,
+          "y": 1.9804,
+          "z": 0.1003
+        },
+        {
+          "name": "DEF-Forehead_3_1L",
+          "type": "Bone",
+          "parent": "MSTR-Head_Upper",
+          "children": 0,
+          "x": -1.4049,
+          "y": 1.9971,
+          "z": -0.0582
+        },
+        {
+          "name": "DEF-Forehead_3_1R",
+          "type": "Bone",
+          "parent": "MSTR-Head_Upper",
+          "children": 0,
+          "x": -1.4049,
+          "y": 1.9971,
+          "z": 0.0582
+        },
+        {
+          "name": "DEF-Forehead_4_1L",
+          "type": "Bone",
+          "parent": "MSTR-Head_Upper",
+          "children": 0,
+          "x": -1.397,
+          "y": 2,
+          "z": -0.0274
+        },
+        {
+          "name": "DEF-Forehead_4_1R",
+          "type": "Bone",
+          "parent": "MSTR-Head_Upper",
+          "children": 0,
+          "x": -1.397,
+          "y": 2,
+          "z": 0.0274
+        },
+        {
+          "name": "DEF-Head_Top",
+          "type": "Bone",
+          "parent": "MSTR-Head_Upper",
+          "children": 6,
+          "x": -1.5221,
+          "y": 1.8929,
+          "z": 0
+        },
+        {
+          "name": "DEF-Neck",
+          "type": "Bone",
+          "parent": "DEF-Spine3",
+          "children": 0,
+          "x": -1.6764,
+          "y": 1.5987,
+          "z": -0.0015
+        }
+      ],
+      "meshes": [
+        {
+          "name": "GEO-rain-body_1",
+          "type": "skinned",
+          "parent": "GEO-rain-body",
+          "minY": 0.0081,
+          "maxY": 1.6479,
+          "height": 1.6398,
+          "vertices": 7471
+        },
+        {
+          "name": "GEO-rain-body_2",
+          "type": "skinned",
+          "parent": "GEO-rain-body",
+          "minY": 0.8501,
+          "maxY": 1.0818,
+          "height": 0.2317,
+          "vertices": 3920
+        },
+        {
+          "name": "GEO-rain-head",
+          "type": "skinned",
+          "parent": "RIG-rain",
+          "minY": 1.5753,
+          "maxY": 2.0541,
+          "height": 0.4788,
+          "vertices": 6868
+        }
+      ]
+    },
+    {
+      "actor": "T04",
+      "source": "T04",
+      "bones": {
+        "DEF-Spine": {
+          "name": "DEF-Spine",
+          "x": -1.8223,
+          "y": 0.96,
+          "z": 0,
+          "parent": "DEF-Hips"
+        },
+        "DEF-Chest": {
+          "name": "DEF-Chest",
+          "x": -1.8134,
+          "y": 1.3288,
+          "z": -0.0003,
+          "parent": "DEF-Spine"
+        },
+        "DEF-Neck": {
+          "name": "DEF-Neck",
+          "x": -1.826,
+          "y": 1.5667,
+          "z": -0.0015,
+          "parent": "DEF-Chest"
+        },
+        "DEF-Head": {
+          "name": "DEF-Head",
+          "x": -1.7823,
+          "y": 1.6323,
+          "z": -0.0018,
+          "parent": "DEF-Neck"
+        },
+        "DEF-Shoulder.L": {
+          "name": "DEF-ShoulderL",
+          "x": -1.8072,
+          "y": 1.4591,
+          "z": -0.0067,
+          "parent": "DEF-Chest"
+        },
+        "DEF-Shoulder.R": {
+          "name": "DEF-ShoulderR",
+          "x": -1.8072,
+          "y": 1.4592,
+          "z": 0.0049,
+          "parent": "DEF-Chest"
+        }
+      },
+      "nodes": [
+        {
+          "name": "GEO-rex_head",
+          "type": "Group",
+          "parent": "RIG-rex",
+          "children": 3,
+          "x": -1.8177,
+          "y": 0.0029,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-rex_head",
+          "type": "skinnedMesh",
+          "parent": "GEO-rex_head",
+          "children": 0,
+          "x": -1.8177,
+          "y": 0.0029,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-rex_head_1",
+          "type": "skinnedMesh",
+          "parent": "GEO-rex_head",
+          "children": 0,
+          "x": -1.8177,
+          "y": 0.0029,
+          "z": 0
+        },
+        {
+          "name": "Data_GEO-rex_head_2",
+          "type": "skinnedMesh",
+          "parent": "GEO-rex_head",
+          "children": 0,
+          "x": -1.8177,
+          "y": 0.0029,
+          "z": 0
+        },
+        {
+          "name": "DEF-ForeheadRing4L",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7761,
+          "y": 1.9283,
+          "z": -0.071
+        },
+        {
+          "name": "DEF-ForeheadRing4R",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7761,
+          "y": 1.9283,
+          "z": 0.071
+        },
+        {
+          "name": "DEF-ForeheadRing5L",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7376,
+          "y": 1.9067,
+          "z": -0.0448
+        },
+        {
+          "name": "DEF-ForeheadRing5R",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7376,
+          "y": 1.9067,
+          "z": 0.0448
+        },
+        {
+          "name": "DEF-HeadSide1L",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.8594,
+          "y": 1.8098,
+          "z": -0.0816
+        },
+        {
+          "name": "DEF-HeadSide1R",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.8594,
+          "y": 1.8098,
+          "z": 0.0816
+        },
+        {
+          "name": "DEF-ForeheadRing",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7571,
+          "y": 2.0298,
+          "z": -0.0003
+        },
+        {
+          "name": "DEF-ForeheadRing1L",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7642,
+          "y": 2.0261,
+          "z": -0.0371
+        },
+        {
+          "name": "DEF-ForeheadRing1R",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7642,
+          "y": 2.0261,
+          "z": 0.0371
+        },
+        {
+          "name": "DEF-ForeheadRing2L",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7855,
+          "y": 2.0046,
+          "z": -0.0564
+        },
+        {
+          "name": "DEF-ForeheadRing2R",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7855,
+          "y": 2.0046,
+          "z": 0.0564
+        },
+        {
+          "name": "DEF-ForeheadRing3L",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7887,
+          "y": 1.9655,
+          "z": -0.0659
+        },
+        {
+          "name": "DEF-ForeheadRing3R",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7887,
+          "y": 1.9655,
+          "z": 0.0659
+        },
+        {
+          "name": "DEF-HeadSide2L",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.8324,
+          "y": 1.8395,
+          "z": -0.0882
+        },
+        {
+          "name": "DEF-HeadSide2R",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.8324,
+          "y": 1.8395,
+          "z": 0.0882
+        },
+        {
+          "name": "DEF-Head_Top",
+          "type": "Bone",
+          "parent": "RIG-rex",
+          "children": 0,
+          "x": -1.7967,
+          "y": 1.8626,
+          "z": 0
+        },
+        {
+          "name": "DEF-Chest",
+          "type": "Bone",
+          "parent": "DEF-Spine",
+          "children": 3,
+          "x": -1.8134,
+          "y": 1.3288,
+          "z": -0.0003
+        },
+        {
+          "name": "DEF-Neck",
+          "type": "Bone",
+          "parent": "DEF-Chest",
+          "children": 1,
+          "x": -1.826,
+          "y": 1.5667,
+          "z": -0.0015
+        },
+        {
+          "name": "DEF-Head",
+          "type": "Bone",
+          "parent": "DEF-Neck",
+          "children": 0,
+          "x": -1.7823,
+          "y": 1.6323,
+          "z": -0.0018
+        }
+      ],
+      "meshes": [
+        {
+          "name": "GEO-rex_body",
+          "type": "skinned",
+          "parent": "RIG-rex",
+          "minY": 0.3352,
+          "maxY": 1.3054,
+          "height": 0.9702,
+          "vertices": 2603
+        },
+        {
+          "name": "Data_GEO-rex_head",
+          "type": "skinned",
+          "parent": "GEO-rex_head",
+          "minY": 1.4344,
+          "maxY": 2.0829,
+          "height": 0.6484,
+          "vertices": 3211
+        },
+        {
+          "name": "Data_GEO-rex_head_1",
+          "type": "skinned",
+          "parent": "GEO-rex_head",
+          "minY": 1.7771,
+          "maxY": 1.7833,
+          "height": 0.0062,
+          "vertices": 180
+        },
+        {
+          "name": "Data_GEO-rex_head_2",
+          "type": "skinned",
+          "parent": "GEO-rex_head",
+          "minY": 1.7067,
+          "maxY": 1.8545,
+          "height": 0.1479,
+          "vertices": 762
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

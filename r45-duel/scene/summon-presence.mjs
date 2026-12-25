@@ -1210,7 +1210,48 @@ export function createSummonPresence(THREE,scene,{actors,prototypes,onCombatImpa
   if(!actor)return false;
   return actor.object.userData.r61.play(kind)===true;
  }
- return{sync,update,inspect,startSequence,sequenceStats,getR145RealFocus,setHpDisplayMode,
+ // Read-only world anchor for the isolated QA turntable camera. This API is
+ // never used by production framing and never changes the summoned actor.
+ function getStudyActorWorldPosition(id){
+  const actor=[...entries.values()].find(s=>s.id===id&&s.kind==='gltf-instance'&&s.object.visible);
+  if(!actor)return null;
+  const p=actor.object.getWorldPosition(new THREE.Vector3());
+  return{x:p.x,y:p.y,z:p.z,yaw:actor.object.rotation.y,side:actor.side};
+ }
+ function getStudyActorAnatomy(id){
+  const actor=[...entries.values()].find(s=>s.id===id&&s.kind==='gltf-instance'&&s.object.visible);
+  if(!actor)return null;
+  actor.object.updateMatrixWorld(true);
+  const clean=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const wanted=['DEF-Head','DEF-Neck','DEF-Chest','DEF-Spine','DEF-Shoulder.L','DEF-Shoulder.R'];
+  const bones={};
+  actor.object.traverse(node=>{
+   if(!node.isBone)return;
+   const key=wanted.find(n=>clean(n)===clean(node.name));
+   if(key){const p=node.getWorldPosition(new THREE.Vector3());bones[key]={name:node.name,x:+p.x.toFixed(4),y:+p.y.toFixed(4),z:+p.z.toFixed(4),parent:node.parent?.name||null};}
+  });
+  const meshes=[],nodes=[];
+  actor.object.traverse(node=>{
+   const name=node.name||'';
+   if(/head|neck|chest|torso/i.test(name)){
+    const p=node.getWorldPosition(new THREE.Vector3());
+    nodes.push({name,type:node.isSkinnedMesh?'skinnedMesh':node.isMesh?'mesh':node.type,
+     parent:node.parent?.name||null,children:node.children.length,
+     x:+p.x.toFixed(4),y:+p.y.toFixed(4),z:+p.z.toFixed(4)});
+   }
+  });
+  actor.object.traverse(mesh=>{
+   if(!mesh.isMesh)return;
+   const name=mesh.name||'';
+   if(!/head|body|torso|chest|neck/i.test(name))return;
+   if(mesh.isSkinnedMesh)mesh.computeBoundingBox();
+   else mesh.geometry.computeBoundingBox();
+   const box=(mesh.isSkinnedMesh?mesh.boundingBox:mesh.geometry.boundingBox)?.clone();
+   if(box){box.applyMatrix4(mesh.matrixWorld);meshes.push({name,type:mesh.isSkinnedMesh?'skinned':'static',parent:mesh.parent?.name||null,minY:+box.min.y.toFixed(4),maxY:+box.max.y.toFixed(4),height:+box.getSize(new THREE.Vector3()).y.toFixed(4),vertices:mesh.geometry.attributes.position?.count||0});}
+  });
+  return{actor:id,source:actor.object.userData.r61?.selectedFile||actor.id,bones,nodes,meshes};
+ }
+ return{sync,update,inspect,startSequence,sequenceStats,getR145RealFocus,getStudyActorWorldPosition,getStudyActorAnatomy,setHpDisplayMode,
   playSourceStudyAction,inspectLowestSourceMeshes,startSourceSpeech,stopSourceSpeech,
   reactToSpell,spellWorldAnchors,reserveSpellTargets,clearSpellTargets,reactToSummon,reactToCombo,clearComicCombo,
   celebrate,get celebration(){return celebration&&{...celebration,frames:celebrationFrames,actorFrames:celebratingActors}},
