@@ -135,7 +135,7 @@ let heroLens={side:null,phase:'idle',frames:0,visible:false,
 let heroResult={winner:null,started:-100};
 
 let lastTime=0,frames=0,actionFrames=0,impactFrames=0,drawCount=0,renderInfo=null;
-let currentPayload=null,activePhase='idle',ready=false,hadContact=false;
+let currentPayload=null,activePhase='idle',ready=false,renderLoopActive=false,hadContact=false;
 const r145ActionLens=createR145RealSourceActionCamera(THREE);
 // R147 incident hotfix: R145 closeups hid the target's real hit reaction.
 // Safest default is ALWAYS the R104 shared frontal court camera. Previous
@@ -864,7 +864,7 @@ function play(payload){
 }
 function loop(){
  requestAnimationFrame(loop);
- if(!renderer||!ready)return;
+ if(!renderer||!renderLoopActive)return;
  gpuTimer?.poll();
  const frameNow=performance.now();
  if(perfLastFrameAt){
@@ -1474,7 +1474,7 @@ function updateTransferProgress(url,event){
  transferPaintPending=true;
  requestAnimationFrame(()=>{
   transferPaintPending=false;
-  if(ready||loadedRealResources===TOTAL_REAL_ASSETS)return;
+  if(loadedRealResources===TOTAL_REAL_ASSETS)return;
   const element=$('load-download');
   const current=window.__ASDC_LOAD_METRICS.downloadedBytes;
   if(element)element.textContent='已接收 '+(current/1048576).toFixed(1)+' MiB 模型数据';
@@ -1484,7 +1484,7 @@ let loadedRealResources=0;
 const loadedResourceIds=new Set();
 // A slow connection is a recoverable state, never fake a completed arena.
 const slowLoadTimer=setTimeout(()=>{
- if(ready||$('loading')?.dataset.error==='true')return;
+ if(loadedRealResources===TOTAL_REAL_ASSETS||$('loading')?.dataset.error==='true')return;
  const hint=$('load-slow');
  if(hint)hint.hidden=false;
 },12000);
@@ -1509,10 +1509,7 @@ try{
  // Run the four priority VRMs alongside a bounded GLB pipeline. The old
  // sequence waited for VRM group A, then VRM group B, then all 12 summons.
  // Full readiness is still gated on every actual model, not a synthetic %.
- const connection=navigator.connection;
- const slowNetwork=connection?.saveData||/2g/.test(connection?.effectiveType||'');
- const glbConcurrency=slowNetwork?2:matchMedia('(pointer:coarse)').matches?3:4;
- const [loadedActors,loadedHosts,loadedSummons]=await Promise.all([
+ const [loadedActors,loadedHosts]=await Promise.all([
   Promise.all(MODEL_SPECS.map(async(spec,idx)=>{
    const actor=await loadActor(spec,idx,updateTransferProgress);
    verifiedModelLoaded('VRM:'+spec.id);
@@ -1522,28 +1519,54 @@ try{
    const actor=await loadActor(spec,idx,updateTransferProgress);
    verifiedModelLoaded('HOST:'+spec.source);
    return actor;
-  })),
-  preloadSummonModels(THREE,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),{
-   concurrency:glbConcurrency,
-   onLoaded:({id})=>verifiedModelLoaded('GLB:'+id),
-   onTransfer:updateTransferProgress
-  })
+  }))
  ]);
  actors=loadedActors;
  hostSourceActors=loadedHosts;
- summonModels=loadedSummons;
  source3DAssetsVerified=actors[0].source==='Shino-original-CC0.vrm'&&
   actors[1].source==='Fumiriya-original-CC0.vrm'&&actors[0].boneCount>=140&&actors[1].boneCount>=100;
  if(!source3DAssetsVerified)throw Error('R22 original VRM identity gate failed');
- // Source actor identity, face bindings and source bounds were verified
- // before batching; future VRM clones inherit the exact combined indices.
+ // Priority stage: show the real arena and both original duelists before
+ // decoding the twelve summoned GLBs. No proxy actors or synthetic progress.
  if(r207SummonHair)for(const actor of actors)actor.hairBatch=batchHostHairIndices(THREE,actor.model);
  makeDuelistHosts();
  handCards?.attach(duelistHosts);
+ const stageTextNode=$('load-step');
+ if(stageTextNode)stageTextNode.textContent='双方决斗者已就位，正在准备召唤角色';
+ $('load-explain').textContent='真实体育馆与双方人物已渲染，召唤角色正在后台加载…';
+ const firstPaintStarted=performance.now();
+ let firstPaintFrames=0;
+ do {
+  await new Promise(resolve=>requestAnimationFrame(()=>{
+   renderer.render(scene,camera);
+   resolve();
+  }));
+  firstPaintFrames++;
+ } while((performance.now()-firstPaintStarted<(PARAMS.has('qa')||navigator.webdriver?850:320)||firstPaintFrames<7)&&firstPaintFrames<95);
+ window.__ASDC_LOAD_METRICS.firstFrameReadyMs=Math.round(performance.now()-loadingStartedAt);
+ window.__ASDC_LOAD_METRICS.priorityStageReadyMs=window.__ASDC_LOAD_METRICS.firstFrameReadyMs;
+ $('loading').classList.add('priority-ready');
+ renderLoopActive=true;
+ broadcastCamera();
+ requestAnimationFrame(loop);
+ // Secondary stage: bounded GLB concurrency starts only after the priority
+ // scene has painted. The final gameplay-ready signal remains gated on all 12.
+ const connection=navigator.connection;
+ const slowNetwork=connection?.saveData||/2g/.test(connection?.effectiveType||'');
+ const glbConcurrency=slowNetwork?2:matchMedia('(pointer:coarse)').matches?3:4;
+ summonModels=await preloadSummonModels(THREE,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),{
+  concurrency:glbConcurrency,
+  onLoaded:({id})=>verifiedModelLoaded('GLB:'+id),
+  onTransfer:updateTransferProgress
+ });
  if(loadedRealResources!==TOTAL_REAL_ASSETS||summonModels.size!==12)
   throw Error('R101 genuine asset readiness gate: '+loadedRealResources+'/'+TOTAL_REAL_ASSETS);
  stadiumEvidence?.mountAudience?.(summonModels);
  bleacherProps?.mount?.([0,1,2,3].map(index=>stadiumEvidence?.spectatorAnchor?.(index)));
+ window.__ASDC_LOAD_METRICS.modelReadyMs=Math.round(performance.now()-loadingStartedAt);
+ clearTimeout(slowLoadTimer);
+ const slowHintOnReady=$('load-slow');
+ if(slowHintOnReady)slowHintOnReady.hidden=true;
  summonPresence=createSummonPresence(THREE,scene,{
   actors,prototypes:summonModels,lifeWorld:arenaLife,
   onCombatImpact:(event)=>{
@@ -1554,34 +1577,12 @@ try{
     effect:type,damage:event.damage});
   }
  });
- // Do not signal scene readiness before Chrome actually paints the first
- // GL frame. The old timing leaked an all-white first-frame compositor image.
+ ready=true;
+ // All 12 summon GLBs are now validated; only now expose gameplay readiness.
  stageText('idle','12 种三维召唤实体与体育馆已载入 · 待命');
- window.__ASDC_LOAD_METRICS.modelReadyMs=Math.round(performance.now()-loadingStartedAt);
  const download=$('load-download');
  if(download)download.textContent='所有角色已下载，正在完成三维场景渲染';
- const paintStage=$('load-step');
- if(paintStage)paintStage.textContent='正在点亮正式比赛场地';
- $('load-explain').textContent='所有真实模型已验证，正在渲染首次完整比赛画面…';
  exposeQA();
- const warmupStarted=performance.now();
- let warmupFrames=0;
- // Headless Vulkan's first visible compositor image can remain white for
- // ~400-600ms even though GL has rendered. Keep the in-scene loading cover
- // until the presentation surface has had time to acquire painted frames.
- do {
-  await new Promise(resolve=>requestAnimationFrame(()=>{
-   renderer.render(scene,camera);
-   resolve();
-  }));
-  warmupFrames++;
- } while((performance.now()-warmupStarted<(PARAMS.has('qa')||navigator.webdriver?850:320)||warmupFrames<7)&&warmupFrames<95);
- window.__ASDC_LOAD_METRICS.firstFrameReadyMs=Math.round(performance.now()-loadingStartedAt);
- clearTimeout(slowLoadTimer);
- const slowHintOnReady=$('load-slow');
- if(slowHintOnReady)slowHintOnReady.hidden=true;
- $('loading').hidden=true;
- ready=true;
  // R234 art-direction correction: use the already-authored Techartist mage
  // by default. She is loaded once after the arena's first frame and remains
  // hidden until a mapped magic card is actually cast. Explicit ?r226Mage=off
@@ -1600,6 +1601,9 @@ try{
  // action instead of leaving the player stuck with an unclickable error.
  clearTimeout(slowLoadTimer);
  const loading=$('loading');
+ renderLoopActive=false;ready=false;
+ loading.classList.remove('priority-ready');
+ loading.hidden=false;
  const slowHint=$('load-slow');
  if(slowHint)slowHint.hidden=true;
  loading.dataset.error='true';

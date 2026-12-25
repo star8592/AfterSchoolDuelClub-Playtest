@@ -404,3 +404,33 @@ Consequences:
   Do not fabricate their performance tracks in JavaScript as a substitute.
 - Added a regression test that explicitly distinguishes rig-only study pilots
   from native-animation-ready characters and preserves the public R97 default.
+
+### R234.17 — Priority arena first-frame and staged summon loading (2026-12-25)
+
+- Split the startup gate into a priority visual stage and a gameplay-ready stage.
+  The real stadium and four original VRM resources (two board actors plus two
+  duelists) are validated first; the arena then paints and starts its render
+  loop before the twelve summoned GLBs begin decoding.
+- Kept the gameplay gate fail-closed: `ready` and `ASDC_R45_SCENE_READY` are
+  not exposed until all 16 real character resources validate, all 12 summon
+  prototypes are present, and `createSummonPresence` succeeds. The early render
+  loop has a separate `renderLoopActive` flag and does not accept parent game
+  messages while the summon stage is incomplete.
+- Replaced the full-screen cover after the priority frame with a compact
+  truthful progress chip. Transfer byte counts continue during background GLB
+  loading; the slow-load retry remains clickable. A late asset failure restores
+  the full recovery overlay and stops the early render loop.
+- Cold browser smoke on desktop 1440×900 DPR 1: priority first frame 1,797 ms;
+  all 16 resources / 12 summon GLBs ready 2,509 ms; 62,927,124 bytes received;
+  471 scene draw calls. No JS errors or failed HTTP responses.
+- Portrait viewport smoke 430×900 DPR 2: priority first frame 1,624 ms; all
+  resources ready 2,324 ms; 62,927,124 bytes received; 454 scene draw calls.
+  No JS errors or failed HTTP responses.
+- These are desktop Chrome viewport tests (including portrait emulation), not
+  physical Android/iPhone or RTX 5070 Ti GPU certification. The Chrome WebGL
+  context in this smoke used the host's Intel renderer; dedicated NVIDIA GPU
+  acceptance and real mobile-device profiling remain separate gates.
+- Added four staged-loading contract tests. Full repository Node suite:
+  **37/37 passed**; scene module syntax and `git diff --check` passed.
+- No production merge or release. The Draft R234 performance PR remains the
+  integration target after independent GPU and physical-device acceptance.
